@@ -534,6 +534,17 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
   #slotsHero { display: none !important; }
 }
 @media (min-width: 1100px) and (orientation: landscape) { .topbar-in { padding-left: calc(var(--side-m) + var(--gut)) !important; padding-right: calc(var(--side-m) + var(--gut)) !important; } }
+
+/* 2026-12-08: citation, after the Overview, in the content column */
+.cite { position: relative; z-index: 2; background: var(--bg, #fff); border-top: 1px solid var(--line); padding: 40px 0 56px; }
+.cite-in { margin: 0 calc(var(--side-m, 0px) + var(--gut, 20px)); }
+.cite-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cite h2 { margin: 0; font-size: 26px; letter-spacing: -0.01em; color: var(--ink); }
+.cite-lede { margin: 6px 0 12px; color: var(--soft); font-size: 15px; }
+.cite-copy { height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #22222c; color: #fff; font: inherit; font-size: 14px; font-weight: var(--w-semi); cursor: pointer; }
+.cite-copy:hover { background: #4b2a85; }
+.cite-pre { margin: 0; padding: 16px 18px; border-radius: 12px; background: #f4f2f9; border: 1px solid var(--line); overflow-x: auto; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); }
+@media (max-width: 640px) { .cite { padding: 28px 0 40px; } .cite-in { margin: 0 16px; } .cite h2 { font-size: 22px; } .cite-pre { font-size: 12px; padding: 12px; } }
 </style>
 
 <a class="skip" href="#lb">Skip to the leaderboard</a>
@@ -669,6 +680,24 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
   </div>
   <div id="track"></div>
 </main>
+
+<section class="cite" id="citation" aria-labelledby="citeH">
+  <div class="cite-in">
+    <div class="cite-head"><h2 id="citeH">Citation</h2><button type="button" class="cite-copy" id="citeCopy">Copy BibTeX</button></div>
+    <p class="cite-lede">If you use DuplexWorld-Omni, please cite:</p>
+    <pre class="cite-pre" tabindex="0"><code id="citeBib">@misc{bhosale2026duplexworldomni,
+  title  = {DuplexWorld-Omni: Live Benchmarking of Full-Duplex Audio-Visual Agents on Everyday Tasks},
+  author = {Bhosale, Aryan Vijay and Jayakumar, Kaousheik and Rajgarhia, Harshit and Pothanapalli, Akhil and
+            Duraiswami, Ramani and Mukherji, Abhishek and Manocha, Dinesh},
+  year   = {2026},
+  note   = {Project page: https://duplexworld.github.io/omni/}
+}</code></pre>
+  </div>
+</section>
+<script>(function () { var b = document.getElementById('citeCopy'), c = document.getElementById('citeBib'); if (!b || !c) return;
+  b.addEventListener('click', function () { var t = c.textContent, done = function (m) { b.textContent = m; setTimeout(function () { b.textContent = 'Copy BibTeX'; }, 1500); };
+    try { navigator.clipboard.writeText(t).then(function () { done('Copied'); }, function () { var r = document.createRange(); r.selectNodeContents(c); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); done('Selected'); }); }
+    catch (e) { var r = document.createRange(); r.selectNodeContents(c); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); done('Selected'); } }); })();</script>
 
 
 <footer class="foot">
@@ -1234,10 +1263,11 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 /* the Overview link in the top bar: jump straight to the closing bento, and light the link while it is on screen */
 (function () {
   var ov = document.querySelector('.nav a.nav-ov'), ex = document.querySelector('.nav a[href$="index.html"]');
-  function atEnd() { return window.scrollY > document.documentElement.scrollHeight - window.innerHeight * 1.5; }
+  function xpEnd() { var m = document.getElementById('xp'); return m ? m.offsetTop + m.offsetHeight - window.innerHeight : document.documentElement.scrollHeight - window.innerHeight; }   // the Overview, before the citation
+  function atEnd() { return window.scrollY > xpEnd() - window.innerHeight * 0.5; }
   function go() {
     var portrait = window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches, b = document.getElementById('finalWide');
-    window.scrollTo(0, document.documentElement.scrollHeight - window.innerHeight);
+    window.scrollTo(0, xpEnd());
   }
   function mark() { var on = atEnd(); ov.classList.toggle('is-active', on); ex.classList.toggle('is-active', !on); if (on) { ov.setAttribute('aria-current', 'page'); ex.removeAttribute('aria-current'); } else { ex.setAttribute('aria-current', 'page'); ov.removeAttribute('aria-current'); } }
   if (ov) {

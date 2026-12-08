@@ -118,14 +118,7 @@
     sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: spec.title }), el('p', { html: spec.lede })]));
     var mp = metricPicker(ms, st, draw), bp = baselinePicker(st, draw);
     var ciCb = el('input', { type: 'checkbox' }); ciCb.checked = st.ci; ciCb.addEventListener('change', function () { st.ci = ciCb.checked; draw(); });
-    var orderB = el('button', { type: 'button', class: 'lbx-btn', text: 'Paper order', onclick: function () { st.sort = null; draw(); } });
-    var copyB = el('button', { type: 'button', class: 'lbx-btn', text: 'Copy as CSV' });
-    copyB.addEventListener('click', function () {
-      var cols = st.cols.map(mOf), lines = [['System'].concat(cols.map(function (m) { return m.label.replace(/<[^>]+>/g, '') + (st.ci ? ',ci95' : ''); })).join(',')];
-      rowsOf(st).forEach(function (k) { lines.push([NAME[k]].concat(cols.map(function (m) { var c = cell(k, m); return c ? (c.v + (st.ci ? ',' + (c.ci == null ? '' : c.ci) : '')) : (st.ci ? ',' : ''); })).join(',')); });
-      try { navigator.clipboard.writeText(lines.join('\n')).then(function () { copyB.textContent = 'Copied'; setTimeout(function () { copyB.textContent = 'Copy as CSV'; }, 1500); }, function () { copyB.textContent = 'Copy failed'; }); } catch (e) { copyB.textContent = 'Copy failed'; }
-    });
-    sec.appendChild(el('div', { class: 'lbx-bar2' }, [mp, bp].concat(spec.noCI ? [] : [el('label', { class: 'lbx-chk is-ci' }, [ciCb, el('span', { text: '95% CI' })])]).concat([el('span', { class: 'lbx-sp' }), orderB, copyB])));
+    sec.appendChild(el('div', { class: 'lbx-bar2' }, [mp, bp].concat(spec.noCI ? [] : [el('label', { class: 'lbx-chk is-ci' }, [ciCb, el('span', { text: '95% CI' })])])));
     var wrap = el('div', { class: 'lbx-wrap', tabindex: '0', 'aria-label': spec.label + ', scroll sideways when wide' });
     sec.appendChild(wrap);
     sec.appendChild(el('p', { class: 'lbx-cap', html: spec.cap }));
@@ -145,7 +138,7 @@
         var on = st.sort === m.key;
         var b = el('button', { type: 'button', class: 'srt' + (on ? ' is-on' : ''), title: m.hint + (m.lower ? ' (lower is better)' : ' (higher is better)') + '. Click to rank by it.',
           html: (m.icon ? '<i class="ic">' + m.icon + '</i>' : '') + (m.wicon && WSYM[m.wicon] ? '<i class="ic is-w">' + WSYM[m.wicon] + '</i>' : '') + '<span>' + m.label + '</span><em>' + (m.lower ? '↓' : '↑') + '</em>' });
-        b.addEventListener('click', function () { if (st.sort === m.key) st.dir = -st.dir; else { st.sort = m.key; st.dir = 1; } draw(); });
+        b.addEventListener('click', function () { if (st.sort !== m.key) { st.sort = m.key; st.dir = 1; } else if (st.dir === 1) st.dir = -1; else st.sort = null; draw(); });   // a third click returns to the paper's order
         th2.appendChild(el('th', { class: 'col' + (on ? ' is-on' : '') }, [b]));
       });
       t.appendChild(el('thead', {}, [th1, th2]));
