@@ -170,3 +170,15 @@
 .bt-find dl > div.is-wide { grid-column: 1 / -1; }
 .bt-find dt { font-size: 13.5px; } .bt-find dd b { font-size: 22px; } .bt-find dd { font-size: 14.5px; }
 .bt-globe img { max-height: 250px; max-width: 100%; object-fit: contain; }
+
+
+@media (min-width: 1001px) {
+  .dn-card .dn-g { grid-template-columns: 20px minmax(0, 1fr) auto !important; row-gap: 2px; }
+  .dn-card .dn-g em { grid-column: 3 !important; grid-row: 1; }
+  .dn-card .dn-g .dn-sw { grid-column: 2 / 4 !important; grid-row: 2; justify-content: flex-start; flex-wrap: wrap !important; }
+  .dn-card .dn-g:not(:has(.dn-sw)) em { grid-column: 3 !important; }
+}
+.dn-g b { overflow: hidden; text-overflow: ellipsis; }
+.bt-find dd { flex-wrap: wrap; row-gap: 2px; min-width: 0; }
+.bt-find dd span { white-space: nowrap; max-width: 100%; }
+.bt-find dd span img, .bt-find dd span svg, .bt-find dd span i { flex: none; }
