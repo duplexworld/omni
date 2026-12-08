@@ -344,3 +344,7 @@
   .sv-src { font-size: 12.5px; padding: 0 10px; }
   .sv-mute { font-size: 12.5px !important; }
 }
+
+
+.sv-trpane { position: relative !important; top: auto !important; left: auto; right: auto; bottom: auto; flex: 1 1 0; min-height: 0; }
+@media (min-width: 1101px) { .sv-trcard { height: 0; min-height: 100%; } }
