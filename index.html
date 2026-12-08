@@ -23,8 +23,8 @@
    content). Right: the title, a compact leaderboard, and the world views, which are the content.
    Film size: DuplexWorld paints its 16:9 film at (52vw - 2.4 gutters) wide; this film is square,
    so it takes the same area: side = 0.75 x that width, capped by the screen height. */
-:root { --bg: #ffffff; --gut: clamp(20px, 3vw, 56px);
-  --side: min(calc(0.75 * (52vw - 2.4 * var(--gut))), calc(100vh - var(--topbar-h) - 120px));
+:root { --W: calc(100vw - 2 * var(--side-m, 0px)); --bg: #ffffff; --gut: clamp(20px, calc(var(--W) * 3 / 100), 56px);
+  --side: min(calc(0.75 * (calc(var(--W) * 52 / 100) - 2.4 * var(--gut))), calc(100vh - var(--topbar-h) - 120px));
   --left: calc(1.02 * var(--side) + 2 * var(--gut));   /* wider: the film after the first page is as large as the column allows */   /* the film is 0.64 of side now, so the column is narrower and the right side gets the room */
   --film: calc(0.64 * var(--side)); /* the film is drawn smaller than its column, so more white surrounds it */ }
 body { background: var(--bg); }
@@ -190,9 +190,9 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 
 /* header: the name larger with a very small logo beside it, the subtitle on its own line, the abstract set off by rules */
 .xp-top .xp-title { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.xp-top .xp-title .t-name { display: inline-flex; align-items: center; gap: .28em; font-size: clamp(34px, 4.2vw, 58px); line-height: 1.05; letter-spacing: -0.03em; white-space: nowrap; }
+.xp-top .xp-title .t-name { display: inline-flex; align-items: center; gap: .28em; font-size: clamp(34px, calc(var(--W) * 4.2 / 100), 58px); line-height: 1.05; letter-spacing: -0.03em; white-space: nowrap; }
 .xp-logo-sm { height: 1em; width: auto; flex: none; transform: translateY(.06em); }   /* as tall as the capitals and ascenders of the name */
-.xp-top .xp-title .t-sub { font-size: clamp(18px, 2.05vw, 30px); line-height: 1.2; font-weight: var(--w-semi); letter-spacing: -0.015em; color: var(--text); }
+.xp-top .xp-title .t-sub { font-size: clamp(18px, calc(var(--W) * 2.05 / 100), 30px); line-height: 1.2; font-weight: var(--w-semi); letter-spacing: -0.015em; color: var(--text); }
 @media (min-width: 900px) { .xp-top .xp-title .t-sub { white-space: nowrap; } }
 .xp-abstract { max-width: 1120px; margin: 10px auto 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   font-size: 15.5px; line-height: 1.6; color: var(--text); text-align: justify; hyphens: auto; }
@@ -201,7 +201,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 
 /* the world symbol on each tile is the paper's round world disc */
 .tile-small.is-disc { padding: 0 !important; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(23,23,31,.35); }
-.tile-small.is-disc img { display: block; width: clamp(26px, 2.6vw, 40px); height: clamp(26px, 2.6vw, 40px); border-radius: 50%; border: 2px solid #fff; }
+.tile-small.is-disc img { display: block; width: clamp(26px, calc(var(--W) * 2.6 / 100), 40px); height: clamp(26px, calc(var(--W) * 2.6 / 100), 40px); border-radius: 50%; border: 2px solid #fff; }
 
 .lb-h { font-size: var(--t-h3); font-weight: var(--w-bold); color: var(--ink); margin: 0 0 6px; letter-spacing: -0.01em; }
 
@@ -225,9 +225,9 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 /* world symbols from the paper's symbol set: a white chip at the tile's top left */
 .tile-small.is-sym { padding: 4px 10px 4px 7px !important; border-radius: 9px; background: rgba(255,255,255,.96); border: 2px solid var(--wc, #6b6880); box-shadow: 0 1px 5px rgba(23,23,31,.28);
   display: inline-flex; align-items: center; gap: 7px; line-height: 1.1; width: auto; height: auto; max-width: calc(100% - 12px); }   /* symbol and name in a rounded frame in the world's colour */
-.tile-small.is-sym .wsym { display: block; width: clamp(16px, 1.5vw, 22px); height: clamp(16px, 1.5vw, 22px); flex: none; }
+.tile-small.is-sym .wsym { display: block; width: clamp(16px, calc(var(--W) * 1.5 / 100), 22px); height: clamp(16px, calc(var(--W) * 1.5 / 100), 22px); flex: none; }
 .tile-small.is-sym .sr { position: static !important; width: auto !important; height: auto !important; overflow: hidden; clip: auto !important; white-space: nowrap; text-overflow: ellipsis;
-  font-size: clamp(12px, 1.05vw, 15px); font-weight: var(--w-bold); color: var(--ink); }
+  font-size: clamp(12px, calc(var(--W) * 1.05 / 100), 15px); font-weight: var(--w-bold); color: var(--ink); }
 .csym { width: 1.25em; height: 1em; vertical-align: -0.15em; margin-right: .3em; }
 
 /* 2026-11-24: the film is the logo, as tall as the worlds row plus the leaderboard and level with it; it stays still
@@ -247,7 +247,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 .xp-abstract b { font-weight: var(--w-bold); }
 
 /* the closing slide: the Overview bento, full width over the stage; the film is the globe in its middle cell */
-.xp-wide { position: absolute; inset: 0; z-index: 4; background: #ffffff; padding: clamp(10px, 1.6vh, 18px) max(16px, 2vw); display: flex; flex-direction: column; justify-content: center; visibility: hidden; opacity: 0; }
+.xp-wide { position: absolute; inset: 0; z-index: 4; background: #ffffff; padding: clamp(10px, 1.6vh, 18px) max(16px, calc(var(--W) * 2 / 100)); display: flex; flex-direction: column; justify-content: center; visibility: hidden; opacity: 0; }
 .xp-wide .fit { transform-origin: 0 50%; }
 .xp-wide .bt-globe img { visibility: hidden; }   /* the film lands here */
 .xp-film { z-index: 5; pointer-events: none; }
@@ -310,23 +310,25 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 
 /* the world's name on the film, in the first page's tile frame */
 .film-lab { position: absolute; z-index: 6; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border-radius: 10px; background: rgba(255,255,255,.96);
-  border: 2px solid var(--wc, #6b6880); box-shadow: 0 2px 8px rgba(23,23,31,.22); font-weight: var(--w-bold); font-size: clamp(14px, 1.2vw, 18px); color: var(--ink);
+  border: 2px solid var(--wc, #6b6880); box-shadow: 0 2px 8px rgba(23,23,31,.22); font-weight: var(--w-bold); font-size: clamp(14px, calc(var(--W) * 1.2 / 100), 18px); color: var(--ink);
   opacity: 0; transform: translateY(-4px); transition: opacity .3s, transform .3s; pointer-events: none; }
 .film-lab.on { opacity: 1; transform: none; }
-.film-lab .wsym { width: clamp(18px, 1.6vw, 24px); height: clamp(18px, 1.6vw, 24px); display: block; }
+.film-lab .wsym { width: clamp(18px, calc(var(--W) * 1.6 / 100), 24px); height: clamp(18px, calc(var(--W) * 1.6 / 100), 24px); display: block; }
 @media (orientation: portrait) and (max-width: 1100px) { .film-lab { display: none; } }
 
 /* world titles: the symbol and the name in bold capitals, large, on both sides */
 .tile-big .nm { display: inline-flex !important; align-items: center; gap: 10px; padding: 6px 16px 6px 10px; border-radius: 10px; background: #fff; border: 2px solid var(--wc, #6b6880);
-  font-size: clamp(18px, 1.7vw, 26px) !important; font-weight: 800 !important; letter-spacing: .06em !important; text-transform: uppercase; color: var(--ink); box-shadow: 0 2px 8px rgba(23,23,31,.12); }
+  font-size: clamp(18px, calc(var(--W) * 1.7 / 100), 26px) !important; font-weight: 800 !important; letter-spacing: .06em !important; text-transform: uppercase; color: var(--ink); box-shadow: 0 2px 8px rgba(23,23,31,.12); }
 .tile-big .nm .wsym { width: 1.15em; height: 1.15em; display: block; }
 .tile-big .st, .tile-big .vw { display: none !important; }
-.film-lab { font-size: clamp(18px, 1.7vw, 26px) !important; font-weight: 800 !important; letter-spacing: .06em; text-transform: uppercase; padding: 6px 16px 6px 10px !important; gap: 10px !important; }
+.film-lab { font-size: clamp(18px, calc(var(--W) * 1.7 / 100), 26px) !important; font-weight: 800 !important; letter-spacing: .06em; text-transform: uppercase; padding: 6px 16px 6px 10px !important; gap: 10px !important; }
 .film-lab .wsym { width: 1.15em !important; height: 1.15em !important; }
 /* the paper title block: full width above the film (2026-11-24) */
 /* the abstract spans the same width as the content below it (set from the worlds row in script); its two rules run the full screen width */
 .xp-top { overflow-x: clip; border-bottom: 0 !important; }
-.xp-top-in { max-width: none !important; padding-bottom: 0 !important; }
+.xp-top-in { max-width: none !important; padding-bottom: 14px !important; }
+/* 2026-12-08: the abstract sits below the five worlds and the leaderboard, narrower than the row, with room at the sides */
+.xp-hero .xp-abstract { max-width: 1040px; margin: 22px auto 2px; }
 .xp-top .xp-abstract { max-width: none; margin: 10px var(--abs-m, 0px) 0 var(--abs-ml, var(--abs-m, 0px)); border: 0; position: relative; }
 .xp-top .xp-abstract::before, .xp-top .xp-abstract::after { content: ""; position: absolute; left: calc(-1 * var(--gutter, 20px) - var(--abs-ml, var(--abs-m, 0px)) - 50px); width: calc(100vw + 100px); height: 1px; background: var(--line); }
 .xp-top .xp-abstract::before { top: 0; } .xp-top .xp-abstract::after { bottom: 0; }
@@ -334,14 +336,19 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 .xp-top { background: var(--ground); border-bottom: 1px solid var(--line); }
 .xp-top-in { max-width: 1280px; margin: 0 auto; padding: clamp(14px, 2.4vh, 26px) var(--gutter) clamp(10px, 1.6vh, 16px);
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
-.xp-top .xp-title { font-size: clamp(22px, 3.7vw, 50px); line-height: 1.12; letter-spacing: -0.025em; font-weight: var(--w-bold); text-wrap: balance; }
+.xp-top .xp-title { font-size: clamp(22px, calc(var(--W) * 3.7 / 100), 50px); line-height: 1.12; letter-spacing: -0.025em; font-weight: var(--w-bold); text-wrap: balance; }
 .xp-top .xp-meta { justify-content: center; font-size: 17px; }
 .xp-authors { text-align: center; display: grid; gap: 6px; margin: 2px auto 0; }
 .xp-authors p { margin: 0; }
+.xp-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+.xb { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; background: #22222c; color: #fff !important; text-decoration: none !important; font-size: 15.5px; font-weight: var(--w-semi); }
+.xb svg { width: 16px; height: 16px; fill: currentColor; flex: none; } .xb-emo { font-size: 17px; line-height: 1; }
+.xb:hover { background: #4b2a85; } .xb.is-soon { opacity: .45; cursor: default; } .xb.is-soon:hover { background: #22222c; }
+@media (max-width: 640px) { .xb { height: 36px; padding: 0 14px; font-size: 14px; } }
 .xa-names { font-size: 17px; line-height: 1.55; color: var(--text); }
 .xa-n { white-space: nowrap; }
-.xa-n a { color: inherit; text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 3px; }
-.xa-n a:hover { color: var(--accent, inherit); text-decoration-color: currentColor; }
+.xa-n a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
+.xa-n a:hover, .xa-n a:focus-visible { text-decoration: underline; text-decoration-color: currentColor; }
 .xa-names sup, .xa-aff sup, .xa-note sup { font-size: 0.68em; margin-left: 1px; color: var(--soft); }
 .xa-aff, .xa-note { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
 .xa-aff { font-size: 16px; color: var(--text); }
@@ -389,7 +396,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 .lb-cap a { color: var(--magd); font-weight: var(--w-med); }
 
 /* slots: invisible boxes the tiles are laid out against */
-.slots6 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1vw, 16px); width: 100%; }
+.slots6 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, calc(var(--W) * 1 / 100), 16px); width: 100%; }
 .slot { aspect-ratio: 16 / 9; }
 .focus-wrap { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; height: 100%; }
 .focus-head { height: clamp(62px, 8.5vh, 88px); flex: none; }
@@ -441,7 +448,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 /* short screens (laptops at 720 to 820 px high): a tighter title and table so the first view still fits */
 @media (max-height: 820px) and (min-width: 1000px) {
   .xp-top-in { padding: 18px var(--gutter) 14px; gap: 6px; }
-  .xp-top .xp-title { font-size: clamp(22px, 2.9vw, 40px); }
+  .xp-top .xp-title { font-size: clamp(22px, calc(var(--W) * 2.9 / 100), 40px); }
   .xp-top .xp-meta { font-size: 15px; }
   .xp-hero .lb { font-size: 16px; }
   .xp-hero .lb th { font-size: 14px; padding-bottom: 4px; }
@@ -488,6 +495,14 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 }
 @media (max-height: 520px) { .xp-hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .xp-hint i { animation: none; } html { scroll-snap-type: none; } }
+
+/* 2026-12-08: a 12-column page. On wide screens the content keeps to the middle columns (2 blank columns each side from 1440px,
+   1 from 1100px); --W is the content width every size above is computed from, and the script reads the same edges */
+.xp-top, main.xp { margin-left: var(--side-m, 0px); margin-right: var(--side-m, 0px); }
+.xp-hero .xp-tldr { display: flex; gap: 22px; align-items: baseline; margin: 22px 0 2px; padding: 14px 20px; background: #f4f2f9; border-radius: 10px; }
+.xp-tldr .tldr-l { flex: none; font-size: 14px; font-weight: var(--w-bold); letter-spacing: .04em; color: var(--soft); }
+.xp-tldr .tldr-b { margin: 0; font-size: 17.5px; line-height: 1.65; font-style: italic; color: var(--text); text-wrap: pretty; }
+@media (orientation: portrait) and (max-width: 1100px) { .xp-hero .xp-tldr { flex-direction: column; gap: 4px; padding: 12px 14px; } .xp-tldr .tldr-b { font-size: 15px; } }
 </style>
 
 <a class="skip" href="#lb">Skip to the leaderboard</a>
@@ -512,7 +527,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
       <p class="xa-aff"><span><sup>&spades;</sup>University of Maryland, College Park</span><span><sup>&clubs;</sup>Centific Global Solutions, Inc.</span></p>
       <p class="xa-note"><span><sup>&lowast;</sup>Equal contribution</span><span><sup>&Dagger;</sup>Equal advising</span><span><sup>&dagger;</sup>Work done during an internship at Centific Artificial Intelligence Research</span></p>
     </div>
-    <p class="xp-abstract"><b>Abstract.</b> Personal AI assistants must perceive and understand changes in their surroundings while interacting with them and simultaneously maintaining a conversation with the user. Existing benchmarks do not evaluate full-duplex audio-visual interaction in evolving environments where an assistant's actions shape subsequent events and task outcomes. We introduce DuplexWorld-Omni, a benchmark for real-time audio-visual full-duplex interaction comprising <b>360 three-stage tasks</b> across five simulated environments: <span class="abs-sym"><svg class="abs-wsym" aria-hidden="true" viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg"><path fill="#1E40AF" d="M64 0C28.7 0 0 28.7 0 64L0 352c0 35.3 28.7 64 64 64l176 0-10.7 32L160 448c-17.7 0-32 14.3-32 32s14.3 32 32 32l256 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-69.3 0L336 416l176 0c35.3 0 64-28.7 64-64l0-288c0-35.3-28.7-64-64-64L64 0zM512 64l0 224L64 288 64 64l448 0z"/></svg></span>computer use, <span class="abs-sym"><svg class="abs-wsym" aria-hidden="true" viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg"><path fill="#FF7A1A" d="M575.8 255.5c0 18-15 32.1-32 32.1l-32 0 .7 160.2c0 2.7-.2 5.4-.5 8.1l0 16.2c0 22.1-17.9 40-40 40l-16 0c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1L416 512l-24 0c-22.1 0-40-17.9-40-40l0-24 0-64c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32 14.3-32 32l0 64 0 24c0 22.1-17.9 40-40 40l-24 0-31.9 0c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2l-16 0c-22.1 0-40-17.9-40-40l0-112c0-.9 0-1.9 .1-2.8l0-69.7-32 0c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z"/></svg></span>smart homes, <span class="abs-sym"><svg class="abs-wsym" aria-hidden="true" viewBox="-0.5 -0.95 1 1.2" xmlns="http://www.w3.org/2000/svg"><polygon fill="#22B14C" points="0,-0.42 0.46,-0.66 0,-0.9 -0.46,-0.66"/><polygon fill="#8B5A2B" points="-0.46,-0.66 0,-0.42 0,0.2 -0.46,-0.04"/><polygon fill="#684420" points="0.46,-0.66 0,-0.42 0,0.2 0.46,-0.04"/><polygon fill="#1B8E3D" points="-0.46,-0.66 0,-0.42 0,-0.26 -0.46,-0.5"/><polygon fill="#146A2E" points="0.46,-0.66 0,-0.42 0,-0.26 0.46,-0.5"/></svg></span>Minecraft, <span class="abs-sym"><svg class="abs-wsym" aria-hidden="true" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path fill="#E11D48" d="M160 48a48 48 0 1 1 96 0 48 48 0 1 1 -96 0zM126.5 199.3c-1 .4-1.9 .8-2.9 1.2l-8 3.5c-16.4 7.3-29 21.2-34.7 38.2l-2.6 7.8c-5.6 16.8-23.7 25.8-40.5 20.2s-25.8-23.7-20.2-40.5l2.6-7.8c11.4-34.1 36.6-61.9 69.4-76.5l8-3.5c20.8-9.2 43.3-14 66.1-14c44.6 0 84.8 26.8 101.9 67.9L281 232.7l21.4 10.7c15.8 7.9 22.2 27.1 14.3 42.9s-27.1 22.2-42.9 14.3L247 287.3c-10.3-5.2-18.4-13.8-22.8-24.5l-9.6-23-19.3 65.5 49.5 54c5.4 5.9 9.2 13 11.2 20.8l23 92.1c4.3 17.1-6.1 34.5-23.3 38.8s-34.5-6.1-38.8-23.3l-22-88.1-70.7-77.1c-14.8-16.1-20.3-38.6-14.7-59.7l16.9-63.5zM68.7 398l25-62.4c2.1 3 4.5 5.8 7 8.6l40.7 44.4-14.5 36.2c-2.4 6-6 11.5-10.6 16.1L54.6 502.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L68.7 398z"/></svg></span>pedestrian navigation and <span class="abs-sym"><svg class="abs-wsym" aria-hidden="true" viewBox="-0.53 -0.88 1.06 1.06" xmlns="http://www.w3.org/2000/svg"><path fill="#555A60" fill-rule="evenodd" d="M0.5,-0.35A0.5,0.5 0 1,0 -0.5,-0.35A0.5,0.5 0 1,0 0.5,-0.35ZM0.36,-0.35A0.36,0.36 0 1,0 -0.36,-0.35A0.36,0.36 0 1,0 0.36,-0.35Z"/><circle fill="#555A60" cx="0" cy="-0.35" r="0.13"/><polygon fill="#555A60" points="-0.4,-0.38 -0.08,-0.42 -0.08,-0.28 -0.4,-0.24"/><polygon fill="#555A60" points="0.4,-0.38 0.08,-0.42 0.08,-0.28 0.4,-0.24"/><polygon fill="#555A60" points="-0.07,-0.3 0.07,-0.3 0.09,0.05 -0.09,0.05"/></svg></span>in-car assistance. Each task evaluates tool use across three stages and audio-visual perception through three cues that require agents to distinguish relevant events from distractors. We extend the &tau;&sup2;-bench framework with streaming video and interactive simulated environments to evaluate audio-visual perception and tool use during ongoing conversations. The strongest audio-visual speech system, a closed cascaded baseline, completes all three task stages in only 31.7%, handles 49.0% of user audio cues and only 32.6% of positive visual cues. Through extensive evaluation across 9 evaluated systems over 1,133 hours of live evaluation audio-visual data, we show that models struggle to perceive audio-visual cues and complete long-horizon tasks while maintaining full-duplex interaction.</p>
+    <div class="xp-btns"><a class="xb is-soon" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 384 512" aria-hidden="true"><path d="M369.9 97.9L286 14C277 5 264.8-.1 252.1-.1H48C21.5 0 0 21.5 0 48v416c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48V131.9c0-12.7-5.1-25-14.1-34zM332.1 128H256V51.9l76.1 76.1zM48 464V48h160v104c0 13.3 10.7 24 24 24h104v288H48z"/></svg><span>Paper</span></a><a class="xb is-soon" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M446.4 78.9H304.6L201.9 224.4 122 110.5c-4.7-6.7-8.2-9.9-16.7-9.9H65.6c-8.9 0-13 5.9-8.1 12.9l106 150.4L52.9 428.6c-4.9 7-1 12.9 8 12.9h39.7c8.5 0 12-3.2 16.7-9.9l84.6-120.5 84.6 120.5c4.7 6.7 8.2 9.9 16.7 9.9h39.7c8.9 0 12.9-5.9 8-12.9L239.2 263.9 446.4 78.9z"/></svg><span>arXiv</span></a><a class="xb is-soon" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 496 512" aria-hidden="true"><path d="M244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8z"/></svg><span>Code</span></a><a class="xb is-soon" aria-disabled="true" title="Coming soon"><span class="xb-emo" aria-hidden="true">&#129303;</span><span>Dataset</span></a><a class="xb" href="samples.html"><svg viewBox="0 0 384 512" aria-hidden="true"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80v352c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9l288-176c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg><span>Samples</span></a></div>
   </div>
 </header>
 <main class="xp" id="xp">
@@ -534,6 +549,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
         <div class="xp-body">
           <div class="slots6 is-row" id="slotsHero"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
           <div id="lb" tabindex="-1"></div>
+          <div class="xp-tldr"><div class="tldr-l">TL;DR</div><p class="tldr-b">DuplexWorld-Omni tests voice assistants the way people use them: live, full-duplex calls where the agent must watch, listen, talk and use tools at once, across 360 three-stage tasks in five simulated worlds. Over nine systems and 1,133 hours of live calls, the best audio-visual speech system completes only 31.7% of tasks and acts on just 32.6% of the visual cues it should.</p></div>
         </div>
       </div></div>
       <!-- on scroll: the harness, with the five worlds around it -->
@@ -614,7 +630,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
       <div class="xp-hint" id="hint"><i></i>Scroll</div>
     </div>
     <!-- the last stop: the Overview at a glance, full width, the globe landing in the middle cell (as on the DuplexWorld site) -->
-    <div class="xp-wide" id="finalWide" aria-label="DuplexWorld-Omni at a glance"><div class="fit"><div id="bento"></div></div></div>
+    <div class="xp-wide" id="finalWide" aria-label="DuplexWorld-Omni at a glance"><div class="fit"><div id="bento"></div></div><span class="foot-logos fin-logos"><a href="https://umd.edu" target="_blank" rel="noopener" title="University of Maryland, College Park"><img src="img/logo_umd.webp" alt="University of Maryland" width="34" height="34"></a><a href="https://www.centific.com" target="_blank" rel="noopener" title="Centific Global Solutions, Inc."><img src="img/logo_centific.svg" alt="Centific" width="30" height="28"></a></span></div>
   </div>
   <div id="track"></div>
 </main>
@@ -793,7 +809,8 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
     var s2 = Math.min(fl0.width - 12, st0.height * 0.5);
     return { s: s2, right: leftEdge() + (0.9407 - 0.0509) * s2, stH: st0.height };
   }
-  function leftEdge() { return Math.round(Math.min(56, Math.max(20, 0.03 * document.documentElement.clientWidth))); }   // the same value as --gut, clamp(20px, 3vw, 56px)
+  function gutPx() { var W = xp.clientWidth || document.documentElement.clientWidth; return Math.round(Math.min(56, Math.max(20, 0.03 * W))); }   // --gut as a width
+  function leftEdge() { var W = xp.clientWidth || document.documentElement.clientWidth, L = xp.getBoundingClientRect().left; return Math.round(L + Math.min(56, Math.max(20, 0.03 * W))); }   // the content column's left edge plus --gut (2026-12-08: 12-column page)   // the same value as --gut, clamp(20px, 3vw, 56px)
   function fit() {
     var rowEl = document.getElementById('slotsHero'), narrowNow = window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches;
     var ext = narrowNow ? 0 : Math.max(0, panel.getBoundingClientRect().left - leftEdge());   // the row reaches left to the abstract's edge
@@ -801,6 +818,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
     var lbExt = (narrowNow || !window.__logoR) ? 0 : Math.max(0, panel.getBoundingClientRect().left - (window.__logoR + 28));
     window.__lbExt = lbExt;
     function setExt(f) { rowEl.style.marginLeft = ext ? (-ext / f).toFixed(1) + 'px' : ''; rowEl.style.width = ext ? 'calc(100% + ' + (ext / f).toFixed(1) + 'px)' : '';
+      var abEl = document.querySelector('#hero .xp-tldr'); if (abEl) { abEl.style.marginLeft = ext ? (-ext / f).toFixed(1) + 'px' : ''; abEl.style.width = ext ? 'calc(100% + ' + (ext / f).toFixed(1) + 'px)' : ''; }
       lbEl.style.marginLeft = lbExt ? (-lbExt / f).toFixed(1) + 'px' : ''; lbEl.style.width = lbExt ? 'calc(100% + ' + (lbExt / f).toFixed(1) + 'px)' : ''; }
     var h2Body = hero2.querySelector('.xp-body'), ext2 = narrowNow ? 0 : Math.max(0, panel.getBoundingClientRect().left - (hxLogo().right + 32));   // the harness starts just past the larger logo
     h2Body.style.width = ext2 ? 'calc(100% + ' + ext2.toFixed(1) + 'px)' : ''; h2Body.style.marginLeft = ext2 ? (-ext2).toFixed(1) + 'px' : '';
@@ -869,7 +887,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
     xp.style.setProperty('--film-top', (fTop - ART_T * size + pr.top - stR.top).toFixed(1) + 'px');
     window.__artL = ART_L;
     var gi = finW.querySelector('.bt-globe img'), flR = fl;
-    var chS = Math.min(flR.width - 2 * leftEdge(), stR.height * 0.8);   // after the first page the film is the story: as large as the column allows
+    var chS = Math.min(flR.width - 2 * gutPx(), stR.height * 0.8);   // after the first page the film is the story: as large as the column allows
     G.chap = { cx: flR.width / 2, top: (stR.height - chS) / 2, s: chS };
     G.hero0 = { cx: leftEdge() - ART_L * size + size / 2 - flR.left, top: fTop - ART_T * size + pr.top - stR.top + PIN, s: size };
     var hl = hxLogo(), artH2 = hl.s * (ART_B - ART_T);

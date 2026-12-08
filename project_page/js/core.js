@@ -109,7 +109,7 @@
   /** 'Figure 6. text' -> [<span class=fig-n>Figure 6. </span>, 'text'] so every caption number is bold. */
   DWO.figtext = function (s) {
     var m = /^(Figure \d+[a-z]?\. )([\s\S]*)$/.exec(String(s));
-    return m ? [DWO.el('span', { class: 'fig-n', text: m[1] }), m[2]] : s;
+    return m ? m[2] : s;   // 2026-12-08: no figure numbers on the site
   };
   DWO.clear = function (node) { while (node && node.firstChild) node.removeChild(node.firstChild); return node; };
   DWO.$ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -383,8 +383,12 @@
     var fw = document.querySelector('.foot .wrap');
     if (fw) {
       DWO.clear(fw);
-      fw.appendChild(DWO.el('span', { class: 'note', id: 'asof', text: 'DuplexWorld-Omni. ' + DWO.ASOF }));
       fw.appendChild(DWO.el('a', { class: 'note', href: '#', text: 'Back to top', onclick: function (e) { e.preventDefault(); window.scrollTo({ top: 0 }); } }));
+      // 2026-12-08: the two affiliations, bottom right (logos as on the first author's homepage)
+      var lg = DWO.el('span', { class: 'foot-logos' });
+      lg.innerHTML = '<a href="https://umd.edu" target="_blank" rel="noopener" title="University of Maryland, College Park"><img src="img/logo_umd.webp" alt="University of Maryland" width="40" height="40"></a>'
+        + '<a href="https://www.centific.com" target="_blank" rel="noopener" title="Centific Global Solutions, Inc."><img src="img/logo_centific.svg" alt="Centific" width="34" height="32"></a>';
+      fw.appendChild(lg);
     }
   });
 })();

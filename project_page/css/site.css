@@ -307,3 +307,37 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 .nav a.nav-cta { height: 40px; padding: 0 20px !important; font-size: 17px !important; }
 @media (max-width: 760px) { .nav a { font-size: 15px !important; } .nav a.nav-cta { height: 34px; padding: 0 12px !important; font-size: 15px !important; } }
 @media (max-width: 520px) { .nav { gap: 2px !important; } .nav a[href$="index.html"]:not(.nav-ov) { display: none !important; } .nav a { font-size: 13px !important; padding: 0 6px !important; } .nav a.nav-cta { height: 30px; padding: 0 10px !important; font-size: 13px !important; } .topbar .brand-name, .topbar .brand span { display: none; } }
+
+
+:root { --side-m: 0px; }
+@media (min-width: 1100px) and (orientation: landscape) { :root { --side-m: calc(100vw / 12); } }
+@media (min-width: 1440px) and (orientation: landscape) { :root { --side-m: calc(100vw / 6); } }
+@media (min-width: 1100px) and (orientation: landscape) {
+  .wrap, .wrap.is-wide { max-width: calc(100vw - 2 * var(--side-m)); }
+  .topbar-in { padding-left: max(var(--gutter), var(--side-m)); padding-right: max(var(--gutter), var(--side-m)); }
+}
+
+
+.foot-logos { display: inline-flex; align-items: center; gap: 18px; margin-left: auto; }
+.foot-logos a { padding: 0 !important; min-height: 0 !important; }
+.foot-logos img { display: block; height: 40px; width: auto; }
+.foot-logos a + a img { height: 32px; }
+.fin-logos { position: absolute; right: var(--gut, 24px); bottom: 10px; z-index: 6; }
+.fin-logos img { height: 34px; } .fin-logos a + a img { height: 28px; }
+@media (min-width: 1100px) and (orientation: landscape) {
+  .tabpage .lbx-shell, .tabpage .sv-wrap { padding-left: var(--side-m); padding-right: var(--side-m); }
+}
+
+
+@media (orientation: portrait) and (max-width: 1100px) {
+  
+  html body .tile-small.is-sym { padding: 4px 6px !important; gap: 0 !important; }
+  html body .tile-small.is-sym .sr { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; }
+  
+  .fin-logos { position: static; display: flex; justify-content: flex-end; padding: 14px 4px 6px; }
+}
+@media (max-width: 640px) {
+  .lbx td.sys, .lbx th.corner { min-width: 150px !important; }
+  .lbx-lede { font-size: 14px; }
+  .lbx-toc a { font-size: 13px; padding: 5px 10px; }
+}

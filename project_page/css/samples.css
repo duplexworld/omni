@@ -275,3 +275,72 @@
 .sv-ctrl button, .sv-ctrls button, .sv-controls button { white-space: nowrap; }
 @media (max-width: 520px) { .sv-vol { width: 60px; } .sv-clock { font-size: 13px; } }
 .sv-ctrl .sv-btn { white-space: nowrap; } @media (max-width: 520px) { .sv-ctrl { flex-wrap: wrap; row-gap: 6px; } }
+
+
+@media (max-width: 640px) {
+  .sv-wrap { padding: 12px 12px 28px; gap: 10px; }
+  .sv-intro p { font-size: 14px; line-height: 1.5; }
+  
+  .sv-tabs { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; margin: 0 -12px; padding: 2px 12px 6px; scrollbar-width: none; }
+  .sv-tabs::-webkit-scrollbar { display: none; }
+  .sv-tab { flex: 0 0 auto; width: 158px; min-height: 52px; padding: 7px 10px; gap: 8px; scroll-snap-align: start; }
+  .sv-tab.is-on { padding: 6px 9px; }
+  .sv-tab-ring { width: 30px; height: 30px; }
+  .sv-tab-t b { font-size: 14px; line-height: 1.2; }
+  .sv-tab-t small { font-size: 12px; line-height: 1.25; white-space: normal; overflow: visible; text-overflow: clip; }
+  
+  .sv-head.is-min { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; padding: 8px; }
+  .sv-head.is-min > .sv-ring { display: none; }
+  .sv-chip { display: flex; flex-direction: column; gap: 0; align-items: flex-start; padding: 4px 10px; border-radius: 10px; font-size: 13px; line-height: 1.25; min-width: 0; }
+  .sv-chip i { font-size: 12px; letter-spacing: .05em; }
+  .sv-chip b { font-size: 13px; overflow-wrap: anywhere; }
+  .sv-head.is-min > .sv-ring + .sv-chip { grid-column: 1 / -1; }
+  
+  .sv-ctrl { flex-wrap: wrap; gap: 6px; row-gap: 6px; }
+  .sv-btn, .sv-sel { min-width: 40px; height: 40px; font-size: 14px; }
+  .sv-btn.is-text { padding: 0 12px; }
+  .sv-vol { display: none; }
+  .sv-clock { font-size: 13px; }
+  .sv-bigplay { width: 60px; height: 60px; }
+  .sv-vlabel { font-size: 12px; left: 6px; top: 6px; }
+  .sv-pip { right: 6px; top: 6px; }
+  .sv-toasts { left: 6px; top: 32px; max-width: 58%; }
+  .sv-cap { bottom: 8px; width: 94%; } .sv-cap p { font-size: 13px; padding: 4px 9px; }
+  
+  .sv-trcard { height: 56vh; min-height: 340px; }
+  .sv-boxh { flex-wrap: wrap; gap: 2px 8px; }
+  .sv-boxh b { font-size: 16px; }
+  .sv-boxh span { font-size: 12px; }
+  .sv-trpane { top: 62px; padding: 4px 6px 10px; }
+  .sv-say p { font-size: 15px !important; }
+  .sv-say b { font-size: 12.5px !important; }
+  .sv-t { font-size: 12.5px !important; min-height: 28px; }
+  .sv-log li { grid-template-columns: 40px minmax(0, 1fr) !important; padding: 6px 4px; }
+  .sv-cuerow, .sv-stagerow, .sv-toolrow { grid-template-columns: 40px minmax(0, 1fr) !important; }
+  .sv-cuerow p { font-size: 14px !important; }
+  .sv-tool summary { min-height: 36px; }
+  .sv-tool summary code { font-size: 12.5px !important; }
+  
+  .svtl { padding: 10px; }
+  .svtl-head { flex-wrap: wrap; gap: 6px 10px; }
+  .svtl-head b { font-size: 15px; }
+  .svtl-zc { margin-left: auto; gap: 6px; }
+  .svtl-zc button { min-width: 40px; height: 36px; font-size: 14px; padding: 0 12px; }
+  .svtl-zl { font-size: 12px; }
+  .svtl-gut { flex-basis: 84px; }
+  .svtl-tag { font-size: 11px; padding: 0 6px; gap: 5px; letter-spacing: .04em; }
+  .svtl-tag.grp { font-size: 10.5px; letter-spacing: .1em; }
+  .svtl-ruler b { font-size: 11px; }
+  .svtl-ph b { font-size: 11px; }
+  .svtl .it .lb { font-size: 11.5px; }
+  .svtl-lg { font-size: 12px; gap: 6px 12px; }
+  .svtl-tip { width: min(390px, calc(100vw - 16px)); }
+  
+  .sv-eval { min-height: 0; }
+  .sv-evgrid { padding: 8px 8px 4px; }
+  .sv-evc { padding: 8px 9px; min-height: 40px; }
+  .sv-evh b { font-size: 13px; } .sv-evh span:not(.sv-ok):not(.sv-ci) { font-size: 14px; }
+  .sv-evc p { font-size: 13px; }
+  .sv-src { font-size: 12.5px; padding: 0 10px; }
+  .sv-mute { font-size: 12.5px !important; }
+}

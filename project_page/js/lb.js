@@ -113,9 +113,9 @@
   /* ---------- one paper table ---------- */
   function tableSection(spec) {
     var ms = M.filter(function (m) { return m.tab === spec.tab; });
-    var st = { id: spec.tab, cols: ms.map(function (m) { return m.key; }), rows: SYS.slice(), sort: null, dir: 1, ci: true };
+    var st = { id: spec.tab, cols: ms.map(function (m) { return m.key; }), rows: SYS.slice(), sort: null, dir: 1, ci: !spec.noCI };
     var sec = el('section', { class: 'lbx-sec', id: spec.id });
-    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: '<span>' + spec.label + '.</span> ' + spec.title }), el('p', { html: spec.lede })]));
+    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: spec.title }), el('p', { html: spec.lede })]));
     var mp = metricPicker(ms, st, draw), bp = baselinePicker(st, draw);
     var ciCb = el('input', { type: 'checkbox', checked: true }); ciCb.addEventListener('change', function () { st.ci = ciCb.checked; draw(); });
     var orderB = el('button', { type: 'button', class: 'lbx-btn', text: 'Paper order', onclick: function () { st.sort = null; draw(); } });
@@ -125,7 +125,7 @@
       rowsOf(st).forEach(function (k) { lines.push([NAME[k]].concat(cols.map(function (m) { var c = cell(k, m); return c ? (c.v + (st.ci ? ',' + (c.ci == null ? '' : c.ci) : '')) : (st.ci ? ',' : ''); })).join(',')); });
       try { navigator.clipboard.writeText(lines.join('\n')).then(function () { copyB.textContent = 'Copied'; setTimeout(function () { copyB.textContent = 'Copy as CSV'; }, 1500); }, function () { copyB.textContent = 'Copy failed'; }); } catch (e) { copyB.textContent = 'Copy failed'; }
     });
-    sec.appendChild(el('div', { class: 'lbx-bar2' }, [mp, bp, el('label', { class: 'lbx-chk is-ci' }, [ciCb, el('span', { text: '95% CI' })]), el('span', { class: 'lbx-sp' }), orderB, copyB]));
+    sec.appendChild(el('div', { class: 'lbx-bar2' }, [mp, bp].concat(spec.noCI ? [] : [el('label', { class: 'lbx-chk is-ci' }, [ciCb, el('span', { text: '95% CI' })])]).concat([el('span', { class: 'lbx-sp' }), orderB, copyB])));
     var wrap = el('div', { class: 'lbx-wrap', tabindex: '0', 'aria-label': spec.label + ', scroll sideways when wide' });
     sec.appendChild(wrap);
     sec.appendChild(el('p', { class: 'lbx-cap', html: spec.cap }));
@@ -165,7 +165,7 @@
       if (st.sort) rows.forEach(row);
       else GROUPS.forEach(function (g) {
         var rs = rows.filter(function (k) { return g.sys.indexOf(k) >= 0; }); if (!rs.length) return;
-        tb.appendChild(el('tr', { class: 'gh' }, [el('td', { colspan: String(cols.length + 1), html: '<i>' + g.label + '</i> <span>(Conversation modality: ' + g.mod + ')</span>' })]));
+        tb.appendChild(el('tr', { class: 'gh' }, [el('td', { colspan: String(cols.length + 1), html: '<span class="ghs"><i>' + g.label + '</i> <span>(Conversation modality: ' + g.mod + ')</span></span>' })]));
         rs.forEach(row);
       });
       if (!rows.length || !cols.length) tb.appendChild(el('tr', {}, [el('td', { colspan: String(cols.length + 1), class: 'empty', text: 'Choose at least one metric and one baseline.' })]));
@@ -186,7 +186,7 @@
     var st = { id: 'f5', rows: SYS.slice(), cols: LV.map(function (l) { return l[0]; }), ci: true };
     var ms = M.filter(function (m) { return m.tab === 'f5'; });
     var sec = el('section', { class: 'lbx-sec', id: 'figure5' });
-    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: '<span>Figure 5.</span> Stage Completion by Difficulty' }), el('p', { html: 'Share of tasks completing all three stages (' + PT + ') by expected tool-use complexity: Easy ' + DIFF.easy.n + ', Medium ' + DIFF.medium.n + ', Hard ' + DIFF.hard.n + ' tasks. Hover a bar for its value and interval.' })]));
+    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: 'Stage Completion by Difficulty' }), el('p', { html: 'Share of tasks completing all three stages (' + PT + ') by expected tool-use complexity: Easy ' + DIFF.easy.n + ', Medium ' + DIFF.medium.n + ', Hard ' + DIFF.hard.n + ' tasks. Hover a bar for its value and interval.' })]));
     var mp = metricPicker(ms, st, draw, 'Difficulty'), bp = baselinePicker(st, draw);
     var ciCb = el('input', { type: 'checkbox', checked: true }); ciCb.addEventListener('change', function () { st.ci = ciCb.checked; draw(); });
     var lab = el('input', { type: 'checkbox', checked: true }); lab.addEventListener('change', draw);
@@ -199,7 +199,7 @@
       var W = 1200, H = 470, L = 64, B = 96, T = 40, Rr = 20, pw = W - L - Rr, ph = H - T - B, ymax = 70;
       var n = Math.max(1, rows.length), gw = pw / n, nb = Math.max(1, lv.length), bw = Math.min(40, (gw * 0.78) / nb), gap = Math.min(6, bw * 0.15);
       var y = function (v) { return T + ph - Math.max(0, Math.min(ymax, v)) / ymax * ph; };
-      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Figure 5: share of tasks completing all three stages by difficulty">';
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Share of tasks completing all three stages by difficulty">';
       s += '<defs>' + LV.map(function (l) { return '<linearGradient id="g_' + l[0] + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + l[2] + '"/><stop offset="1" stop-color="' + l[2] + '" stop-opacity=".78"/></linearGradient>'; }).join('') + '</defs>';
       for (var g = 0; g <= ymax; g += 10) s += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + y(g) + '" y2="' + y(g) + '" class="gl"/><text x="' + (L - 10) + '" y="' + (y(g) + 5) + '" class="yt">' + g + '</text>';
       s += '<text x="18" y="' + (T + ph / 2) + '" class="yl" transform="rotate(-90 18 ' + (T + ph / 2) + ')">' + 'p_task (%)' + '</text>';
@@ -218,7 +218,7 @@
       s += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '" class="ax"/>';
       lv.forEach(function (l, j) { var lx = L + 10 + j * 110; s += '<rect x="' + lx + '" y="10" width="16" height="12" rx="3" fill="' + l[2] + '"/><text x="' + (lx + 22) + '" y="21" class="lgt">' + l[1] + '</text>'; });
       s += '</svg>';
-      fig.innerHTML = s + '<figcaption><b>Figure 5. Stage completion by difficulty.</b> Share of tasks completing all three stages (p<sub>task</sub>) by expected tool-use complexity, for the baselines chosen above. Error bars: 95% CI.</figcaption>';
+      fig.innerHTML = s + '<figcaption><b>Stage completion by difficulty.</b> Share of tasks completing all three stages (p<sub>task</sub>) by expected tool-use complexity, for the baselines chosen above. Error bars: 95% CI.</figcaption>';
       var svg = fig.querySelector('svg');
       svg.querySelectorAll('.bar').forEach(function (b) {
         b.addEventListener('pointermove', function (e) {
@@ -240,11 +240,11 @@
   /* ---------- the page: the paper's results, one below the other ---------- */
   var COMMON = 'Point estimates with 95% intervals (task-level bootstrap for task outcomes and cues, call-level for the conversation metrics). Bold is best and underline second among the baselines shown; † ran with GPT-6 Astra (medium) as the back-end model; - not measured. Click a column to rank by it.';
   var nav = el('nav', { class: 'lbx-toc', 'aria-label': 'Results on this page' }, [
-    el('a', { href: '#table3', html: '<b>Table 3</b> Main results' }), el('a', { href: '#table4', html: '<b>Table 4</b> Cue handling' }),
-    el('a', { href: '#table5', html: '<b>Table 5</b> Per world' }), el('a', { href: '#figure5', html: '<b>Figure 5</b> By difficulty' })]);
+    el('a', { href: '#table3', html: '<b>Main results</b>' }), el('a', { href: '#table4', html: '<b>Cue handling</b>' }),
+    el('a', { href: '#table5', html: '<b>Per world</b>' }), el('a', { href: '#figure5', html: '<b>By difficulty</b>' })]);
   host.appendChild(nav);
-  host.appendChild(tableSection({ id: 'table3', tab: 't3', label: 'Table 3', title: 'Main Results on DuplexWorld-Omni', lede: 'Stage completion (%) and conversational metrics. All metrics are presented as point estimates with 95% CI. Bold is best, underline is second best. \u2020 represents that the baseline was run with GPT-6 Astra (medium) as the backend model.', cap: COMMON }));
-  host.appendChild(tableSection({ id: 'table4', tab: 't4', label: 'Table 4', title: 'Cue Handling (%)', lede: 'Visual cues to act on or ignore. Audio cues from the user or from other sources. Bold: best. Underline: second best.', cap: COMMON }));
-  host.appendChild(tableSection({ id: 'table5', tab: 't5', label: 'Table 5', title: 'Stage Completion per World (%)', lede: 'Darker cells: higher values. Bold: best. Underline: second best.', cap: COMMON }));
+  host.appendChild(tableSection({ id: 'table3', tab: 't3', label: 'Main results', title: 'Main Results on DuplexWorld-Omni', lede: 'Stage completion (%) and conversational metrics. All metrics are presented as point estimates with 95% CI. Bold is best, underline is second best. \u2020 represents that the baseline was run with GPT-6 Astra (medium) as the backend model.', cap: COMMON }));
+  host.appendChild(tableSection({ id: 'table4', tab: 't4', label: 'Cue handling', title: 'Cue Handling (%)', lede: 'Visual cues to act on or ignore. Audio cues from the user or from other sources. Bold: best. Underline: second best.', cap: COMMON }));
+  host.appendChild(tableSection({ id: 'table5', tab: 't5', label: 'Per world', noCI: true, title: 'Stage Completion per World (%)', lede: 'Darker cells: higher values. Bold: best. Underline: second best.', cap: COMMON }));
   host.appendChild(figureSection());
 })();
