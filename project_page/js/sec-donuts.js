@@ -136,6 +136,7 @@
     }
     function html(s) {
       var h = '<i class="dn-ti" style="background:' + s.col + '"></i><b>' + esc(s.title) + '</b>';
+      if (cfg.unit === 'hours') return h + '<span class="dn-tn">' + pct(s.n, total) + '</span><span>of all run time</span>';   // 2026-12-08: share only, no exact hours on hover
       if (s.ring === 'i') h += '<span>' + esc(s.gname) + '</span>';
       h += '<span class="dn-tn">' + fmt(s.n) + ' ' + (s.ring === 'i' || cfg.unit !== 'hours' ? cfg.unit : 'hours') + '</span>';
       h += '<span>' + pct(s.n, total) + ' of ' + fmt(total) + (s.ring === 'i' ? '; ' + pct(s.n, s.gtotal) + ' of ' + esc(s.gname) : '') + '</span>';
