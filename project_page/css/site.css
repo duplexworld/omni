@@ -343,7 +343,7 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 }
 
 
-.tb-logos { display: inline-flex; align-items: center; gap: 14px; margin-left: 18px; padding-left: 18px; border-left: 1px solid var(--line); flex: none; }
+.tb-logos { display: inline-flex; align-items: center; gap: 10px; margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line); flex: none; }
 .tb-logos a { display: block; line-height: 0; }
 .tb-logos img { height: 30px; width: auto; } .tb-logos a + a img { height: 26px; }
 @media (max-width: 1000px) { .tb-logos { display: none; } }   

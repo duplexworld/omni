@@ -113,11 +113,11 @@
   /* ---------- one paper table ---------- */
   function tableSection(spec) {
     var ms = M.filter(function (m) { return m.tab === spec.tab; });
-    var st = { id: spec.tab, cols: ms.map(function (m) { return m.key; }), rows: SYS.slice(), sort: null, dir: 1, ci: !spec.noCI };
+    var st = { id: spec.tab, cols: ms.map(function (m) { return m.key; }), rows: SYS.slice(), sort: null, dir: 1, ci: !spec.noCI && !spec.ciOff };
     var sec = el('section', { class: 'lbx-sec', id: spec.id });
     sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: spec.title }), el('p', { html: spec.lede })]));
     var mp = metricPicker(ms, st, draw), bp = baselinePicker(st, draw);
-    var ciCb = el('input', { type: 'checkbox', checked: true }); ciCb.addEventListener('change', function () { st.ci = ciCb.checked; draw(); });
+    var ciCb = el('input', { type: 'checkbox' }); ciCb.checked = st.ci; ciCb.addEventListener('change', function () { st.ci = ciCb.checked; draw(); });
     var orderB = el('button', { type: 'button', class: 'lbx-btn', text: 'Paper order', onclick: function () { st.sort = null; draw(); } });
     var copyB = el('button', { type: 'button', class: 'lbx-btn', text: 'Copy as CSV' });
     copyB.addEventListener('click', function () {
@@ -239,45 +239,74 @@
 
   /* ---------- task success bar chart (first section) ---------- */
   function successChart() {
-    var FAM = [
-      { key: 'fd', label: 'Full-duplex audio-visual', col: '#6d5bd0', sys: GROUPS[3].sys },
-      { key: 'cas', label: 'Cascaded (ASR + LLM + TTS)', col: '#1fa5a0', sys: GROUPS[2].sys },
-      { key: 'base', label: 'No-audio and no-vision baselines', col: '#a9adb8', sys: GROUPS[0].sys.concat(GROUPS[1].sys) }];
-    function fam(k) { return FAM.filter(function (f) { return f.sys.indexOf(k) >= 0; })[0]; }
-    var rows = SYS.filter(function (k) { return R.main.rows[k] && R.main.rows[k].ptask1 && R.main.rows[k].ptask1.v != null; })
+    /* each system takes its provider's brand colour; shared providers get shades of one family */
+    var BRAND = { tv: '#0b6b55', audioonly: '#5ccaad', gptlive: '#10a37f', closedcascade: '#d97757', opencascade: '#7c82f0',
+      geminilive: '#4285f4', gander: '#0052d9', venus: '#e0a100', duplexomni: '#5b3a9b' };
+    function mix(h, t, a) { var n = parseInt(h.slice(1), 16), r = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { return Math.round(v + (t - v) * a); }); return 'rgb(' + r.join(',') + ')'; }
+    function colOf(k) { var c = BRAND[k] || '#7d89a8'; return { col: c, top: mix(c, 255, .28) }; }
+    var all = SYS.filter(function (k) { return R.main.rows[k] && R.main.rows[k].ptask1 && R.main.rows[k].ptask1.v != null; })
       .sort(function (a, b) { return R.main.rows[b].ptask1.v - R.main.rows[a].ptask1.v; });
-    var vmax = 0; rows.forEach(function (k) { var c = R.main.rows[k].ptask1; vmax = Math.max(vmax, c.v + (c.ci || 0)); });
+    var vmax = 0; all.forEach(function (k) { var c = R.main.rows[k].ptask1; vmax = Math.max(vmax, c.v + (c.ci || 0)); });
     var ymax = Math.max(10, Math.ceil(vmax / 10) * 10 + (vmax % 10 === 0 ? 10 : 0));
+    var played = false;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var sec = el('section', { class: 'lbx-sec', id: 'success' });
     sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: 'Task success (p<sub>task</sub>@1)' }),
-      el('p', { text: 'Share of tasks where the system completed all three stages, all five worlds pooled. Higher is better.' })]));
+      el('p', { text: 'Share of tasks where the system completed all three stages, all five worlds pooled. Higher is better. Each bar takes the colour of its provider. Hover a bar for its value. Thin whisker: 95% interval, task-level bootstrap.' })]));
     var ticks = ''; for (var t = 0; t <= ymax; t += 10) ticks += '<div class="sc-tick" style="bottom:' + (t / ymax * 100) + '%"><span>' + t + '%</span></div>';
-    var bars = rows.map(function (k) {
-      var c = R.main.rows[k].ptask1, f = fam(k), h = c.v / ymax * 100, w = c.ci != null ? '<i class="sc-wh" style="bottom:' + (Math.max(0, c.v - c.ci) / ymax * 100) + '%;height:' + ((Math.min(ymax, c.v + c.ci) - Math.max(0, c.v - c.ci)) / ymax * 100) + '%"></i>' : '';
-      var tipTxt = NAME[k] + ': ' + c.v.toFixed(1) + '%' + (c.ci != null ? ' (95% interval ±' + (+c.ci).toFixed(1) + ')' : '');
-      return '<div class="sc-col" tabindex="0" data-tip="' + tipTxt.replace(/"/g, '&quot;') + '" aria-label="' + tipTxt.replace(/"/g, '&quot;') + '">' +
-        '<div class="sc-plot"><div class="sc-bar" style="height:' + h + '%;background:' + f.col + '"></div>' + w +
-        '<b class="sc-val" style="bottom:calc(' + (Math.min(ymax, c.v + (c.ci || 0)) / ymax * 100) + '% + 4px)">' + c.v.toFixed(1) + '</b></div>' +
-        '<div class="sc-lab"><i class="lg">' + logos(k) + '</i><span>' + NAME[k] + '</span></div></div>';
-    }).join('');
-    var legend = FAM.map(function (f) { return '<span class="sc-key"><i style="background:' + f.col + '"></i>' + f.label + '</span>'; }).join('');
     var card = el('div', { class: 'sc-card' });
-    card.innerHTML = '<div class="sc-scroll"><div class="sc-chart"><div class="sc-grid"><div class="sc-ticks">' + ticks + '</div><div class="sc-cols" style="grid-template-columns:repeat(' + rows.length + ',1fr)">' + bars + '</div></div></div></div>' +
-      '<div class="sc-legend">' + legend + '<span class="sc-note">Thin whisker: 95% interval, task-level bootstrap.</span></div><div class="sc-tip" role="tooltip"></div>';
+    card.innerHTML = '<div class="sc-scroll"><div class="sc-chart"><div class="sc-grid"><div class="sc-ticks">' + ticks + '</div><div class="sc-cols"></div></div></div></div>' +
+      '<div class="sc-tip" role="tooltip"></div>';
     sec.appendChild(card);
-    var tip = card.querySelector('.sc-tip');
+    var colsEl = card.querySelector('.sc-cols'), tip = card.querySelector('.sc-tip');
+    function esc(s) { return String(s).replace(/"/g, '&quot;'); }
+    function hideTip() { tip.style.display = 'none'; colsEl.classList.remove('is-hover'); card.querySelectorAll('.sc-col.on').forEach(function (c) { c.classList.remove('on'); }); }
     function show(col, e) {
-      tip.textContent = col.getAttribute('data-tip'); tip.style.display = 'block';
+      var k = col.getAttribute('data-k'), c = R.main.rows[k].ptask1;
+      colsEl.classList.add('is-hover'); card.querySelectorAll('.sc-col.on').forEach(function (x) { x.classList.remove('on'); }); col.classList.add('on');
+      tip.innerHTML = '<i class="lg">' + logos(k) + '</i><span class="n">' + NAME[k] + '</span><b>' + c.v.toFixed(1) + '%</b>';
+      tip.style.display = 'flex';
       var cr = card.getBoundingClientRect(), br = col.getBoundingClientRect();
-      var x = (e && e.clientX != null ? e.clientX : br.left + br.width / 2) - cr.left, y = (e && e.clientY != null ? e.clientY - cr.top - 46 : br.top - cr.top + 40);
-      tip.style.left = Math.max(8, Math.min(cr.width - tip.offsetWidth - 8, x - tip.offsetWidth / 2)) + 'px'; tip.style.top = y + 'px';
+      var cx = br.left + br.width / 2 - cr.left, vl = col.querySelector('.sc-val').getBoundingClientRect(), ty = vl.top - cr.top - tip.offsetHeight - 6;
+      tip.style.left = Math.max(8, Math.min(cr.width - tip.offsetWidth - 8, cx - tip.offsetWidth / 2)) + 'px';
+      tip.style.top = Math.max(6, ty) + 'px';
     }
-    card.querySelectorAll('.sc-col').forEach(function (col) {
-      col.addEventListener('pointermove', function (e) { show(col, e); });
-      col.addEventListener('focus', function () { show(col, null); });
-      col.addEventListener('pointerleave', function () { tip.style.display = 'none'; });
-      col.addEventListener('blur', function () { tip.style.display = 'none'; });
-    });
+    function render(animate) {
+      var rows = all;
+      colsEl.style.gridTemplateColumns = 'repeat(' + Math.max(1, rows.length) + ',1fr)';
+      colsEl.classList.toggle('is-anim', !!animate);
+      colsEl.innerHTML = rows.map(function (k) {
+        var c = R.main.rows[k].ptask1, f = colOf(k), h = c.v / ymax * 100;
+        var w = c.ci != null ? '<i class="sc-wh" style="bottom:' + (Math.max(0, c.v - c.ci) / ymax * 100) + '%;height:' + ((Math.min(ymax, c.v + c.ci) - Math.max(0, c.v - c.ci)) / ymax * 100) + '%"></i>' : '';
+        var lab = NAME[k] + ' ' + c.v.toFixed(1) + '%';
+        return '<div class="sc-col" tabindex="0" role="img" data-k="' + k + '" aria-label="' + esc(lab) + '">' +
+          '<div class="sc-plot"><div class="sc-bar" data-h="' + h + '" style="height:' + (animate ? 0 : h) + '%;background:linear-gradient(180deg,' + f.top + ' 0%,' + f.col + ' 100%)"></div>' + w +
+          '<b class="sc-val" style="bottom:calc(' + (Math.min(ymax, c.v + (c.ci || 0)) / ymax * 100) + '% + 4px)">' + c.v.toFixed(1) + '</b></div>' +
+          '<div class="sc-lab"><i class="lg">' + logos(k) + '</i><span>' + NAME[k] + '</span></div></div>';
+      }).join('');
+      colsEl.querySelectorAll('.sc-col').forEach(function (col) {
+        col.addEventListener('pointermove', function (e) { show(col, e); });
+        col.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') show(col, e); });
+        col.addEventListener('focus', function () { show(col, null); });
+        col.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTip(); });
+        col.addEventListener('blur', hideTip);
+      });
+      if (animate) {
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          colsEl.querySelectorAll('.sc-bar').forEach(function (b, i) { b.style.transitionDelay = (i * 45) + 'ms'; b.style.height = b.getAttribute('data-h') + '%'; });
+          colsEl.querySelectorAll('.sc-val,.sc-wh').forEach(function (b, i) { b.style.transitionDelay = '.5s'; });
+          colsEl.classList.add('is-in');
+        }); });
+      }
+    }
+    render(false);
+    if (!reduce && 'IntersectionObserver' in window) {
+      colsEl.innerHTML = ''; var armed = false;
+      var io = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting && !played) { played = true; io.disconnect(); render(true); }
+      }, { threshold: 0.25 });
+      colsEl.classList.add('is-pre'); io.observe(card);
+    }
     return sec;
   }
 
@@ -288,7 +317,7 @@
     el('a', { href: '#table5', html: '<b>Per world</b>' }), el('a', { href: '#figure5', html: '<b>By difficulty</b>' })]);
   host.appendChild(successChart());
   host.appendChild(nav);
-  host.appendChild(tableSection({ id: 'table3', tab: 't3', label: 'Main results', title: 'Main Results on DuplexWorld-Omni', lede: 'Stage completion (%) and conversational metrics. All metrics are presented as point estimates with 95% CI. Bold is best, underline is second best. \u2020 represents that the baseline was run with GPT-6 Astra (medium) as the backend model.', cap: COMMON }));
+  host.appendChild(tableSection({ id: 'table3', tab: 't3', label: 'Main results', ciOff: true, title: 'Main Results on DuplexWorld-Omni', lede: 'Stage completion (%) and conversational metrics. All metrics are presented as point estimates with 95% CI. Bold is best, underline is second best. \u2020 represents that the baseline was run with GPT-6 Astra (medium) as the backend model.', cap: COMMON }));
   host.appendChild(tableSection({ id: 'table4', tab: 't4', label: 'Cue handling', title: 'Cue Handling (%)', lede: 'Visual cues to act on or ignore. Audio cues from the user or from other sources. Bold: best. Underline: second best.', cap: COMMON }));
   host.appendChild(tableSection({ id: 'table5', tab: 't5', label: 'Per world', noCI: true, title: 'Stage Completion per World (%)', lede: 'Darker cells: higher values. Bold: best. Underline: second best.', cap: COMMON }));
   host.appendChild(figureSection());

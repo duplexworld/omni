@@ -533,6 +533,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
   .pw-d { display: block; margin: 0 4px 4px; font-size: 14.5px; line-height: 1.5; color: var(--text); }
   #slotsHero { display: none !important; }
 }
+@media (min-width: 1100px) and (orientation: landscape) { .topbar-in { padding-left: calc(var(--side-m) + var(--gut)) !important; padding-right: calc(var(--side-m) + var(--gut)) !important; } }
 </style>
 
 <a class="skip" href="#lb">Skip to the leaderboard</a>
@@ -1130,6 +1131,14 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
         labEl.innerHTML = (WSYM[wk] || '') + '<span>' + wObj.name + '</span>'; }
       labEl.classList.toggle('on', !!labOn);
       if (G.chap) { labEl.style.left = (G.chap.cx - G.chap.s / 2 + 14).toFixed(1) + 'px'; labEl.style.top = (G.chap.top + 12).toFixed(1) + 'px'; }
+    }
+    if (ex > 0 && wideNow && vids.length && G.hero0 && parseFloat(getComputedStyle(hero).opacity) > 0.05) {   // 2026-12-08: the growing logo never covers the leaderboard while it is still on screen
+      var lbB = document.getElementById('lb').getBoundingClientRect(), v0 = vids[0];
+      if (lbB.bottom > 60 && lbB.height > 0) {
+        var hx0 = G.hx || G.hero0, okAt = function (e) { var s = lerp(G.hero0.s, hx0.s, e); v0.style.left = lerp(G.hero0.cx, hx0.cx, e).toFixed(1) + 'px'; v0.style.top = lerp(G.hero0.top, hx0.top, e).toFixed(1) + 'px'; v0.style.width = v0.style.height = s.toFixed(1) + 'px';
+          var R = v0.getBoundingClientRect(); return !(R.left + 0.9407 * R.width > lbB.left - 8 && R.top + 0.0259 * R.height < lbB.bottom + 8); };   // artwork right and top edges inside the frame
+        if (!okAt(ex)) { var lo = 0, hi = ex; for (var q = 0; q < 9; q++) { var mid = (lo + hi) / 2; if (okAt(mid)) lo = mid; else hi = mid; } ex = lo; }
+      }
     }
     vids.forEach(function (v) {
       if (gk <= 0 && grow <= 0 && ex <= 0) { if (v.__g) { v.style.left = v.style.top = v.style.width = v.style.height = ''; v.__g = 0; } return; }
