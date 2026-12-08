@@ -311,7 +311,7 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 
 :root { --side-m: 0px; }
 @media (min-width: 1100px) and (orientation: landscape) { :root { --side-m: calc(100vw / 12); } }
-@media (min-width: 1440px) and (orientation: landscape) { :root { --side-m: calc(100vw / 6); } }
+
 @media (min-width: 1100px) and (orientation: landscape) {
   .wrap, .wrap.is-wide { max-width: calc(100vw - 2 * var(--side-m)); }
   .topbar-in { padding-left: max(var(--gutter), var(--side-m)); padding-right: max(var(--gutter), var(--side-m)); }
