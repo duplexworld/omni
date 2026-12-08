@@ -345,13 +345,15 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 .xb svg { width: 16px; height: 16px; fill: currentColor; flex: none; } .xb-emo { font-size: 17px; line-height: 1; }
 .xb:hover { background: #4b2a85; } .xb.is-soon { opacity: .45; cursor: default; } .xb.is-soon:hover { background: #22222c; }
 @media (max-width: 640px) { .xb { height: 36px; padding: 0 14px; font-size: 14px; } }
-.xa-names { font-size: 17px; line-height: 1.55; color: var(--text); }
+.xa-names { font-size: 15px; line-height: 1.55; color: var(--text); }
 .xa-n { white-space: nowrap; }
 .xa-n a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
 .xa-n a:hover, .xa-n a:focus-visible { text-decoration: underline; text-decoration-color: currentColor; }
 .xa-names sup, .xa-aff sup, .xa-note sup { font-size: 0.68em; margin-left: 1px; color: var(--soft); }
 .xa-aff, .xa-note { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
 .xa-aff { font-size: 16px; color: var(--text); }
+.xa-aff span { display: inline-flex; align-items: center; }
+.xa-logo { height: 22px; width: auto; margin-right: 7px; } .xa-logo.is-cen { height: 19px; }
 .xa-note { font-size: 13.5px; color: var(--soft); }
 @media (max-width: 640px) { .xa-names { font-size: 15px; } .xa-aff { font-size: 14px; } .xa-note { font-size: 12px; } }
 .xp-top .xp-title .ln { display: block; white-space: nowrap; }   /* exactly two lines; the size scales with the window so line 2 fits */
@@ -499,7 +501,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 /* 2026-12-08: a 12-column page. On wide screens the content keeps to the middle columns (2 blank columns each side from 1440px,
    1 from 1100px); --W is the content width every size above is computed from, and the script reads the same edges */
 .xp-top, main.xp { margin-left: var(--side-m, 0px); margin-right: var(--side-m, 0px); }
-.xp-hero .xp-tldr { display: flex; gap: 22px; align-items: baseline; margin: 22px 0 2px; padding: 14px 20px; background: #f4f2f9; border-radius: 10px; }
+.xp-hero .xp-tldr { display: flex; gap: 22px; align-items: baseline; margin: 16px 0 14px; padding: 14px 20px; background: #f4f2f9; border-radius: 10px; }
 .xp-tldr .tldr-l { flex: none; font-size: 14px; font-weight: var(--w-bold); letter-spacing: .04em; color: var(--soft); }
 .xp-tldr .tldr-b { margin: 0; font-size: 17.5px; line-height: 1.65; font-style: italic; color: var(--text); text-wrap: pretty; }
 @media (orientation: portrait) and (max-width: 1100px) { .xp-hero .xp-tldr { flex-direction: column; gap: 4px; padding: 12px 14px; } .xp-tldr .tldr-b { font-size: 15px; } }
@@ -524,7 +526,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
     <h1 class="xp-title"><span class="t-name"><img class="xp-logo-sm" src="img/logo.webp" alt="" width="1182" height="1242"><span>DuplexWorld-<b>Omni</b></span></span><span class="t-sub">Live Benchmarking of Full-Duplex Audio-Visual Agents on Everyday Tasks</span></h1>
     <div class="xp-authors">
       <p class="xa-names"><span class="xa-n"><a href="https://aryanvib.github.io" target="_blank" rel="noopener">Aryan Vijay Bhosale</a><sup>&spades;&clubs;&lowast;&dagger;</sup></span>, <span class="xa-n"><a href="https://kaousheik-26.github.io" target="_blank" rel="noopener">Kaousheik Jayakumar</a><sup>&spades;&clubs;&lowast;&dagger;</sup></span>, <span class="xa-n">Harshit Rajgarhia<sup>&clubs;&lowast;</sup></span>, <span class="xa-n">Akhil Pothanapalli<sup>&clubs;&lowast;</sup></span>, <span class="xa-n">Ramani Duraiswami<sup>&spades;</sup></span>, <span class="xa-n">Abhishek Mukherji<sup>&clubs;&Dagger;</sup></span>, <span class="xa-n">Dinesh Manocha<sup>&spades;&Dagger;</sup></span></p>
-      <p class="xa-aff"><span><sup>&spades;</sup>University of Maryland, College Park</span><span><sup>&clubs;</sup>Centific Global Solutions, Inc.</span></p>
+      <p class="xa-aff"><span><img class="xa-logo" src="img/logo_umd.webp" alt="" width="22" height="22"><sup>&spades;</sup>University of Maryland, College Park</span><span><img class="xa-logo is-cen" src="img/logo_centific.svg" alt="" width="20" height="19"><sup>&clubs;</sup>Centific Global Solutions, Inc.</span></p>
       <p class="xa-note"><span><sup>&lowast;</sup>Equal contribution</span><span><sup>&Dagger;</sup>Equal advising</span><span><sup>&dagger;</sup>Work done during an internship at Centific Artificial Intelligence Research</span></p>
     </div>
     <div class="xp-btns"><a class="xb is-soon" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 384 512" aria-hidden="true"><path d="M369.9 97.9L286 14C277 5 264.8-.1 252.1-.1H48C21.5 0 0 21.5 0 48v416c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48V131.9c0-12.7-5.1-25-14.1-34zM332.1 128H256V51.9l76.1 76.1zM48 464V48h160v104c0 13.3 10.7 24 24 24h104v288H48z"/></svg><span>Paper</span></a><a class="xb is-soon" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M446.4 78.9H304.6L201.9 224.4 122 110.5c-4.7-6.7-8.2-9.9-16.7-9.9H65.6c-8.9 0-13 5.9-8.1 12.9l106 150.4L52.9 428.6c-4.9 7-1 12.9 8 12.9h39.7c8.5 0 12-3.2 16.7-9.9l84.6-120.5 84.6 120.5c4.7 6.7 8.2 9.9 16.7 9.9h39.7c8.9 0 12.9-5.9 8-12.9L239.2 263.9 446.4 78.9z"/></svg><span>arXiv</span></a><a class="xb is-soon" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 496 512" aria-hidden="true"><path d="M244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8z"/></svg><span>Code</span></a><a class="xb is-soon" aria-disabled="true" title="Coming soon"><span class="xb-emo" aria-hidden="true">&#129303;</span><span>Dataset</span></a><a class="xb" href="samples.html"><svg viewBox="0 0 384 512" aria-hidden="true"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80v352c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9l288-176c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg><span>Samples</span></a></div>
@@ -548,8 +550,8 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
       <div class="xp-layer xp-hero" id="hero"><div class="fit">
         <div class="xp-body">
           <div class="slots6 is-row" id="slotsHero"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
-          <div id="lb" tabindex="-1"></div>
           <div class="xp-tldr"><div class="tldr-l">TL;DR</div><p class="tldr-b">DuplexWorld-Omni tests voice assistants the way people use them: live, full-duplex calls where the agent must watch, listen, talk and use tools at once, across 360 three-stage tasks in five simulated worlds. Over nine systems and 1,133 hours of live calls, the best audio-visual speech system completes only 31.7% of tasks and acts on just 32.6% of the visual cues it should.</p></div>
+          <div id="lb" tabindex="-1"></div>
         </div>
       </div></div>
       <!-- on scroll: the harness, with the five worlds around it -->
@@ -630,7 +632,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
       <div class="xp-hint" id="hint"><i></i>Scroll</div>
     </div>
     <!-- the last stop: the Overview at a glance, full width, the globe landing in the middle cell (as on the DuplexWorld site) -->
-    <div class="xp-wide" id="finalWide" aria-label="DuplexWorld-Omni at a glance"><div class="fit"><div id="bento"></div></div><span class="foot-logos fin-logos"><a href="https://umd.edu" target="_blank" rel="noopener" title="University of Maryland, College Park"><img src="img/logo_umd.webp" alt="University of Maryland" width="34" height="34"></a><a href="https://www.centific.com" target="_blank" rel="noopener" title="Centific Global Solutions, Inc."><img src="img/logo_centific.svg" alt="Centific" width="30" height="28"></a></span></div>
+    <div class="xp-wide" id="finalWide" aria-label="DuplexWorld-Omni at a glance"><div class="fit"><div id="bento"></div></div></div>
   </div>
   <div id="track"></div>
 </main>
@@ -818,7 +820,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
     var lbExt = (narrowNow || !window.__logoR) ? 0 : Math.max(0, panel.getBoundingClientRect().left - (window.__logoR + 28));
     window.__lbExt = lbExt;
     function setExt(f) { rowEl.style.marginLeft = ext ? (-ext / f).toFixed(1) + 'px' : ''; rowEl.style.width = ext ? 'calc(100% + ' + (ext / f).toFixed(1) + 'px)' : '';
-      var abEl = document.querySelector('#hero .xp-tldr'); if (abEl) { abEl.style.marginLeft = ext ? (-ext / f).toFixed(1) + 'px' : ''; abEl.style.width = ext ? 'calc(100% + ' + (ext / f).toFixed(1) + 'px)' : ''; }
+      var abEl = document.querySelector('#hero .xp-tldr'); if (abEl) { abEl.style.marginLeft = ext ? (-ext / f).toFixed(1) + 'px' : ''; abEl.style.width = ext ? 'calc(100% + ' + (ext / f).toFixed(1) + 'px)' : ''; }   // above the leaderboard, as wide as the worlds row
       lbEl.style.marginLeft = lbExt ? (-lbExt / f).toFixed(1) + 'px' : ''; lbEl.style.width = lbExt ? 'calc(100% + ' + (lbExt / f).toFixed(1) + 'px)' : ''; }
     var h2Body = hero2.querySelector('.xp-body'), ext2 = narrowNow ? 0 : Math.max(0, panel.getBoundingClientRect().left - (hxLogo().right + 32));   // the harness starts just past the larger logo
     h2Body.style.width = ext2 ? 'calc(100% + ' + ext2.toFixed(1) + 'px)' : ''; h2Body.style.marginLeft = ext2 ? (-ext2).toFixed(1) + 'px' : '';
