@@ -341,3 +341,9 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
   .lbx-lede { font-size: 14px; }
   .lbx-toc a { font-size: 13px; padding: 5px 10px; }
 }
+
+
+.tb-logos { display: inline-flex; align-items: center; gap: 14px; margin-left: 18px; padding-left: 18px; border-left: 1px solid var(--line); flex: none; }
+.tb-logos a { display: block; line-height: 0; }
+.tb-logos img { height: 30px; width: auto; } .tb-logos a + a img { height: 26px; }
+@media (max-width: 1000px) { .tb-logos { display: none; } }   

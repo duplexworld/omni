@@ -380,6 +380,14 @@
     var nv = document.querySelector('.nav'), na = nv && nv.querySelector('a.is-active');
     if (nv && na && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, na.offsetLeft - (nv.clientWidth - na.offsetWidth) / 2);
     // Same footer on every page: name and status, the as-of line, a link back to the top. One source for the text.
+    // 2026-12-08: the two affiliations' logos at the right end of the top bar, on every page
+    var tb = document.querySelector('.topbar-in');
+    if (tb && !tb.querySelector('.tb-logos')) {
+      var tl = DWO.el('span', { class: 'tb-logos' });
+      tl.innerHTML = '<a href="https://umd.edu" target="_blank" rel="noopener" title="University of Maryland, College Park"><img src="img/logo_umd.webp" alt="University of Maryland" width="30" height="30"></a>'
+        + '<a href="https://www.centific.com" target="_blank" rel="noopener" title="Centific Global Solutions, Inc."><img src="img/logo_centific.svg" alt="Centific" width="27" height="26"></a>';
+      tb.appendChild(tl);
+    }
     var fw = document.querySelector('.foot .wrap');
     if (fw) {
       DWO.clear(fw);
