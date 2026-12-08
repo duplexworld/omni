@@ -1,0 +1,1189 @@
+<meta charset="utf-8">
+<base href="project_page/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DuplexWorld-Omni</title>
+<meta name="description" content="DuplexWorld-Omni: live benchmarking of full-duplex audio-visual agents on everyday tasks, across five live worlds.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DuplexWorld-Omni">
+<meta property="og:title" content="DuplexWorld-Omni: Live Benchmarking of Full-Duplex Audio-Visual Agents on Everyday Tasks">
+<meta property="og:description" content="DuplexWorld-Omni: live benchmarking of full-duplex audio-visual agents on everyday tasks, across five live worlds.">
+<meta property="og:image" content="xp/poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DuplexWorld-Omni: Live Benchmarking of Full-Duplex Audio-Visual Agents on Everyday Tasks">
+<meta name="twitter:description" content="DuplexWorld-Omni: live benchmarking of full-duplex audio-visual agents on everyday tasks, across five live worlds.">
+<meta name="twitter:image" content="xp/poster.webp">
+<link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/sec-bento.css">
+<link rel="stylesheet" href="css/sec-donuts.css">
+<style>
+/* Experience page. Left: the film, small, as in DuplexWorld (it sets the mood, it is not the
+   content). Right: the title, a compact leaderboard, and the world views, which are the content.
+   Film size: DuplexWorld paints its 16:9 film at (52vw - 2.4 gutters) wide; this film is square,
+   so it takes the same area: side = 0.75 x that width, capped by the screen height. */
+:root { --bg: #ffffff; --gut: clamp(20px, 3vw, 56px);
+  --side: min(calc(0.75 * (52vw - 2.4 * var(--gut))), calc(100vh - var(--topbar-h) - 120px));
+  --left: calc(1.02 * var(--side) + 2 * var(--gut));   /* wider: the film after the first page is as large as the column allows */   /* the film is 0.64 of side now, so the column is narrower and the right side gets the room */
+  --film: calc(0.64 * var(--side)); /* the film is drawn smaller than its column, so more white surrounds it */ }
+body { background: var(--bg); }
+.xp { position: relative; }
+/* no scroll snapping: the film follows the scroll continuously (the old proximity snap made it lurch near each world change) */
+html { scroll-snap-type: none; }   /* snapping off (2026-11-23): it pulled the page up to 550 px near each world change, so the film lurched 2 to 4 s */
+.xp .snap { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; pointer-events: none; }
+.xp-stage { position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); height: calc(100svh - var(--topbar-h));
+  display: grid; grid-template-columns: var(--left) minmax(0, 1fr); overflow: hidden; z-index: 1; }
+
+/* film */
+.xp-film { position: relative; min-width: 0; min-height: 0; }
+.xp-film video { position: absolute; left: 50%; top: 50%; width: var(--film); height: var(--film); transform: translate(-50%, -50%);
+  object-fit: cover; background: #ffffff; }
+.xp-film video.hi { opacity: 0; transition: opacity .25s; }
+.xp-film video.hi.on { opacity: 1; }
+/* a still of the film at the scroll position, shown while the video is loading or seeking, so the left side always
+   follows the scroll; the video takes over again once it has caught up */
+.xp-film img.still { position: absolute; left: 50%; top: 50%; width: var(--film); height: var(--film); transform: translate(-50%, -50%);
+  object-fit: cover; background: #ffffff; opacity: 0; transition: opacity .12s; pointer-events: none; z-index: 2; }
+.xp-film img.still.on { opacity: 1; }
+
+/* panel */
+.xp-panel { position: relative; min-width: 0; min-height: 0; }
+.xp-layer { position: absolute; inset: 0; padding: clamp(14px, 2.6vh, 36px) var(--gut) clamp(14px, 2.6vh, 32px) 0;
+  display: flex; flex-direction: column; justify-content: center; }
+.xp-layer.is-slots { pointer-events: none; visibility: hidden; }
+/* wide screens: the right margin matches the film's left margin, and the panel stops growing so the title and tiles are not stranded */
+@media (min-width: 1280px) { .xp-layer { padding-right: max(var(--gut), 48px); } }
+@media (min-width: 1700px) { .xp-panel { max-width: 1100px; } }
+.fit { display: flex; flex-direction: column; transform-origin: 0 50%; }
+
+.xp-film { transform: translateY(calc(-1 * var(--lift, 0px))); }
+@media (orientation: portrait) and (max-width: 1100px) { .xp-film { transform: none; } }   /* phones stack film over panel: no lift */
+
+/* the harness, small: a looping clip of the live diagram, linking to the Harness tab (2026-11-24) */
+.home-harness { position: relative; z-index: 2; background: var(--ground); border-top: 1px solid var(--line); }
+.hm-card { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--s6); align-items: center; padding: var(--s6); }
+.hm-text { display: flex; flex-direction: column; gap: var(--s4); align-items: flex-start; }
+.hm-text h2 { font-size: var(--t-h2); }
+.hm-plain { color: var(--soft); }
+.hm-media { display: block; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); transition: box-shadow .15s, transform .15s; }
+.hm-media:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.hm-media video { display: block; width: 100%; height: auto; }
+@media (max-width: 900px) { .hm-card { grid-template-columns: minmax(0, 1fr); padding: var(--s4); } }
+
+/* 2026-11-24: less space above, bigger numbers, column lines, LaTeX-style metric names, an animated harness under the tiles */
+.mi { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-style: italic; font-size: 1.12em; letter-spacing: 0; }
+.lb th sub, .rk button sub, .mtx sub { font-size: .72em; vertical-align: -0.28em; line-height: 0; }
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+  .xp-hero.xp-layer { justify-content: flex-start; padding-top: clamp(12px, 2.2vh, 24px); }
+  .xp-hero .lb td:nth-child(n+3) { font-size: 20px; }
+  .xp-hero .lb th:nth-child(n+3), .xp-hero .lb td:nth-child(n+3) { border-left: 1px solid var(--line); padding-right: 12px; }
+  .xp-hero .lb th:nth-child(2), .xp-hero .lb td:nth-child(2) { padding-right: 12px; }
+}
+.hx { display: block; margin-top: var(--s3); text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px 8px; background: var(--paper); transition: box-shadow .15s, border-color .15s; }
+.hx:hover { box-shadow: var(--shadow); border-color: var(--magln); }
+.hx-head { display: flex; justify-content: space-between; align-items: baseline; }
+.hx-t { font-size: 15px; font-weight: var(--w-semi); color: var(--ink); }
+.hx-go { font-size: 14px; font-weight: var(--w-semi); color: var(--magd); }
+.hx-svg { display: block; width: 100%; height: auto; margin-top: 4px; font-family: var(--font); }
+.hx-stream { fill: #faf9fc; stroke: var(--ink); stroke-width: 1.5; }
+.hx-lane { stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.hx-lane.u { stroke: #8F389F; } .hx-lane.a { stroke: #F28C00; }
+.hx-lab { font-size: 13px; fill: var(--soft); letter-spacing: .02em; }
+.hx-node rect { stroke-width: 2; }
+.hx-node.u rect { fill: #F5EAF7; stroke: #8F389F; } .hx-node.a rect { fill: #FFF3E2; stroke: #F28C00; }
+.hx-nt { font-size: 15px; font-weight: 600; fill: var(--ink); } .hx-ns { font-size: 12px; fill: var(--soft); }
+.hx-ring { fill: #fff; stroke: #0F8B8D; stroke-width: 2.5; }
+.hx-wire { fill: none; stroke: #c9c3d6; stroke-width: 2; stroke-dasharray: 4 4; } .hx-wire.t { stroke: #A9DADB; }
+.hx-pk rect { stroke: #fff; stroke-width: 1.5; }
+.hx-pk.u rect { fill: #8F389F; } .hx-pk.a rect { fill: #F28C00; } .hx-pk.v rect { fill: #0F8B8D; } .hx-pk.t rect { fill: #B36800; } .hx-pk.o rect { fill: #4F277C; }
+.hx-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--soft); margin-top: 2px; }
+.hx-key span { display: inline-flex; align-items: center; gap: 6px; }
+.hx-key i { width: 12px; height: 9px; border-radius: 2px; display: inline-block; }
+.hx-key i.u { background: #8F389F; } .hx-key i.a { background: #F28C00; } .hx-key i.v { background: #0F8B8D; } .hx-key i.t { background: #B36800; } .hx-key i.o { background: #4F277C; }
+@media (prefers-reduced-motion: reduce) { .hx-pk { display: none; } }
+
+/* the bigger harness card further down */
+.hm-card { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+
+/* 2026-11-24: the harness mini diagram follows the paper figure; logos beside the systems; the world tiles sit under the globe */
+.hx-sbox { fill: #fff; stroke: #2b2672; stroke-width: 2; } .hx-shead { fill: #2b2672; }
+.hx-sht { font-size: 17px; font-weight: 700; fill: #fff; letter-spacing: .12em; }
+.hx-arr { stroke-width: 3; } .hx-arr.u { stroke: #7A3FB0; } .hx-arr.a { stroke: #E8701A; } .hx-arr.g { stroke: #5d6274; stroke-width: 2; }
+.hx-lchip { fill: #fff; stroke: #d8d4e6; } .hx-lt { font-size: 17px; font-weight: 600; fill: var(--ink); }
+.hx-dot { fill: #2b2672; } .hx-vline { stroke: #2b2672; stroke-width: 2; }
+.hx-mchip { fill: #fff; stroke: #2b2672; stroke-width: 1.5; }
+.hx-ct { font-size: 19px; font-weight: 600; fill: var(--ink); }
+.hx-uico { fill: none; stroke: #7A3FB0; stroke-width: 5; stroke-linecap: round; }
+.hx-aico { fill: none; stroke: #E8701A; stroke-width: 5; stroke-linecap: round; }
+.hx-tt { font-size: 25px; font-weight: 700; } .hx-tt.u { fill: #7A3FB0; } .hx-tt.a { fill: #E8701A; }
+.hx-tl { font-size: 17px; fill: var(--text); }
+.hx-cfg { fill: none; stroke-width: 2; stroke-dasharray: 7 5; } .hx-cfg.u { stroke: #7A3FB0; } .hx-cfg.a { stroke: #E8701A; }
+.hx-cft { font-size: 19px; font-weight: 700; fill: var(--ink); }
+.hx-chip { stroke-width: 1.6; } .hx-chip.u { fill: #F5EEFA; stroke: #B38ED6; } .hx-chip.a { fill: #FFF3E8; stroke: #F2B27A; }
+.hx-globe { fill: none; stroke: #6d7183; stroke-width: 2.4; } .hx-grid { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1.2; }
+.hx-elab { fill: rgba(255,255,255,.92); stroke: #c9c6d6; } .hx-elt { font-size: 16px; font-weight: 700; fill: var(--ink); }
+.hx-pk.g rect { fill: #5d6274; }
+.hx-key i.g { background: #5d6274; }
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+  .xp-hero .lb .lg { display: inline-flex; gap: 3px; margin-right: 8px; vertical-align: -3px; }
+  .xp-hero .lb .lg img { width: 18px; height: 18px; }
+  .xp-film { transform: translateY(max(calc(-2.5 * var(--lift, 0px)), calc(10px - ((100vh - var(--topbar-h)) - var(--film)) / 2))); }   /* high while the title shows, never above the stage's top edge */
+  .xp-hero .fit { transform-origin: 0 0; }
+  .xp-hero .hx { max-width: 680px; padding-bottom: 6px; }
+}
+
+/* the small tiles carry the world's symbol, top left, instead of its name */
+.tile-small { left: 6px !important; top: 6px; bottom: auto !important; padding: 4px !important; border-radius: 7px; line-height: 0; color: var(--ink); background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(23,23,31,.25); }
+.tile-small svg { display: block; }
+.tile-small .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+  .xp-hero .lb td { height: 30px !important; }
+  .xp-hero .rk-row { margin-bottom: 4px; }
+  .xp-hero .hx { max-width: 620px; margin-top: 8px; }
+}
+
+/* the six world tiles sit to the right of the harness diagram */
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+
+}
+
+/* the harness diagram with the five worlds around it, in every layout: two down the right edge, two along the bottom, one in the corner */
+.xp-hero .hx-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.72fr); grid-template-rows: auto auto auto; gap: 10px; margin-top: 10px; width: 100%; }
+.xp-hero .hx-row .hx { grid-column: 1 / 3; grid-row: 1 / 3; max-width: none; margin-top: 0; display: flex; flex-direction: column; justify-content: center; }
+.xp-hero2 .hx-row #slotsHero2 { display: contents; }
+.xp-hero2 .hx-row #slotsHero2 .slot { aspect-ratio: auto !important; height: auto !important; min-height: 0; }
+.xp-hero2 .hx-row #slotsHero2 .slot:nth-child(1) { grid-column: 3; grid-row: 1; }
+.xp-hero2 .hx-row #slotsHero2 .slot:nth-child(2) { grid-column: 3; grid-row: 2; }
+.xp-hero2 .hx-row #slotsHero2 .slot:nth-child(3) { grid-column: 1; grid-row: 3; aspect-ratio: 16 / 6 !important; }
+.xp-hero2 .hx-row #slotsHero2 .slot:nth-child(4) { grid-column: 2; grid-row: 3; aspect-ratio: 16 / 6 !important; }
+.xp-hero2 .hx-row #slotsHero2 .slot:nth-child(5) { grid-column: 3; grid-row: 3; }
+.xp-hero2 .hx-row #slotsHero2 .slot:nth-child(6) { display: none; }
+/* one column of fixed width for table and block, so they align and the fit never grows them */
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+  .xp-hero .xp-body { width: 100%; max-width: 1040px; margin-left: auto; margin-right: auto; }   /* centred in the right half; the table spans it */
+  .xp-hero .hx-row { width: 100%; max-width: none; }   /* the diagram and the worlds take the whole column */
+  .xp-hero .lb td { height: 29px !important; }
+  .xp-hero .lb td:nth-child(n+3) { font-size: 19px; }
+}
+@media (max-width: 560px) { .xp-hero .hx-row { gap: 6px; } .hx { padding: 6px 8px 4px; } .hx-t { font-size: 13px; } .hx-go { font-size: 12px; } }
+
+/* the leaderboard shows five rows and scrolls for the rest; the header stays */
+.xp-hero .lb-scroll { max-height: calc(34px + 5.4 * 31px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  border-bottom: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--magln) transparent; }
+.xp-hero .lb-scroll::-webkit-scrollbar { width: 6px; } .xp-hero .lb-scroll::-webkit-scrollbar-thumb { background: var(--magln); border-radius: 3px; }
+.xp-hero .lb thead th { position: sticky; top: 0; background: var(--ground); z-index: 1; box-shadow: 0 1px 0 var(--line); }
+.xp-hero .lb td { height: 31px !important; line-height: 1.2; padding-top: 0; padding-bottom: 0; }
+.xp-hero .lb th { line-height: 1.2; }
+.xp-hero .lb-cap { display: flex; justify-content: space-between; }
+.xp-hero .lb-cap::before { content: "Scroll the table for all nine systems"; color: var(--soft); }
+
+/* the island film (v7): a time-of-day line above each world, so the day reads as one story */
+.tile-big .st { display: block; font-size: var(--t-small); font-weight: var(--w-semi); letter-spacing: .06em; text-transform: uppercase; color: var(--mag); margin-bottom: 4px; }
+
+/* the island film (v7) sits on the page with no edge: its sides fade into the white page, so a ribbon leaving the frame dissolves */
+html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, html[data-film="v8"] .xp-film video, html[data-film="v8"] .xp-film img.still {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 3%, #000 97%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 3%, #000 97%, transparent 100%);
+  mask-composite: intersect; }
+
+/* header: the name larger with a very small logo beside it, the subtitle on its own line, the abstract set off by rules */
+.xp-top .xp-title { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.xp-top .xp-title .t-name { display: inline-flex; align-items: center; gap: .28em; font-size: clamp(34px, 4.2vw, 58px); line-height: 1.05; letter-spacing: -0.03em; white-space: nowrap; }
+.xp-logo-sm { height: 1em; width: auto; flex: none; transform: translateY(.06em); }   /* as tall as the capitals and ascenders of the name */
+.xp-top .xp-title .t-sub { font-size: clamp(18px, 2.05vw, 30px); line-height: 1.2; font-weight: var(--w-semi); letter-spacing: -0.015em; color: var(--text); }
+@media (min-width: 900px) { .xp-top .xp-title .t-sub { white-space: nowrap; } }
+.xp-abstract { max-width: 1120px; margin: 10px auto 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  font-size: 15.5px; line-height: 1.6; color: var(--text); text-align: justify; hyphens: auto; }
+.xp-abstract b { color: var(--ink); }
+@media (orientation: portrait) and (max-width: 1100px) { .xp-abstract { font-size: 14px; text-align: left; } }
+
+/* the world symbol on each tile is the paper's round world disc */
+.tile-small.is-disc { padding: 0 !important; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(23,23,31,.35); }
+.tile-small.is-disc img { display: block; width: clamp(26px, 2.6vw, 40px); height: clamp(26px, 2.6vw, 40px); border-radius: 50%; border: 2px solid #fff; }
+
+.lb-h { font-size: var(--t-h3); font-weight: var(--w-bold); color: var(--ink); margin: 0 0 6px; letter-spacing: -0.01em; }
+
+/* first frame: the five worlds in a row with the leaderboard below; the harness comes on scroll */
+.xp-hero #slotsHero.is-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; position: static; width: 100%; }
+.xp-hero #slotsHero.is-row .slot { aspect-ratio: 16 / 9; height: auto; }
+.xp-hero #slotsHero.is-row .slot:nth-child(6) { display: none; }
+.xp-hero2 { visibility: hidden; opacity: 0; }
+@media not all and (orientation: portrait) and (max-width: 1100px) { .xp-hero2.xp-layer { justify-content: center; } }
+/* leaderboard colours follow the paper (Tables 3 and 4): blue for task completion, teal for visual cues, purple for user speech cues,
+   shaded by value; bold best, underline second; grey rows for the no-audio and no-vision baselines */
+.lb td.c-task, .lb td.c-vis, .lb td.c-aud { background: rgba(var(--c), var(--a)); }
+.lb td.c-task { --c: 154, 175, 235; } .lb td.c-vis { --c: 123, 200, 199; } .lb td.c-aud { --c: 183, 149, 223; }
+.lb tbody td.best { font-weight: var(--w-bold); color: var(--ink); }
+.lb td.second { text-decoration: underline; text-underline-offset: 3px; }
+.lb tr.ablt td:nth-child(-n+2) { background: var(--lb-grey); }
+:root { --lb-grey: #f2f2f2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lb-grey: #26262c; } }
+:root[data-theme="dark"] { --lb-grey: #26262c; }
+
+/* world symbols from the paper's symbol set: a white chip at the tile's top left */
+.tile-small.is-sym { padding: 4px 10px 4px 7px !important; border-radius: 9px; background: rgba(255,255,255,.96); border: 2px solid var(--wc, #6b6880); box-shadow: 0 1px 5px rgba(23,23,31,.28);
+  display: inline-flex; align-items: center; gap: 7px; line-height: 1.1; width: auto; height: auto; max-width: calc(100% - 12px); }   /* symbol and name in a rounded frame in the world's colour */
+.tile-small.is-sym .wsym { display: block; width: clamp(16px, 1.5vw, 22px); height: clamp(16px, 1.5vw, 22px); flex: none; }
+.tile-small.is-sym .sr { position: static !important; width: auto !important; height: auto !important; overflow: hidden; clip: auto !important; white-space: nowrap; text-overflow: ellipsis;
+  font-size: clamp(12px, 1.05vw, 15px); font-weight: var(--w-bold); color: var(--ink); }
+.csym { width: 1.25em; height: 1em; vertical-align: -0.15em; margin-right: .3em; }
+
+/* 2026-11-24: the film is the logo, as tall as the worlds row plus the leaderboard and level with it; it stays still
+   while the right column scrolls like a page down to the harness */
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+  .xp-film { transform: none !important; }
+  .xp-film video, .xp-film img.still { width: var(--film-px, var(--film)); height: var(--film-px, var(--film)); top: calc(var(--film-top, 50%) + var(--film-shift, 0px)); left: var(--film-cx, 50%); transform: translateX(-50%); }   /* --film-shift cancels the page scroll until the stage pins, so the logo never moves on screen */
+}
+.slot.has-poster { background: center / cover no-repeat; border-radius: 8px; }
+.xp-hero:not(.xp-hero2) .xp-body { max-width: none !important; margin-left: 0 !important; }   /* the first view's row reaches the abstract's left edge at every scale */
+@media (orientation: portrait) and (max-width: 1100px) { .xp-panel { overflow: hidden; } }   /* phones: the scrolling column passes under the film's row, not over it */
+.xp-hero2 { visibility: visible; opacity: 1; }
+.xp-hero2 { pointer-events: none; } .xp-hero2 .hx { pointer-events: auto; }   /* the harness layer lies over the leaderboard: let the table scroll and click through */
+
+.abs-sym { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.17em; margin-right: .22em; }
+.abs-wsym { width: 100%; height: 100%; display: block; }
+.xp-abstract b { font-weight: var(--w-bold); }
+
+/* the closing slide: the Overview bento, full width over the stage; the film is the globe in its middle cell */
+.xp-wide { position: absolute; inset: 0; z-index: 4; background: #ffffff; padding: clamp(10px, 1.6vh, 18px) max(16px, 2vw); display: flex; flex-direction: column; justify-content: center; visibility: hidden; opacity: 0; }
+.xp-wide .fit { transform-origin: 0 50%; }
+.xp-wide .bt-globe img { visibility: hidden; }   /* the film lands here */
+.xp-film { z-index: 5; pointer-events: none; }
+.xp-stage > .xp-film { position: relative; }
+
+/* the world tiles beside the harness: hover grows the picture, click opens that world's sample */
+#tiles { pointer-events: none; }
+.tile.is-link { pointer-events: auto; cursor: pointer; }
+.tile.is-link .tile-media { transition: transform .22s ease, box-shadow .22s ease; transform-origin: 50% 50%; }
+.tile.is-link:hover, .tile.is-link:focus-visible { z-index: 9 !important; }
+.tile.is-link:hover .tile-media, .tile.is-link:focus-visible .tile-media { transform: scale(1.32); box-shadow: 0 10px 28px rgba(23,23,31,.28); }
+.tile.is-link:focus-visible { outline: none; } .tile.is-link:focus-visible .tile-media { outline: 3px solid var(--mag); outline-offset: 2px; }
+.tile.is-link .tile-small { transition: transform .22s ease; transform-origin: calc(var(--tw, 200px) / 2 - 6px) calc(var(--th, 112px) / 2 - 6px); }
+.tile.is-link:hover .tile-small, .tile.is-link:focus-visible .tile-small { transform: scale(1.32); }   /* same scale and centre as the picture, so the label stays on its top-left corner */
+@media (prefers-reduced-motion: reduce) { .tile.is-link .tile-media, .tile.is-link .tile-small { transition: none; } }
+
+/* the logo's glow loop sits on the film's first frame and fades out when the film starts */
+.xp-film video.glow { opacity: 0; transition: opacity .35s ease; z-index: 3; }
+.xp-film video.glow.on { opacity: 1; }
+.tile .tile-media { transition: box-shadow .35s ease; }
+.tile.is-glow .tile-media { box-shadow: 0 0 0 2px rgba(255,184,40,.95), 0 0 18px 4px rgba(255,184,40,.55); }
+
+/* equal margins: the right margin is the same --gut as the left edge at every width; the panel no longer stops growing */
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+  .xp-layer { padding-right: var(--gut) !important; }
+  .xp-panel { max-width: none !important; }
+}
+
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+  .xp-hero2 .xp-body { margin-right: 0 !important; }   /* right margin = --gut, like the first view; the left edge is set in fit() */
+}
+
+.foot { display: none; }   /* the Experience ends on the Overview bento; a footer after it scrolled the stage and cut the top row off (2026-11-24) */
+
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+  .xp-hero2 .xp-body { max-width: none !important; }   /* its width is set in fit(): from just past the logo to the right margin */
+}
+
+/* soft, rounded edges once the film plays and its frame edges come in; the first page's globe keeps its crisp outline */
+.xp.film-live .xp-film video:not(.glow), .xp.film-live .xp-film img.still { border-radius: 28px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-composite: intersect; }
+
+/* the first page's table: the three value columns share one width and one header baseline */
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+  .xp-hero .lb { table-layout: fixed; width: 100%; }
+  .xp-hero .lb th:nth-child(1), .xp-hero .lb td:nth-child(1) { width: 38px; }
+  .xp-hero .lb th:nth-child(n+3), .xp-hero .lb td:nth-child(n+3) { width: 22%; }
+}
+.lb th { vertical-align: middle; } .lb th .mi { line-height: 1; } .lb th .csym { vertical-align: -0.12em; }
+.xp-top .xp-title { gap: 8px; }
+/* phones: the closing Overview scrolls inside the stage instead of being scaled down */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .xp-wide { overflow-y: auto; -webkit-overflow-scrolling: touch; justify-content: flex-start; pointer-events: auto; }
+  .xp-wide .fit { transform: none !important; width: 100% !important; }
+}
+.bt-find dd span { white-space: nowrap; }
+
+/* the world's name on the film, in the first page's tile frame */
+.film-lab { position: absolute; z-index: 6; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border-radius: 10px; background: rgba(255,255,255,.96);
+  border: 2px solid var(--wc, #6b6880); box-shadow: 0 2px 8px rgba(23,23,31,.22); font-weight: var(--w-bold); font-size: clamp(14px, 1.2vw, 18px); color: var(--ink);
+  opacity: 0; transform: translateY(-4px); transition: opacity .3s, transform .3s; pointer-events: none; }
+.film-lab.on { opacity: 1; transform: none; }
+.film-lab .wsym { width: clamp(18px, 1.6vw, 24px); height: clamp(18px, 1.6vw, 24px); display: block; }
+@media (orientation: portrait) and (max-width: 1100px) { .film-lab { display: none; } }
+
+/* world titles: the symbol and the name in bold capitals, large, on both sides */
+.tile-big .nm { display: inline-flex !important; align-items: center; gap: 10px; padding: 6px 16px 6px 10px; border-radius: 10px; background: #fff; border: 2px solid var(--wc, #6b6880);
+  font-size: clamp(18px, 1.7vw, 26px) !important; font-weight: 800 !important; letter-spacing: .06em !important; text-transform: uppercase; color: var(--ink); box-shadow: 0 2px 8px rgba(23,23,31,.12); }
+.tile-big .nm .wsym { width: 1.15em; height: 1.15em; display: block; }
+.tile-big .st, .tile-big .vw { display: none !important; }
+.film-lab { font-size: clamp(18px, 1.7vw, 26px) !important; font-weight: 800 !important; letter-spacing: .06em; text-transform: uppercase; padding: 6px 16px 6px 10px !important; gap: 10px !important; }
+.film-lab .wsym { width: 1.15em !important; height: 1.15em !important; }
+/* the paper title block: full width above the film (2026-11-24) */
+/* the abstract spans the same width as the content below it (set from the worlds row in script); its two rules run the full screen width */
+.xp-top { overflow-x: clip; border-bottom: 0 !important; }
+.xp-top-in { max-width: none !important; padding-bottom: 0 !important; }
+.xp-top .xp-abstract { max-width: none; margin: 10px var(--abs-m, 0px) 0 var(--abs-ml, var(--abs-m, 0px)); border: 0; position: relative; }
+.xp-top .xp-abstract::before, .xp-top .xp-abstract::after { content: ""; position: absolute; left: calc(-1 * var(--gutter, 20px) - var(--abs-ml, var(--abs-m, 0px)) - 50px); width: calc(100vw + 100px); height: 1px; background: var(--line); }
+.xp-top .xp-abstract::before { top: 0; } .xp-top .xp-abstract::after { bottom: 0; }
+
+.xp-top { background: var(--ground); border-bottom: 1px solid var(--line); }
+.xp-top-in { max-width: 1280px; margin: 0 auto; padding: clamp(14px, 2.4vh, 26px) var(--gutter) clamp(10px, 1.6vh, 16px);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.xp-top .xp-title { font-size: clamp(22px, 3.7vw, 50px); line-height: 1.12; letter-spacing: -0.025em; font-weight: var(--w-bold); text-wrap: balance; }
+.xp-top .xp-meta { justify-content: center; font-size: 17px; }
+.xp-authors { text-align: center; display: grid; gap: 6px; margin: 2px auto 0; }
+.xp-authors p { margin: 0; }
+.xa-names { font-size: 17px; line-height: 1.55; color: var(--text); }
+.xa-n { white-space: nowrap; }
+.xa-n a { color: inherit; text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 3px; }
+.xa-n a:hover { color: var(--accent, inherit); text-decoration-color: currentColor; }
+.xa-names sup, .xa-aff sup, .xa-note sup { font-size: 0.68em; margin-left: 1px; color: var(--soft); }
+.xa-aff, .xa-note { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+.xa-aff { font-size: 16px; color: var(--text); }
+.xa-note { font-size: 13.5px; color: var(--soft); }
+@media (max-width: 640px) { .xa-names { font-size: 15px; } .xa-aff { font-size: 14px; } .xa-note { font-size: 12px; } }
+.xp-top .xp-title .ln { display: block; white-space: nowrap; }   /* exactly two lines; the size scales with the window so line 2 fits */
+@media (max-width: 640px) { .xp-top .xp-title .ln { display: inline; white-space: normal; } }
+
+.xp-top .xp-links { justify-content: center; }
+@media (max-width: 640px) { .xp-top .xp-title { font-size: 28px; } .xp-top .xp-meta { font-size: var(--t-small); } }
+
+/* hero: the leaderboard beside the film */
+.xp-hero .fit { gap: var(--s4); }
+.xp-head { display: flex; flex-direction: column; gap: var(--s2); }
+.xp-title { margin: 0; font-size: 32px; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); font-weight: var(--w-bold); text-wrap: balance; max-width: none; }
+.xp-title .nb { white-space: nowrap; }
+.xp-title b { color: var(--mag); font-weight: var(--w-bold); }
+.xp-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s4); font-size: var(--t-body); line-height: 1.5; color: var(--text); }
+.xp-meta span + span { font-size: var(--t-small); color: var(--soft); align-self: center; }
+.xp-links { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s1); }
+.xp-links .btn { padding: 6px 14px; }
+.xp-body { display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+
+/* leaderboard */
+/* "Rank by" sits outside the pill group, as a label, not as a fourth option */
+.rk-row { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s2); flex-wrap: wrap; }
+.rk { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--paper); overflow: hidden; }
+.rk button { font: inherit; font-size: var(--t-small); font-weight: var(--w-med); color: var(--soft); background: none; border: 0; padding: 4px 10px; min-height: 28px; cursor: pointer; }
+.rk button + button { box-shadow: -1px 0 0 var(--line); }
+.rk button[aria-pressed="true"] { background: #EADFFB; color: #4F277C; box-shadow: inset 0 0 0 1px #C9B3EE; }   /* a light violet for the chosen metric */
+.rk button[aria-pressed="true"]:focus-visible { outline-color: var(--ink); }
+.rk-l { font-size: var(--t-small); color: var(--soft); font-weight: var(--w-med); }
+.lb { width: 100%; border-collapse: collapse; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.lb th { text-align: right; font-size: var(--t-small); font-weight: var(--w-med); color: var(--soft); padding: 0 0 4px 8px; line-height: 1.25; vertical-align: bottom; }
+.lb th:nth-child(1), .lb th:nth-child(2) { text-align: left; padding-left: 0; }
+.lb th.on { color: var(--magd); }
+.lb td { padding: 2px 0 2px 8px; border-top: 1px solid var(--line); text-align: right; color: var(--text); white-space: nowrap; height: 30px; }
+.lb td:nth-child(1) { text-align: left; padding-left: 0; width: 1.4em; color: var(--soft); }
+.lb td:nth-child(2) { text-align: left; padding-left: 0; color: var(--ink); font-weight: var(--w-med); }
+.lb td.on { color: var(--ink); }   /* only the best is bold, as in the paper */
+.lb .lg { display: none; }
+.lb .lg img { width: 18px; height: 18px; object-fit: contain; }
+.lb .na { color: var(--grey); font-weight: var(--w-reg) !important; }
+.lb-cap { margin: var(--s2) 0 0; font-size: var(--t-small); color: var(--soft); line-height: 1.5; }
+.lb-cap a { color: var(--magd); font-weight: var(--w-med); }
+
+/* slots: invisible boxes the tiles are laid out against */
+.slots6 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1vw, 16px); width: 100%; }
+.slot { aspect-ratio: 16 / 9; }
+.focus-wrap { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; height: 100%; }
+.focus-head { height: clamp(62px, 8.5vh, 88px); flex: none; }
+.dual-gap { height: calc(clamp(62px, 8.5vh, 88px) + 22px); flex: none; }
+
+/* tiles */
+.tile { position: absolute; left: 0; top: 0; margin: 0; }
+.tile-media { position: absolute; inset: 0; border-radius: var(--r); overflow: hidden; background: #e9e9ef; border: 1px solid var(--line); }
+.tile video, .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile.is-fig .tile-media { background: #fff; }
+.tile.is-fig img { object-fit: contain; padding: 4%; }
+.tile-small { position: absolute; left: 4px; bottom: 4px; max-width: calc(100% - 8px); padding: 2px 4px; border-radius: 4px;
+  background: rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(23,23,31,.12); font-size: var(--t-small); font-weight: var(--w-med); color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 1; }
+
+.tile-big { position: absolute; left: 0; right: 0; overflow: hidden; text-overflow: ellipsis; bottom: 100%; margin-bottom: clamp(10px, 1.5vh, 16px); white-space: nowrap; }
+.tile-big .nm { display: block; font-size: 22px; font-weight: var(--w-semi); letter-spacing: -.01em; color: var(--ink); line-height: 1.2; }
+.tile-big .vw { display: block; margin-top: 4px; font-size: var(--t-small); color: var(--soft); }
+
+/* finale */
+.xp-final .fit { gap: var(--s3); }
+.xp-final h2 { margin: 0; padding: 0; border: 0; font-size: var(--t-h2); line-height: 1.25; color: var(--ink); }
+.xp-final p { margin: 0; font-size: var(--t-body); color: var(--text); line-height: 1.6; max-width: 44em; }
+.xp-final .slots6 { grid-template-columns: repeat(3, 1fr); }
+/* the first screen shows the five worlds only (no harness tile): two per row, left aligned */
+.xp-hero .slots6 { grid-template-columns: repeat(2, 1fr); margin-top: 68px; }   /* top edge level with the table's header row, below "Rank by" */
+.xp-note { font-size: var(--t-small) !important; color: var(--soft) !important; line-height: 1.5; }
+.xp-final .cta .btn { padding: 6px 14px; }
+.xp-final .cta { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+.xp-hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); font-size: var(--t-small); font-weight: var(--w-med);
+  color: var(--soft); pointer-events: none; display: flex; align-items: center; gap: 8px; }
+.xp-hint i { width: 1px; height: 16px; background: var(--soft); display: block; animation: xph 1.6s ease-in-out infinite; transform-origin: top; }
+@keyframes xph { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+.foot { position: relative; z-index: 2; }
+
+/* 2026-11-24: the film sits further left; the leaderboard spans the panel and the six world tiles sit in one row below it */
+@media not all and (orientation: portrait) and (max-width: 1100px) {
+  .xp-film video, .xp-film img.still { left: var(--film-cx, 50%); }   /* the artwork's left edge on the common left edge (set in measure) */
+  .xp-body { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .xp-hero .slots6 { grid-template-columns: repeat(6, 1fr); margin-top: 0; }
+  /* larger leaderboard type */
+  .xp-hero .lb { font-size: 18px; }
+  .xp-hero .lb th { font-size: 15px; padding-bottom: 6px; }
+  .xp-hero .lb td { height: 33px; }
+  .xp-hero .rk-l, .xp-hero .rk-row .seg button { font-size: 15px; }
+  .xp-hero .lb-cap { font-size: 15px; }
+}
+/* short screens (laptops at 720 to 820 px high): a tighter title and table so the first view still fits */
+@media (max-height: 820px) and (min-width: 1000px) {
+  .xp-top-in { padding: 18px var(--gutter) 14px; gap: 6px; }
+  .xp-top .xp-title { font-size: clamp(22px, 2.9vw, 40px); }
+  .xp-top .xp-meta { font-size: 15px; }
+  .xp-hero .lb { font-size: 16px; }
+  .xp-hero .lb th { font-size: 14px; padding-bottom: 4px; }
+  .xp-hero .lb td { height: 30px; }
+  .xp-hero .lb-cap { font-size: 14px; }
+}
+/* narrow landscape windows: the table goes above the tiles */
+@media (orientation: landscape) and (max-width: 1180px) {
+  .xp-body { grid-template-columns: 1fr; }
+  .xp-hero .slots6 { grid-template-columns: repeat(3, 1fr); margin-top: 0; }
+  .xp-hint { display: none; }
+}
+/* phones and portrait tablets: a small film on top, the panel below */
+@media (orientation: portrait) and (max-width: 1100px) {
+  :root { --side: min(21svh, 88vw); --film: calc(0.9 * var(--side)); }
+  .xp-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(var(--side) + 16px) minmax(0, 1fr); }
+  .xp-film video, .xp-film img.still { border-radius: 14px; }
+  .xp-layer { padding: 6px 16px 12px; justify-content: flex-start; }
+  .fit { transform-origin: 0 0; }
+  .xp-hero .fit { gap: 8px; }
+  .xp-title { font-size: 24px; max-width: none; }
+  .xp-meta { font-size: var(--t-small); }
+  .xp-links .btn { padding: 4px 10px; }
+  .xp-body { grid-template-columns: 1fr; gap: 10px; }
+  .xp-hero .slots6, .xp-final .slots6 { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .xp-body > * { min-width: 0; }
+  .lb-cap .lb-note { display: none; }
+  .xp-hero .fit { gap: var(--s2); }
+  .rk-row { margin-bottom: var(--s1); }
+  .xp-hero .slots6 { grid-template-columns: repeat(3, 1fr); gap: 0 var(--s2); margin-top: 0; }
+  /* on a phone the dome illustration above already shows the five worlds, so the hero keeps text at full size and the tiles appear as the scroll starts */
+  .xp-hero .slots6 .slot { aspect-ratio: auto; height: 0; }
+  .lb .lg { display: none; }
+  .lb th:nth-child(n+3), .lb td:nth-child(n+3) { width: 62px; }
+  .lb th, .lb td { padding-left: 4px; }
+  .lb td { height: 22px; padding-top: 0; padding-bottom: 0; }
+  .tile-small { left: 4px; bottom: 4px; padding: 1px 4px; }
+  .focus-wrap { justify-content: flex-start; padding-top: 2px; }
+  .focus-head { height: 56px; }
+  .dual-gap { height: 70px; }
+  .tile-big .nm { font-size: 18px; }
+  .tile-big .vw { margin-top: 2px; }
+  .xp-hint { display: none; }
+}
+@media (max-height: 520px) { .xp-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .xp-hint i { animation: none; } html { scroll-snap-type: none; } }
+</style>
+
+<a class="skip" href="#lb">Skip to the leaderboard</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="wordmark" href="../index.html" aria-label="DuplexWorld-Omni, home"><img class="wordmark-logo" src="img/mark-64.webp" width="20" height="20" alt=""><span class="wordmark-text">DuplexWorld-<b>Omni</b></span></a>
+    <nav class="nav" aria-label="Pages">
+      <a href="../index.html" class="is-active" aria-current="page">Experience</a>
+      <a href="../index.html#overview" class="nav-ov">Overview</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="samples.html" class="nav-cta">Watch Samples</a>
+    </nav>
+  </div>
+</header>
+
+<header class="xp-top" id="xpTop">
+  <div class="xp-top-in">
+    <h1 class="xp-title"><span class="t-name"><img class="xp-logo-sm" src="img/logo.webp" alt="" width="1182" height="1242"><span>DuplexWorld-<b>Omni</b></span></span><span class="t-sub">Live Benchmarking of Full-Duplex Audio-Visual Agents on Everyday Tasks</span></h1>
+    <div class="xp-authors">
+      <p class="xa-names"><span class="xa-n"><a href="https://aryanvib.github.io" target="_blank" rel="noopener">Aryan Vijay Bhosale</a><sup>&spades;&clubs;&lowast;&dagger;</sup></span>, <span class="xa-n"><a href="https://kaousheik-26.github.io" target="_blank" rel="noopener">Kaousheik Jayakumar</a><sup>&spades;&clubs;&lowast;&dagger;</sup></span>, <span class="xa-n">Harshit Rajgarhia<sup>&clubs;&lowast;</sup></span>, <span class="xa-n">Akhil Pothanapalli<sup>&clubs;&lowast;</sup></span>, <span class="xa-n">Ramani Duraiswami<sup>&spades;</sup></span>, <span class="xa-n">Abhishek Mukherji<sup>&clubs;&Dagger;</sup></span>, <span class="xa-n">Dinesh Manocha<sup>&spades;&Dagger;</sup></span></p>
+      <p class="xa-aff"><span><sup>&spades;</sup>University of Maryland, College Park</span><span><sup>&clubs;</sup>Centific Global Solutions, Inc.</span></p>
+      <p class="xa-note"><span><sup>&lowast;</sup>Equal contribution</span><span><sup>&Dagger;</sup>Equal advising</span><span><sup>&dagger;</sup>Work done during an internship at Centific Artificial Intelligence Research</span></p>
+    </div>
+    <p class="xp-abstract"><b>Abstract.</b> Personal AI assistants must perceive and understand changes in their surroundings while interacting with them and simultaneously maintaining a conversation with the user. Existing benchmarks do not evaluate full-duplex audio-visual interaction in evolving environments where an assistant's actions shape subsequent events and task outcomes. We introduce DuplexWorld-Omni, a benchmark for real-time audio-visual full-duplex interaction comprising <b>360 three-stage tasks</b> across five simulated environments: <span class="abs-sym"><svg class="abs-wsym" aria-hidden="true" viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg"><path fill="#1E40AF" d="M64 0C28.7 0 0 28.7 0 64L0 352c0 35.3 28.7 64 64 64l176 0-10.7 32L160 448c-17.7 0-32 14.3-32 32s14.3 32 32 32l256 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-69.3 0L336 416l176 0c35.3 0 64-28.7 64-64l0-288c0-35.3-28.7-64-64-64L64 0zM512 64l0 224L64 288 64 64l448 0z"/></svg></span>computer use, <span class="abs-sym"><svg class="abs-wsym" aria-hidden="true" viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg"><path fill="#FF7A1A" d="M575.8 255.5c0 18-15 32.1-32 32.1l-32 0 .7 160.2c0 2.7-.2 5.4-.5 8.1l0 16.2c0 22.1-17.9 40-40 40l-16 0c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1L416 512l-24 0c-22.1 0-40-17.9-40-40l0-24 0-64c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32 14.3-32 32l0 64 0 24c0 22.1-17.9 40-40 40l-24 0-31.9 0c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2l-16 0c-22.1 0-40-17.9-40-40l0-112c0-.9 0-1.9 .1-2.8l0-69.7-32 0c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z"/></svg></span>smart homes, <span class="abs-sym"><svg class="abs-wsym" aria-hidden="true" viewBox="-0.5 -0.95 1 1.2" xmlns="http://www.w3.org/2000/svg"><polygon fill="#22B14C" points="0,-0.42 0.46,-0.66 0,-0.9 -0.46,-0.66"/><polygon fill="#8B5A2B" points="-0.46,-0.66 0,-0.42 0,0.2 -0.46,-0.04"/><polygon fill="#684420" points="0.46,-0.66 0,-0.42 0,0.2 0.46,-0.04"/><polygon fill="#1B8E3D" points="-0.46,-0.66 0,-0.42 0,-0.26 -0.46,-0.5"/><polygon fill="#146A2E" points="0.46,-0.66 0,-0.42 0,-0.26 0.46,-0.5"/></svg></span>Minecraft, <span class="abs-sym"><svg class="abs-wsym" aria-hidden="true" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path fill="#E11D48" d="M160 48a48 48 0 1 1 96 0 48 48 0 1 1 -96 0zM126.5 199.3c-1 .4-1.9 .8-2.9 1.2l-8 3.5c-16.4 7.3-29 21.2-34.7 38.2l-2.6 7.8c-5.6 16.8-23.7 25.8-40.5 20.2s-25.8-23.7-20.2-40.5l2.6-7.8c11.4-34.1 36.6-61.9 69.4-76.5l8-3.5c20.8-9.2 43.3-14 66.1-14c44.6 0 84.8 26.8 101.9 67.9L281 232.7l21.4 10.7c15.8 7.9 22.2 27.1 14.3 42.9s-27.1 22.2-42.9 14.3L247 287.3c-10.3-5.2-18.4-13.8-22.8-24.5l-9.6-23-19.3 65.5 49.5 54c5.4 5.9 9.2 13 11.2 20.8l23 92.1c4.3 17.1-6.1 34.5-23.3 38.8s-34.5-6.1-38.8-23.3l-22-88.1-70.7-77.1c-14.8-16.1-20.3-38.6-14.7-59.7l16.9-63.5zM68.7 398l25-62.4c2.1 3 4.5 5.8 7 8.6l40.7 44.4-14.5 36.2c-2.4 6-6 11.5-10.6 16.1L54.6 502.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L68.7 398z"/></svg></span>pedestrian navigation and <span class="abs-sym"><svg class="abs-wsym" aria-hidden="true" viewBox="-0.53 -0.88 1.06 1.06" xmlns="http://www.w3.org/2000/svg"><path fill="#555A60" fill-rule="evenodd" d="M0.5,-0.35A0.5,0.5 0 1,0 -0.5,-0.35A0.5,0.5 0 1,0 0.5,-0.35ZM0.36,-0.35A0.36,0.36 0 1,0 -0.36,-0.35A0.36,0.36 0 1,0 0.36,-0.35Z"/><circle fill="#555A60" cx="0" cy="-0.35" r="0.13"/><polygon fill="#555A60" points="-0.4,-0.38 -0.08,-0.42 -0.08,-0.28 -0.4,-0.24"/><polygon fill="#555A60" points="0.4,-0.38 0.08,-0.42 0.08,-0.28 0.4,-0.24"/><polygon fill="#555A60" points="-0.07,-0.3 0.07,-0.3 0.09,0.05 -0.09,0.05"/></svg></span>in-car assistance. Each task evaluates tool use across three stages and audio-visual perception through three cues that require agents to distinguish relevant events from distractors. We extend the &tau;&sup2;-bench framework with streaming video and interactive simulated environments to evaluate audio-visual perception and tool use during ongoing conversations. The strongest audio-visual speech system, a closed cascaded baseline, completes all three task stages in only 31.7%, handles 49.0% of user audio cues and only 32.6% of positive visual cues. Through extensive evaluation across 9 evaluated systems over 1,133 hours of live evaluation audio-visual data, we show that models struggle to perceive audio-visual cues and complete long-horizon tasks while maintaining full-duplex interaction.</p>
+  </div>
+</header>
+<main class="xp" id="xp">
+  <div class="xp-stage">
+    <div class="xp-film" aria-hidden="true">
+      <video id="filmLo" muted playsinline preload="auto"></video>
+      <video id="filmHi" class="hi" muted playsinline preload="none"></video>
+      <video id="glowLoop" class="glow" muted loop playsinline preload="auto" aria-hidden="true"></video>
+      <div class="film-lab" id="filmLab" aria-live="polite"></div>
+      <img id="filmStill" class="still" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+      <script>(function () { var m = /(?:[?&]film=|#)(v3|v5|v6|v7|v8)\b/.exec(location.search + location.hash); var f = m ? m[1] : 'v7'; window.FILM = f; document.documentElement.setAttribute('data-film', f);
+        var v = document.getElementById('filmLo'); v.poster = 'xp/' + f + '/poster.webp';
+        var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = 'xp/' + f + '/poster.webp'; l.setAttribute('fetchpriority', 'high'); document.head.appendChild(l); })();</script>
+    </div>
+
+    <div class="xp-panel" id="panel">
+      <!-- hero: title, the leaderboard, and the slots the six tiles sit in -->
+      <div class="xp-layer xp-hero" id="hero"><div class="fit">
+        <div class="xp-body">
+          <div class="slots6 is-row" id="slotsHero"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+          <div id="lb" tabindex="-1"></div>
+        </div>
+      </div></div>
+      <!-- on scroll: the harness, with the five worlds around it -->
+      <div class="xp-layer xp-hero xp-hero2" id="hero2"><div class="fit">
+        <div class="xp-body">
+          <div class="hx-row">
+          <a class="hx" href="samples.html" aria-label="How a call runs: watch sample calls">
+            <div class="hx-head"><span class="hx-t">The harness: how every call runs</span><span class="hx-go">Watch sample calls &rarr;</span></div>
+            <svg class="hx-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 440" role="img" aria-label="The harness, as in the paper figure: the simulated user and the full-duplex agent talk over one audio-visual stream; the simulated environment sends video and environment audio into the stream; both sides send tool calls into the environment and get observations back">
+              <defs>
+                <clipPath id="hxGlobe"><circle cx="450" cy="320" r="96"/></clipPath>
+                <marker id="hxArU" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#7A3FB0"/></marker>
+                <marker id="hxArA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#E8701A"/></marker>
+                <marker id="hxArG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#5d6274"/></marker>
+                <path id="pUs" d="M168 80 H732"/><path id="pAs" d="M732 52 H168"/>
+                <path id="pAv" d="M450 224 V104 C450 96 462 94 480 94 H732"/>
+                <path id="pUt" d="M262 357 H352"/><path id="pAt" d="M638 357 H548"/>
+                <path id="pUo" d="M370 399 H262"/><path id="pAo" d="M530 399 H638"/>
+              </defs>
+              <rect x="196" y="4" width="508" height="100" rx="10" class="hx-sbox"/>
+              <path d="M206 4 h488 a10 10 0 0 1 10 10 v20 h-508 v-20 a10 10 0 0 1 10 -10z" class="hx-shead"/>
+              <text x="450" y="26" text-anchor="middle" class="hx-sht">FULL-DUPLEX AUDIO-VISUAL STREAM</text>
+              <line x1="740" y1="52" x2="160" y2="52" class="hx-arr a" marker-end="url(#hxArA)"/>
+              <line x1="160" y1="80" x2="740" y2="80" class="hx-arr u" marker-end="url(#hxArU)"/>
+              
+              
+              <circle cx="450" cy="104" r="5" class="hx-dot"/>
+              <line x1="450" y1="104" x2="450" y2="224" class="hx-vline"/>
+              
+              
+              <g class="hx-uico"><circle cx="56" cy="34" r="17"/><path d="M22 100 C22 70 36 60 56 60 C76 60 90 70 90 100"/><path d="M108 36 a22 22 0 0 1 0 34 M120 26 a36 36 0 0 1 0 54"/></g>
+              <text x="12" y="140" class="hx-tt u">Simulated User</text>
+              <text x="12" y="166" class="hx-tl">GPT-6 Luna + ElevenLabs voice</text>
+              <g class="hx-aico"><rect x="806" y="42" width="66" height="52" rx="12"/><circle cx="826" cy="68" r="7"/><circle cx="852" cy="68" r="7"/><path d="M839 42 V28 M832 24 h14"/><path d="M792 48 a22 22 0 0 0 0 34 M780 38 a36 36 0 0 0 0 54"/></g>
+              <text x="888" y="132" text-anchor="end" class="hx-tt a">AV Full-Duplex Agent</text>
+              <image href="img/logos/gemini.webp" xlink:href="img/logos/gemini.webp" x="856" y="140" width="22" height="22"/><image href="img/logos/openai.webp" xlink:href="img/logos/openai.webp" x="830" y="140" width="22" height="22"/><image href="img/logos/qwen.webp" xlink:href="img/logos/qwen.webp" x="804" y="140" width="22" height="22"/><image href="img/logos/anthropic.webp" xlink:href="img/logos/anthropic.webp" x="778" y="140" width="22" height="22"/><image href="img/logos/tencenthunyuan.webp" xlink:href="img/logos/tencenthunyuan.webp" x="752" y="140" width="22" height="22"/><image href="img/logos/inclusionai.webp" xlink:href="img/logos/inclusionai.webp" x="726" y="140" width="22" height="22"/><image href="img/logos/duplexomni.webp" xlink:href="img/logos/duplexomni.webp" x="700" y="140" width="22" height="22"/>
+              <rect x="6" y="182" width="268" height="252" rx="12" class="hx-cfg u"/><text x="18" y="205" class="hx-cft">User Configuration</text>
+              <rect x="18" y="214" width="244" height="34" rx="8" class="hx-chip u"/><text x="32" y="237" class="hx-ct" text-anchor="start">System prompt</text><rect x="18" y="256" width="244" height="34" rx="8" class="hx-chip u"/><text x="32" y="279" class="hx-ct" text-anchor="start">World prompt</text><rect x="18" y="298" width="244" height="34" rx="8" class="hx-chip u"/><text x="32" y="321" class="hx-ct" text-anchor="start">Scenario description</text><rect x="18" y="340" width="244" height="34" rx="8" class="hx-chip u"/><text x="32" y="363" class="hx-ct" text-anchor="start">Tool call</text><rect x="18" y="382" width="244" height="34" rx="8" class="hx-chip u"/><text x="32" y="405" class="hx-ct" text-anchor="start">Observation</text>
+              <rect x="626" y="182" width="268" height="252" rx="12" class="hx-cfg a"/><text x="882" y="205" text-anchor="end" class="hx-cft">Agent Configuration</text>
+              <rect x="638" y="214" width="244" height="34" rx="8" class="hx-chip a"/><text x="868" y="237" class="hx-ct" text-anchor="end">System prompt</text><rect x="638" y="256" width="244" height="34" rx="8" class="hx-chip a"/><text x="868" y="279" class="hx-ct" text-anchor="end">World prompt</text><rect x="638" y="298" width="244" height="34" rx="8" class="hx-chip a"/><text x="868" y="321" class="hx-ct" text-anchor="end">Agent tools</text><rect x="638" y="340" width="244" height="34" rx="8" class="hx-chip a"/><text x="868" y="363" class="hx-ct" text-anchor="end">Tool call</text><rect x="638" y="382" width="244" height="34" rx="8" class="hx-chip a"/><text x="868" y="405" class="hx-ct" text-anchor="end">Observation</text>
+              <g clip-path="url(#hxGlobe)"><image href="xp/harness/smarthome/disc.webp" xlink:href="xp/harness/smarthome/disc.webp" x="352" y="222" width="196" height="196" opacity="1"><animate attributeName="opacity" values="1;1;0;0;0;0;0;0;0;0;1" dur="15s" repeatCount="indefinite"/></image><image href="xp/harness/pedestrian/disc.webp" xlink:href="xp/harness/pedestrian/disc.webp" x="352" y="222" width="196" height="196" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0;0;0;0;0;0" dur="15s" repeatCount="indefinite"/></image><image href="xp/harness/incar/disc.webp" xlink:href="xp/harness/incar/disc.webp" x="352" y="222" width="196" height="196" opacity="0"><animate attributeName="opacity" values="0;0;0;0;1;1;0;0;0;0;0" dur="15s" repeatCount="indefinite"/></image><image href="xp/harness/computeruse/disc.webp" xlink:href="xp/harness/computeruse/disc.webp" x="352" y="222" width="196" height="196" opacity="0"><animate attributeName="opacity" values="0;0;0;0;0;0;1;1;0;0;0" dur="15s" repeatCount="indefinite"/></image><image href="xp/harness/minecraft/disc.webp" xlink:href="xp/harness/minecraft/disc.webp" x="352" y="222" width="196" height="196" opacity="0"><animate attributeName="opacity" values="0;0;0;0;0;0;0;0;1;1;0" dur="15s" repeatCount="indefinite"/></image></g>
+              <circle cx="450" cy="320" r="98" class="hx-globe"/>
+              <ellipse cx="450" cy="320" rx="98" ry="30" class="hx-grid"/><ellipse cx="450" cy="320" rx="34" ry="98" class="hx-grid"/>
+              <rect x="356" y="402" width="188" height="28" rx="14" class="hx-elab"/><text x="450" y="422" text-anchor="middle" class="hx-elt">Simulated Environment</text>
+              <line x1="262" y1="357" x2="350" y2="357" class="hx-arr u" marker-end="url(#hxArU)"/>
+              <line x1="638" y1="357" x2="550" y2="357" class="hx-arr a" marker-end="url(#hxArA)"/>
+              <line x1="370" y1="399" x2="266" y2="399" class="hx-arr g" marker-end="url(#hxArG)"/>
+              <line x1="530" y1="399" x2="634" y2="399" class="hx-arr g" marker-end="url(#hxArG)"/>
+              <g class="hx-pk u"><rect x="-11.0" y="-7.5" width="22" height="15" rx="4"/><animateMotion dur="2.6s" repeatCount="indefinite" begin="0s"><mpath href="#pUs" xlink:href="#pUs"/></animateMotion></g><g class="hx-pk u"><rect x="-11.0" y="-7.5" width="22" height="15" rx="4"/><animateMotion dur="2.6s" repeatCount="indefinite" begin="0.9s"><mpath href="#pUs" xlink:href="#pUs"/></animateMotion></g><g class="hx-pk u"><rect x="-11.0" y="-7.5" width="22" height="15" rx="4"/><animateMotion dur="2.6s" repeatCount="indefinite" begin="1.8s"><mpath href="#pUs" xlink:href="#pUs"/></animateMotion></g>
+              <g class="hx-pk a"><rect x="-11.0" y="-7.5" width="22" height="15" rx="4"/><animateMotion dur="2.8s" repeatCount="indefinite" begin="0.4s"><mpath href="#pAs" xlink:href="#pAs"/></animateMotion></g><g class="hx-pk a"><rect x="-11.0" y="-7.5" width="22" height="15" rx="4"/><animateMotion dur="2.8s" repeatCount="indefinite" begin="1.8s"><mpath href="#pAs" xlink:href="#pAs"/></animateMotion></g>
+              <g class="hx-pk v"><rect x="-13.0" y="-9.0" width="26" height="18" rx="4"/><animateMotion dur="2.4s" repeatCount="indefinite" begin="0.2s"><mpath href="#pAv" xlink:href="#pAv"/></animateMotion></g><g class="hx-pk v"><rect x="-13.0" y="-9.0" width="26" height="18" rx="4"/><animateMotion dur="2.4s" repeatCount="indefinite" begin="1.4s"><mpath href="#pAv" xlink:href="#pAv"/></animateMotion></g>
+              <g class="hx-pk u"><rect x="-8.0" y="-6.0" width="16" height="12" rx="4"/><animateMotion dur="1.8s" repeatCount="indefinite" begin="0.7s"><mpath href="#pUt" xlink:href="#pUt"/></animateMotion></g><g class="hx-pk a"><rect x="-8.0" y="-6.0" width="16" height="12" rx="4"/><animateMotion dur="1.8s" repeatCount="indefinite" begin="1.6s"><mpath href="#pAt" xlink:href="#pAt"/></animateMotion></g>
+              <g class="hx-pk g"><rect x="-8.0" y="-6.0" width="16" height="12" rx="4"/><animateMotion dur="1.8s" repeatCount="indefinite" begin="1.3s"><mpath href="#pUo" xlink:href="#pUo"/></animateMotion></g><g class="hx-pk g"><rect x="-8.0" y="-6.0" width="16" height="12" rx="4"/><animateMotion dur="1.8s" repeatCount="indefinite" begin="0.4s"><mpath href="#pAo" xlink:href="#pAo"/></animateMotion></g>
+              <!-- labels drawn over the moving packets -->
+              <rect x="380" y="40" width="140" height="25" rx="6" class="hx-lchip"/><text x="450" y="58" text-anchor="middle" class="hx-lt">Agent speech</text><rect x="386" y="68" width="128" height="25" rx="6" class="hx-lchip"/><text x="450" y="86" text-anchor="middle" class="hx-lt">User speech</text><rect x="396" y="120" width="108" height="32" rx="8" class="hx-mchip"/><text x="450" y="142" text-anchor="middle" class="hx-ct">Video</text><rect x="382" y="166" width="136" height="32" rx="8" class="hx-mchip"/><text x="450" y="188" text-anchor="middle" class="hx-ct">Env. audio</text>
+            </svg>
+            
+          </a>
+          <div class="slots6" id="slotsHero2"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+          </div>
+        </div>
+      </div></div>
+
+      <!-- slot layers for the scroll states (never visible) -->
+      <div class="xp-layer is-slots" aria-hidden="true"><div class="focus-wrap"><div class="focus-head"></div><div class="slot" id="slotFocus"></div></div></div>
+      <div class="xp-layer is-slots" aria-hidden="true"><div class="focus-wrap"><div class="focus-head"></div><div class="slot" id="slotTop"></div><div class="dual-gap"></div><div class="slot" id="slotBot"></div></div></div>
+
+      <!-- finale -->
+      <div class="xp-layer xp-final" id="final"><div class="fit">
+        <h2>Overview of results</h2>
+        <p id="finalText">Across nine systems on 360 tasks in five worlds, the strongest speech system by point estimate completes 31.7% of tasks (p_task@1) and acts on 32.6% of the visual positive cues it should act on. The 95% intervals of ranks 2 to 5 overlap.</p>
+        <div class="slots6" id="slotsFinal"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+        <div class="cta"><a class="btn is-primary" href="leaderboard.html">Leaderboard</a><a class="btn" href="samples.html">Samples</a></div>
+        <p class="xp-note">The film is an illustration, not a recording of a benchmark run. The world views are rendered from the benchmark's own simulators.</p>
+      </div></div>
+
+      <div id="tiles"></div>
+      <div class="xp-hint" id="hint"><i></i>Scroll</div>
+    </div>
+    <!-- the last stop: the Overview at a glance, full width, the globe landing in the middle cell (as on the DuplexWorld site) -->
+    <div class="xp-wide" id="finalWide" aria-label="DuplexWorld-Omni at a glance"><div class="fit"><div id="bento"></div></div></div>
+  </div>
+  <div id="track"></div>
+</main>
+
+
+<footer class="foot">
+  <div class="wrap"></div>
+</footer>
+
+<script src="data/content.js"></script>
+<script src="data/results.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sec-bento.js"></script>
+<script src="js/sec-donuts.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* ---------- the five worlds and the harness, one tile each ---------- */
+  var WORLDS = [
+    { key: 'smarthome',   name: 'Smart home',   short: 'Smart home',   view: 'Simulator view, first person' },
+    { key: 'pedestrian',  name: 'Pedestrian',   short: 'Pedestrian',   view: 'Simulator view, Fifth Avenue' },
+    { key: 'incar',       name: 'In-car',       short: 'In-car',       view: 'Simulator view, San Francisco' },
+    { key: 'computeruse', name: 'Computer use', short: 'Computer use', view: 'Simulator view, app by app' },
+    { key: 'minecraft',   name: 'Minecraft',    short: 'Minecraft',    view: 'Simulator view, first person' },
+    { key: 'harness',     name: 'The harness',        short: 'The harness',  view: 'One live audio-visual call, in every world', fig: 'xp/harness.webp' }
+  ];
+
+  /* ---------- the scroll script: one entry per stop ----------
+     len: scroll length in screens. t: film seconds at the start and end of the stop. */
+  /* Scroll speed: SPS film seconds per screen of scrolling. Raise it to scroll through the film faster, lower it to slow down. */
+  var SPS = 5;
+  var CUTS = {
+    v1: { morning: [0, 28.2], commute: [28.3, 56.6], work: [56.7, 82.0], evening: [82.0, 96.9], harness: [96.9, 103.45] },
+    v2: { morning: [0, 22.0], commute: [22.05, 46.7], work: [46.75, 72.2], evening: [72.2, 90.9], harness: [90.9, 94.35] },
+    v3: { morning: [0, 33.47], commute: [33.5, 86.85], work: [86.9, 122.0], evening: [122.0, 170.25], harness: [170.3, 176.88] },
+    v4: { morning: [0, 25.6], commute: [25.7, 73.0], work: [73.1, 96.7], evening: [96.8, 120.4], harness: [120.4, 130.7] },
+    v5: { morning: [0, 25.89], commute: [25.95, 89.17], work: [89.2, 121.9], evening: [121.95, 155.37], harness: [155.4, 161.95] },
+    v6: { morning: [1.92, 26.8], commute: [26.85, 53.1], work: [53.15, 71.0], evening: [71.05, 100.9], harness: [100.95, 107.5] },
+    v7: { morning: [1.92, 16.88], walk: [16.93, 32.43], drive: [32.48, 44.06], commute: [16.93, 44.06], work: [44.12, 65.75], evening: [65.8, 97.79], harness: [97.84, 104.42] },   // v7d (2026-11-24): every fix spliced in on matching frames
+    v8: { morning: [1.92, 17.84], commute: [17.89, 53.61], work: [53.66, 71.5], evening: [71.55, 91.38], harness: [91.43, 105.9] } }[window.FILM || 'v7'];   // v8: the islands side by side, one step between worlds (2026-11-24)
+  /* Paced scroll (v3 and v6): each story beat has its own scroll budget and, inside a beat, busy seconds get more scroll than
+     still ones, so long walks no longer drag and quick moments no longer flick past. Built by film4/pace/pace.py (v3) and pace_v6.py (v6):
+     per chapter, len in screens and map knots [fraction of the chapter's scroll, film seconds]. ?pace=even restores
+     the old even pacing for comparison. */
+  var PACE = /[?&]pace=even\b/.test(location.search) ? null : ({ v3: {"morning":{"len":5.12,"map":[[0.0,0],[0.00517,0.25],[0.01034,0.5],[0.01689,0.75],[0.02344,1],[0.03759,1.25],[0.05174,1.5],[0.06767,1.75],[0.08361,2.0],[0.10073,2.25],[0.11785,2.5],[0.13506,2.75],[0.15228,3.0],[0.16871,3.25],[0.18514,3.5],[0.20021,3.75],[0.21528,4.0],[0.22852,4.25],[0.23798,4.5],[0.24593,4.75],[0.25388,5.0],[0.25986,5.25],[0.26583,5.5],[0.27143,5.75],[0.27703,6.0],[0.28202,6.25],[0.28702,6.5],[0.29195,6.75],[0.29687,7],[0.30174,7.25],[0.30661,7.5],[0.31085,7.75],[0.3151,8.0],[0.31854,8.25],[0.32198,8.5],[0.32489,8.75],[0.32779,9.0],[0.33002,9.25],[0.33225,9.5],[0.3345,9.75],[0.33675,10.0],[0.33957,10.25],[0.3424,10.5],[0.3457,10.75],[0.35399,11.0],[0.36272,11.25],[0.37146,11.5],[0.38052,11.75],[0.38957,12.0],[0.39885,12.25],[0.40814,12.5],[0.41677,12.75],[0.42539,13.0],[0.43288,13.25],[0.44037,13.5],[0.4473,13.75],[0.45423,14.0],[0.46066,14.25],[0.4671,14.5],[0.47311,14.75],[0.47912,15.0],[0.48465,15.25],[0.49018,15.5],[0.49587,15.75],[0.50155,16.0],[0.50843,16.25],[0.51531,16.5],[0.52148,16.7],[0.52784,16.95],[0.5342,17.2],[0.54104,17.45],[0.54789,17.7],[0.55517,17.95],[0.56245,18.2],[0.57003,18.45],[0.5776,18.7],[0.58496,18.95],[0.59233,19.2],[0.59925,19.45],[0.60617,19.7],[0.61272,19.95],[0.61926,20.2],[0.62564,20.45],[0.63202,20.7],[0.6384,20.95],[0.64477,21.2],[0.65075,21.45],[0.65673,21.7],[0.66259,21.95],[0.66844,22.2],[0.67425,22.45],[0.67773,22.6],[0.68258,22.85],[0.68742,23.1],[0.69229,23.35],[0.69715,23.6],[0.70239,23.85],[0.70763,24.1],[0.71301,24.35],[0.71839,24.6],[0.72384,24.85],[0.72928,25.1],[0.73461,25.35],[0.73995,25.6],[0.74486,25.85],[0.74978,26.1],[0.75527,26.35],[0.76076,26.6],[0.7669,26.85],[0.77305,27.1],[0.78178,27.35],[0.79051,27.6],[0.80115,27.85],[0.81179,28.1],[0.82566,28.35],[0.83398,28.5],[0.84374,28.75],[0.85349,29.0],[0.86413,29.25],[0.87478,29.5],[0.88591,29.75],[0.89704,30.0],[0.90805,30.25],[0.91907,30.5],[0.92944,30.75],[0.9398,31.0],[0.94928,31.25],[0.95117,31.3],[0.95746,31.55],[0.96304,31.8],[0.96862,32.05],[0.97387,32.3],[0.97912,32.55],[0.98469,32.8],[0.99026,33.05],[0.99606,33.3],[1.0,33.47]]},"commute":{"len":5.65,"map":[[0.0,33.5],[0.00449,33.75],[0.00898,34.0],[0.01369,34.25],[0.0184,34.5],[0.02308,34.75],[0.02776,35.0],[0.03238,35.25],[0.037,35.5],[0.0416,35.75],[0.0462,36.0],[0.05109,36.25],[0.05597,36.5],[0.06111,36.75],[0.06625,37.0],[0.07167,37.25],[0.07708,37.5],[0.08277,37.75],[0.08847,38.0],[0.09435,38.25],[0.10022,38.5],[0.10606,38.75],[0.11189,39.0],[0.11761,39.25],[0.12333,39.5],[0.12891,39.75],[0.13448,40.0],[0.13978,40.25],[0.14507,40.5],[0.15018,40.75],[0.15528,41.0],[0.15929,41.2],[0.16534,41.45],[0.17139,41.7],[0.17744,41.95],[0.18349,42.2],[0.18997,42.45],[0.19645,42.7],[0.20346,42.95],[0.21047,43.2],[0.21757,43.45],[0.22467,43.7],[0.23175,43.95],[0.23882,44.2],[0.24577,44.45],[0.25272,44.7],[0.25914,44.95],[0.26555,45.2],[0.27113,45.45],[0.27671,45.7],[0.2819,45.95],[0.28708,46.2],[0.29204,46.45],[0.29699,46.7],[0.30088,46.9],[0.30773,47.15],[0.31442,47.4],[0.32111,47.65],[0.32815,47.9],[0.33518,48.15],[0.34263,48.4],[0.35007,48.65],[0.35759,48.9],[0.36512,49.15],[0.37238,49.4],[0.37965,49.65],[0.38665,49.9],[0.39365,50.15],[0.4003,50.4],[0.40694,50.65],[0.41311,50.9],[0.41927,51.15],[0.42489,51.4],[0.4305,51.65],[0.43602,51.9],[0.44154,52.15],[0.44688,52.4],[0.45222,52.65],[0.45748,52.9],[0.46273,53.15],[0.46772,53.4],[0.47271,53.65],[0.47742,53.9],[0.48213,54.15],[0.48721,54.4],[0.49228,54.65],[0.49558,54.8],[0.49798,55.05],[0.50096,55.3],[0.50394,55.55],[0.50739,55.8],[0.51085,56.05],[0.51466,56.3],[0.51848,56.55],[0.52252,56.8],[0.52657,57.05],[0.53086,57.3],[0.53515,57.55],[0.53945,57.8],[0.54374,58.05],[0.54795,58.3],[0.55217,58.55],[0.55634,58.8],[0.5605,59.05],[0.56446,59.3],[0.56842,59.55],[0.57212,59.8],[0.57582,60.05],[0.57915,60.3],[0.58248,60.55],[0.58549,60.8],[0.5885,61.05],[0.59153,61.3],[0.59456,61.55],[0.59784,61.8],[0.60112,62.05],[0.60177,62.1],[0.60554,62.35],[0.6093,62.6],[0.61315,62.85],[0.617,63.1],[0.62092,63.35],[0.62483,63.6],[0.62843,63.85],[0.63202,64.1],[0.63535,64.35],[0.63868,64.6],[0.64208,64.85],[0.64549,65.1],[0.64916,65.35],[0.65284,65.6],[0.65678,65.85],[0.66073,66.1],[0.66509,66.35],[0.66945,66.6],[0.67413,66.85],[0.6788,67.1],[0.68359,67.35],[0.68837,67.6],[0.69027,67.7],[0.69469,67.95],[0.69911,68.2],[0.70346,68.45],[0.70781,68.7],[0.71194,68.95],[0.71607,69.2],[0.71997,69.45],[0.72387,69.7],[0.72774,69.95],[0.73161,70.2],[0.73551,70.45],[0.73941,70.7],[0.74339,70.95],[0.74737,71.2],[0.75141,71.45],[0.75545,71.7],[0.75955,71.95],[0.76364,72.2],[0.76771,72.45],[0.77178,72.7],[0.77575,72.95],[0.77973,73.2],[0.78367,73.45],[0.78761,73.7],[0.7919,73.95],[0.79618,74.2],[0.80053,74.45],[0.80488,74.7],[0.80939,74.95],[0.81389,75.2],[0.81857,75.45],[0.82324,75.7],[0.82802,75.95],[0.8328,76.2],[0.8375,76.45],[0.8422,76.7],[0.84673,76.95],[0.85126,77.2],[0.85558,77.45],[0.85991,77.7],[0.86398,77.95],[0.86806,78.2],[0.87177,78.45],[0.87547,78.7],[0.87904,78.95],[0.8826,79.2],[0.88593,79.45],[0.88925,79.7],[0.89233,79.95],[0.89542,80.2],[0.89858,80.45],[0.90174,80.7],[0.90511,80.95],[0.90847,81.2],[0.9115,81.4],[0.91494,81.65],[0.91876,81.9],[0.92258,82.15],[0.92671,82.4],[0.93084,82.65],[0.93509,82.9],[0.93934,83.15],[0.94362,83.4],[0.9479,83.65],[0.95204,83.9],[0.95619,84.15],[0.96021,84.4],[0.96423,84.65],[0.96815,84.9],[0.97206,85.15],[0.97604,85.4],[0.98002,85.65],[0.98417,85.9],[0.98831,86.15],[0.99248,86.4],[0.99665,86.65],[1.0,86.85]]},"work":{"len":4.9,"map":[[0.0,86.9],[0.00743,87.15],[0.01481,87.4],[0.02219,87.65],[0.02922,87.9],[0.03626,88.15],[0.0431,88.4],[0.04995,88.65],[0.05691,88.9],[0.06387,89.15],[0.07109,89.4],[0.07832,89.65],[0.08587,89.9],[0.09342,90.15],[0.10088,90.4],[0.10834,90.65],[0.11553,90.9],[0.12273,91.15],[0.12945,91.4],[0.13618,91.65],[0.14218,91.9],[0.14818,92.15],[0.15314,92.4],[0.1581,92.65],[0.16253,92.9],[0.16696,93.15],[0.17073,93.4],[0.1745,93.65],[0.17798,93.9],[0.18146,94.15],[0.18603,94.4],[0.19059,94.65],[0.19388,94.8],[0.20204,95.05],[0.21218,95.3],[0.22231,95.55],[0.23393,95.8],[0.24555,96.05],[0.25813,96.3],[0.27071,96.55],[0.28371,96.8],[0.2967,97.05],[0.31004,97.3],[0.32337,97.55],[0.33637,97.8],[0.34937,98.05],[0.36231,98.3],[0.37525,98.55],[0.38841,98.8],[0.40157,99.05],[0.41463,99.3],[0.42768,99.55],[0.4407,99.8],[0.45371,100.05],[0.46691,100.3],[0.48012,100.55],[0.49323,100.8],[0.50634,101.05],[0.51845,101.3],[0.53056,101.55],[0.54192,101.8],[0.55102,102.0],[0.55984,102.25],[0.56867,102.5],[0.5758,102.75],[0.58293,103.0],[0.5876,103.25],[0.59227,103.5],[0.59657,103.75],[0.60087,104.0],[0.60477,104.25],[0.60867,104.5],[0.61261,104.75],[0.61654,105.0],[0.62048,105.25],[0.62441,105.5],[0.62833,105.75],[0.63224,106.0],[0.63596,106.25],[0.63967,106.5],[0.64314,106.75],[0.64662,107.0],[0.65007,107.25],[0.65353,107.5],[0.65701,107.75],[0.6605,108.0],[0.6657,108.25],[0.67089,108.5],[0.67347,108.6],[0.67986,108.85],[0.68624,109.1],[0.69376,109.35],[0.70127,109.6],[0.70966,109.85],[0.71804,110.1],[0.72691,110.35],[0.73577,110.6],[0.74455,110.85],[0.75333,111.1],[0.76159,111.35],[0.76985,111.6],[0.77727,111.85],[0.7847,112.1],[0.7911,112.35],[0.79751,112.6],[0.80318,112.85],[0.80886,113.1],[0.81378,113.35],[0.8187,113.6],[0.82376,113.85],[0.82882,114.1],[0.83377,114.35],[0.83673,114.5],[0.84166,114.75],[0.84658,115.0],[0.85175,115.25],[0.85693,115.5],[0.86216,115.75],[0.86739,116.0],[0.87244,116.25],[0.87749,116.5],[0.88264,116.75],[0.88779,117.0],[0.89305,117.25],[0.8983,117.5],[0.90331,117.75],[0.90833,118.0],[0.9128,118.25],[0.91728,118.5],[0.92144,118.75],[0.92561,119.0],[0.93021,119.25],[0.93481,119.5],[0.93979,119.75],[0.94478,120.0],[0.9506,120.25],[0.95642,120.5],[0.96311,120.75],[0.9698,121.0],[0.9772,121.25],[0.98459,121.5],[0.9923,121.75],[1.0,122.0]]},"evening":{"len":6.3,"map":[[0.0,122.0],[0.00724,122.25],[0.01447,122.5],[0.02172,122.75],[0.02898,123.0],[0.03615,123.25],[0.04332,123.5],[0.05044,123.75],[0.05756,124.0],[0.06449,124.25],[0.07143,124.5],[0.07749,124.75],[0.08356,125.0],[0.08931,125.25],[0.09506,125.5],[0.1006,125.75],[0.10613,126.0],[0.11135,126.25],[0.11658,126.5],[0.12164,126.75],[0.1267,127.0],[0.13136,127.25],[0.13601,127.5],[0.14032,127.75],[0.14463,128.0],[0.14848,128.25],[0.15079,128.4],[0.15422,128.65],[0.15733,128.9],[0.16045,129.15],[0.16409,129.4],[0.16774,129.65],[0.17198,129.9],[0.17623,130.15],[0.18128,130.4],[0.18633,130.65],[0.19205,130.9],[0.19777,131.15],[0.20411,131.4],[0.21046,131.65],[0.21708,131.9],[0.2237,132.15],[0.23061,132.4],[0.23751,132.65],[0.24448,132.9],[0.25145,133.15],[0.25832,133.4],[0.26518,133.65],[0.27189,133.9],[0.2786,134.15],[0.28492,134.4],[0.29125,134.65],[0.29713,134.9],[0.30302,135.15],[0.30823,135.4],[0.31345,135.65],[0.31815,135.9],[0.32285,136.15],[0.3254,136.3],[0.32936,136.55],[0.33321,136.8],[0.33706,137.05],[0.34099,137.3],[0.34491,137.55],[0.34915,137.8],[0.35338,138.05],[0.35797,138.3],[0.36256,138.55],[0.36736,138.8],[0.37216,139.05],[0.3772,139.3],[0.38223,139.55],[0.38737,139.8],[0.39251,140.05],[0.39767,140.3],[0.40283,140.55],[0.40795,140.8],[0.41307,141.05],[0.41786,141.3],[0.42266,141.55],[0.42705,141.8],[0.43143,142.05],[0.43621,142.3],[0.44098,142.55],[0.44617,142.8],[0.45136,143.05],[0.45238,143.1],[0.45927,143.35],[0.46616,143.6],[0.47329,143.85],[0.48042,144.1],[0.48756,144.35],[0.4947,144.6],[0.50078,144.85],[0.50687,145.1],[0.51155,145.35],[0.51624,145.6],[0.52049,145.85],[0.52474,146.1],[0.52846,146.35],[0.53218,146.6],[0.53587,146.85],[0.53955,147.1],[0.54318,147.35],[0.54681,147.6],[0.55041,147.85],[0.55401,148.1],[0.55748,148.35],[0.56094,148.6],[0.56429,148.85],[0.56763,149.1],[0.57081,149.35],[0.574,149.6],[0.57703,149.85],[0.58007,150.1],[0.58397,150.35],[0.58787,150.6],[0.59248,150.85],[0.59524,151.0],[0.59968,151.25],[0.60412,151.5],[0.60915,151.75],[0.61417,152.0],[0.61925,152.25],[0.62432,152.5],[0.62912,152.75],[0.63392,153.0],[0.63846,153.25],[0.64301,153.5],[0.647,153.75],[0.65098,154.0],[0.65494,154.25],[0.6589,154.5],[0.66346,154.75],[0.66802,155.0],[0.6729,155.25],[0.67777,155.5],[0.68291,155.75],[0.68804,156.0],[0.69309,156.25],[0.69814,156.5],[0.70264,156.75],[0.70713,157.0],[0.71092,157.25],[0.71471,157.5],[0.71788,157.75],[0.72105,158.0],[0.72334,158.25],[0.72562,158.5],[0.72789,158.75],[0.73016,159.0],[0.7351,159.25],[0.74004,159.5],[0.74539,159.75],[0.75074,160.0],[0.75669,160.25],[0.76264,160.5],[0.76897,160.75],[0.77529,161.0],[0.78163,161.25],[0.78798,161.5],[0.7942,161.75],[0.80043,162.0],[0.80634,162.25],[0.81226,162.5],[0.81757,162.75],[0.82289,163.0],[0.82817,163.25],[0.83345,163.5],[0.83909,163.75],[0.84474,164.0],[0.852,164.25],[0.85925,164.5],[0.86785,164.75],[0.87302,164.9],[0.87767,165.15],[0.88327,165.4],[0.88887,165.65],[0.89513,165.9],[0.90138,166.15],[0.90834,166.4],[0.9153,166.65],[0.92267,166.9],[0.93005,167.15],[0.93724,167.4],[0.94444,167.65],[0.95112,167.9],[0.95779,168.15],[0.96389,168.4],[0.96998,168.65],[0.97522,168.9],[0.98047,169.15],[0.98476,169.4],[0.98906,169.65],[0.99353,169.9],[0.99801,170.15],[1.0,170.25]]},"harness":{"len":1.7,"map":[[0.0,170.3],[0.01912,170.55],[0.03999,170.8],[0.06086,171.05],[0.08824,171.3],[0.12807,171.55],[0.17331,171.8],[0.21855,172.05],[0.2696,172.3],[0.32066,172.55],[0.37614,172.8],[0.43162,173.05],[0.49006,173.3],[0.54849,173.55],[0.60689,173.8],[0.66529,174.05],[0.72006,174.3],[0.77482,174.55],[0.82433,174.8],[0.87383,175.05],[0.88235,175.1],[0.90629,175.35],[0.93023,175.6],[0.9492,175.85],[0.96818,176.1],[0.97898,176.35],[0.98978,176.6],[0.9989,176.85],[1.0,176.88]]}},
+    v6: {"morning":{"len":3.6,"map":[[0.0,1.92],[0.01232,2.17],[0.02557,2.42],[0.03883,2.67],[0.05194,2.92],[0.06506,3.17],[0.0779,3.42],[0.09075,3.67],[0.10332,3.92],[0.1159,4.17],[0.12802,4.42],[0.14013,4.67],[0.15191,4.92],[0.16369,5.17],[0.17499,5.42],[0.18629,5.67],[0.19725,5.92],[0.20821,6.17],[0.21852,6.42],[0.22884,6.67],[0.2387,6.92],[0.24857,7.17],[0.25768,7.42],[0.26679,7.67],[0.27522,7.92],[0.28366,8.17],[0.29144,8.42],[0.29923,8.67],[0.30556,8.88],[0.31936,9.13],[0.3326,9.38],[0.34584,9.63],[0.35949,9.88],[0.37313,10.13],[0.38689,10.38],[0.40064,10.63],[0.4142,10.88],[0.42775,11.13],[0.44087,11.38],[0.45399,11.63],[0.46656,11.88],[0.47914,12.13],[0.49113,12.38],[0.50312,12.63],[0.51483,12.88],[0.52654,13.13],[0.5375,13.38],[0.54847,13.63],[0.55893,13.88],[0.56939,14.13],[0.57955,14.38],[0.58972,14.63],[0.59958,14.88],[0.60945,15.13],[0.61883,15.38],[0.62822,15.63],[0.63769,15.88],[0.64717,16.13],[0.65676,16.38],[0.66635,16.63],[0.67578,16.88],[0.68522,17.13],[0.69412,17.38],[0.70302,17.63],[0.71153,17.88],[0.72005,18.13],[0.73021,18.38],[0.74037,18.63],[0.75,18.84],[0.75611,19.09],[0.76293,19.34],[0.76976,19.59],[0.77729,19.84],[0.78482,20.09],[0.793,20.34],[0.80119,20.59],[0.80955,20.84],[0.81792,21.09],[0.82653,21.34],[0.83515,21.59],[0.84387,21.84],[0.8526,22.09],[0.86119,22.34],[0.86979,22.59],[0.87821,22.84],[0.88664,23.09],[0.89482,23.34],[0.90299,23.59],[0.91082,23.84],[0.91865,24.09],[0.92611,24.34],[0.93358,24.59],[0.94096,24.84],[0.94834,25.09],[0.95574,25.34],[0.96313,25.59],[0.97063,25.84],[0.97812,26.09],[0.98578,26.34],[0.99344,26.59],[1.0,26.8]]},"commute":{"len":3.2,"map":[[0.0,26.85],[0.00913,27.1],[0.01847,27.35],[0.0278,27.6],[0.03723,27.85],[0.04666,28.1],[0.05636,28.35],[0.06606,28.6],[0.07596,28.85],[0.08587,29.1],[0.09604,29.35],[0.10621,29.6],[0.11663,29.85],[0.12704,30.1],[0.13758,30.35],[0.14811,30.6],[0.15861,30.85],[0.16911,31.1],[0.17921,31.35],[0.18931,31.6],[0.19889,31.85],[0.20848,32.1],[0.21712,32.35],[0.22576,32.6],[0.23346,32.85],[0.24115,33.1],[0.2477,33.35],[0.25424,33.6],[0.26013,33.85],[0.26603,34.1],[0.27159,34.35],[0.27715,34.6],[0.28125,34.77],[0.28731,35.02],[0.29371,35.27],[0.30011,35.52],[0.30679,35.77],[0.31347,36.02],[0.32084,36.27],[0.32821,36.52],[0.33592,36.77],[0.34363,37.02],[0.35221,37.27],[0.36079,37.52],[0.37016,37.77],[0.37952,38.02],[0.38975,38.27],[0.39997,38.52],[0.41072,38.77],[0.42148,39.02],[0.43277,39.27],[0.44407,39.52],[0.45553,39.77],[0.46698,40.02],[0.4786,40.27],[0.49022,40.52],[0.5,40.73],[0.51083,40.98],[0.52165,41.23],[0.53261,41.48],[0.54356,41.73],[0.55461,41.98],[0.56565,42.23],[0.57678,42.48],[0.58792,42.73],[0.59913,42.98],[0.61035,43.23],[0.62172,43.48],[0.6331,43.73],[0.64454,43.98],[0.65599,44.23],[0.66729,44.48],[0.67859,44.73],[0.68975,44.98],[0.70091,45.23],[0.71192,45.48],[0.72293,45.73],[0.7337,45.98],[0.74447,46.23],[0.75464,46.48],[0.76481,46.73],[0.77459,46.98],[0.78125,47.15],[0.79013,47.4],[0.79901,47.65],[0.80772,47.9],[0.81642,48.15],[0.82505,48.4],[0.83369,48.65],[0.84263,48.9],[0.85157,49.15],[0.86112,49.4],[0.87066,49.65],[0.8806,49.9],[0.89053,50.15],[0.90044,50.4],[0.91036,50.65],[0.92017,50.9],[0.92998,51.15],[0.9394,51.4],[0.94881,51.65],[0.95746,51.9],[0.96611,52.15],[0.9748,52.4],[0.98348,52.65],[0.99266,52.9],[1.0,53.1]]},"work":{"len":1.8,"map":[[0.0,53.15],[0.01361,53.4],[0.02722,53.65],[0.04193,53.9],[0.05664,54.15],[0.07237,54.4],[0.0881,54.65],[0.10401,54.9],[0.11993,55.15],[0.13645,55.4],[0.15297,55.65],[0.16992,55.9],[0.18686,56.15],[0.20351,56.4],[0.22015,56.65],[0.23646,56.9],[0.25278,57.15],[0.26849,57.4],[0.28421,57.65],[0.29881,57.9],[0.31342,58.15],[0.32654,58.4],[0.33965,58.65],[0.35216,58.9],[0.36467,59.15],[0.3762,59.4],[0.38773,59.65],[0.39861,59.9],[0.40949,60.15],[0.41935,60.4],[0.4292,60.65],[0.43828,60.9],[0.44444,61.07],[0.45512,61.32],[0.46579,61.57],[0.47586,61.82],[0.48593,62.07],[0.49595,62.32],[0.50597,62.57],[0.51669,62.82],[0.52741,63.07],[0.5399,63.32],[0.55239,63.57],[0.56626,63.82],[0.58012,64.07],[0.59529,64.32],[0.61046,64.57],[0.62651,64.82],[0.64255,65.07],[0.65947,65.32],[0.67638,65.57],[0.69344,65.82],[0.7105,66.07],[0.72765,66.32],[0.74479,66.57],[0.76193,66.82],[0.77907,67.07],[0.79591,67.32],[0.81275,67.57],[0.82923,67.82],[0.84572,68.07],[0.8612,68.32],[0.87668,68.57],[0.89115,68.82],[0.90561,69.07],[0.91841,69.32],[0.93121,69.57],[0.94249,69.82],[0.95377,70.07],[0.96557,70.32],[0.97737,70.57],[0.99053,70.82],[1.0,71.0]]},"evening":{"len":3.3,"map":[[0.0,71.05],[0.00642,71.3],[0.01285,71.55],[0.01996,71.8],[0.02707,72.05],[0.03495,72.3],[0.04283,72.55],[0.05103,72.8],[0.05922,73.05],[0.06779,73.3],[0.07637,73.55],[0.08517,73.8],[0.09398,74.05],[0.10295,74.3],[0.11191,74.55],[0.12089,74.8],[0.12987,75.05],[0.13886,75.3],[0.14785,75.55],[0.15677,75.8],[0.16569,76.05],[0.17463,76.3],[0.18357,76.55],[0.19261,76.8],[0.20165,77.05],[0.21072,77.3],[0.21979,77.55],[0.2289,77.8],[0.23802,78.05],[0.24702,78.3],[0.25603,78.55],[0.26484,78.8],[0.27365,79.05],[0.28204,79.3],[0.29044,79.55],[0.29846,79.8],[0.30649,80.05],[0.31382,80.3],[0.32116,80.55],[0.32792,80.8],[0.33333,81.0],[0.34615,81.25],[0.35896,81.5],[0.37035,81.75],[0.38174,82.0],[0.39128,82.25],[0.40081,82.5],[0.40994,82.75],[0.41908,83.0],[0.42796,83.25],[0.43683,83.5],[0.44569,83.75],[0.45455,84.0],[0.46308,84.25],[0.47161,84.5],[0.47999,84.75],[0.48837,85.0],[0.49667,85.25],[0.50498,85.5],[0.51303,85.75],[0.52108,86.0],[0.52891,86.25],[0.53673,86.5],[0.5447,86.75],[0.55266,87.0],[0.5606,87.25],[0.56854,87.5],[0.57637,87.75],[0.58419,88.0],[0.59153,88.25],[0.59887,88.5],[0.60561,88.75],[0.61235,89.0],[0.61846,89.25],[0.62458,89.5],[0.63022,89.75],[0.63586,90.0],[0.64188,90.25],[0.64791,90.5],[0.65474,90.75],[0.66157,91.0],[0.66864,91.25],[0.6757,91.5],[0.68293,91.75],[0.69015,92.0],[0.69929,92.25],[0.70843,92.5],[0.71867,92.75],[0.72727,92.96],[0.73368,93.21],[0.74116,93.46],[0.74864,93.71],[0.75709,93.96],[0.76554,94.21],[0.77464,94.46],[0.78374,94.71],[0.79308,94.96],[0.80242,95.21],[0.81182,95.46],[0.82123,95.71],[0.83029,95.96],[0.83934,96.21],[0.8482,96.46],[0.85706,96.71],[0.8659,96.96],[0.87475,97.21],[0.88358,97.46],[0.89242,97.71],[0.90143,97.96],[0.91043,98.21],[0.91964,98.46],[0.92885,98.71],[0.93809,98.96],[0.94734,99.21],[0.95604,99.46],[0.96473,99.71],[0.97281,99.96],[0.98089,100.21],[0.98812,100.46],[0.99535,100.71],[1.0,100.9]]},"harness":{"len":1.35,"map":[[0.0,100.95],[0.02339,101.2],[0.05272,101.45],[0.08205,101.7],[0.11111,101.9],[0.14566,102.15],[0.18731,102.4],[0.22896,102.65],[0.2764,102.9],[0.32385,103.15],[0.37624,103.4],[0.42863,103.65],[0.48306,103.9],[0.53748,104.15],[0.59168,104.4],[0.64588,104.65],[0.69782,104.9],[0.74976,105.15],[0.79671,105.4],[0.84365,105.65],[0.85185,105.7],[0.88174,105.95],[0.91162,106.2],[0.93442,106.45],[0.95722,106.7],[0.97503,106.95],[0.99283,107.2],[0.99881,107.45],[1.0,107.5]]}},
+    v7: {"morning":{"len":2.5,"map":[[0.0,1.92],[0.01298,2.17],[0.02707,2.42],[0.04115,2.67],[0.0554,2.92],[0.06966,3.17],[0.08401,3.42],[0.09837,3.67],[0.11255,3.92],[0.12672,4.17],[0.14058,4.42],[0.15444,4.67],[0.16813,4.92],[0.18182,5.17],[0.1954,5.42],[0.20898,5.67],[0.2225,5.92],[0.23603,6.17],[0.24906,6.42],[0.2621,6.67],[0.27474,6.92],[0.28739,7.17],[0.29912,7.42],[0.31085,7.67],[0.32144,7.92],[0.33203,8.17],[0.3412,8.42],[0.35037,8.67],[0.35862,8.92],[0.36,8.962],[0.39112,9.212],[0.4149,9.462],[0.43868,9.712],[0.46102,9.962],[0.48336,10.212],[0.50466,10.462],[0.52597,10.712],[0.5468,10.962],[0.56763,11.212],[0.58724,11.462],[0.60685,11.712],[0.62631,11.962],[0.64577,12.212],[0.66476,12.462],[0.68375,12.712],[0.70159,12.962],[0.71943,13.212],[0.73561,13.462],[0.7518,13.712],[0.76716,13.962],[0.78253,14.212],[0.7979,14.462],[0.81328,14.712],[0.8291,14.962],[0.84492,15.212],[0.86161,15.462],[0.87829,15.712],[0.89611,15.962],[0.91392,16.212],[0.94419,16.462],[0.97445,16.712],[1.0,16.88]]},"walk":{"len":1.7,"map":[[0.0,16.93],[0.00958,17.18],[0.02062,17.43],[0.03167,17.68],[0.04391,17.93],[0.05615,18.18],[0.0692,18.43],[0.08224,18.68],[0.0953,18.93],[0.10835,19.18],[0.1212,19.43],[0.13405,19.68],[0.14642,19.93],[0.1588,20.18],[0.17095,20.43],[0.18309,20.68],[0.19527,20.93],[0.20745,21.18],[0.21985,21.43],[0.23225,21.68],[0.24508,21.93],[0.2579,22.18],[0.27084,22.43],[0.28377,22.68],[0.29412,22.882],[0.31258,23.132],[0.33129,23.382],[0.35,23.632],[0.36871,23.882],[0.38743,24.132],[0.40638,24.382],[0.42534,24.632],[0.44493,24.882],[0.46452,25.132],[0.48445,25.382],[0.50438,25.632],[0.52426,25.882],[0.54413,26.132],[0.56399,26.382],[0.58386,26.632],[0.6035,26.882],[0.62314,27.132],[0.64312,27.382],[0.6631,27.632],[0.68367,27.882],[0.70424,28.132],[0.72513,28.382],[0.74602,28.632],[0.76719,28.882],[0.78835,29.132],[0.80887,29.382],[0.82939,29.632],[0.84866,29.882],[0.86793,30.132],[0.88514,30.382],[0.90235,30.632],[0.91745,30.882],[0.93255,31.132],[0.94568,31.382],[0.9588,31.632],[0.97154,31.882],[0.98428,32.132],[0.99747,32.382],[1.0,32.43]]},"drive":{"len":1.7,"map":[[0.0,32.48],[0.01819,32.73],[0.03838,32.98],[0.05856,33.23],[0.08146,33.48],[0.10436,33.73],[0.12893,33.98],[0.15351,34.23],[0.17909,34.48],[0.20468,34.73],[0.23055,34.98],[0.25642,35.23],[0.28315,35.48],[0.30988,35.73],[0.33669,35.98],[0.35294,36.132],[0.37563,36.382],[0.39832,36.632],[0.42124,36.882],[0.44416,37.132],[0.46715,37.382],[0.49013,37.632],[0.51268,37.882],[0.53523,38.132],[0.55759,38.382],[0.57994,38.632],[0.60237,38.882],[0.6248,39.132],[0.64723,39.382],[0.66965,39.632],[0.69225,39.882],[0.71485,40.132],[0.73748,40.382],[0.76011,40.632],[0.78254,40.882],[0.80496,41.132],[0.82593,41.382],[0.8469,41.632],[0.86636,41.882],[0.88582,42.132],[0.90306,42.382],[0.92031,42.632],[0.93504,42.882],[0.94977,43.132],[0.96289,43.382],[0.97601,43.632],[0.99001,43.882],[1.0,44.06]]},"commute":{"len":3.3,"map":[[0.0,16.93],[0.00494,17.18],[0.01062,17.43],[0.01631,17.68],[0.02262,17.93],[0.02892,18.18],[0.03565,18.43],[0.04237,18.68],[0.04909,18.93],[0.05582,19.18],[0.06244,19.43],[0.06906,19.68],[0.07543,19.93],[0.08181,20.18],[0.08806,20.43],[0.09432,20.68],[0.10059,20.93],[0.10687,21.18],[0.11326,21.43],[0.11964,21.68],[0.12625,21.93],[0.13286,22.18],[0.13952,22.43],[0.14619,22.68],[0.15152,22.882],[0.16137,23.132],[0.17136,23.382],[0.18135,23.632],[0.19134,23.882],[0.20134,24.132],[0.21146,24.382],[0.22158,24.632],[0.23205,24.882],[0.24251,25.132],[0.25315,25.382],[0.2638,25.632],[0.27441,25.882],[0.28503,26.132],[0.29564,26.382],[0.30625,26.632],[0.31674,26.882],[0.32722,27.132],[0.33789,27.382],[0.34856,27.632],[0.35955,27.882],[0.37054,28.132],[0.3817,28.382],[0.39286,28.632],[0.40417,28.882],[0.41547,29.132],[0.42643,29.382],[0.43739,29.632],[0.44768,29.882],[0.45797,30.132],[0.46716,30.382],[0.47635,30.632],[0.4844,30.882],[0.49246,31.132],[0.49946,31.382],[0.50645,31.632],[0.51324,31.882],[0.52003,32.132],[0.52706,32.382],[0.53409,32.632],[0.54188,32.882],[0.54966,33.132],[0.55846,33.382],[0.56727,33.632],[0.57671,33.882],[0.58614,34.132],[0.59596,34.382],[0.60578,34.632],[0.6157,34.882],[0.62563,35.132],[0.63588,35.382],[0.64613,35.632],[0.65641,35.882],[0.66667,36.132],[0.67836,36.382],[0.69004,36.632],[0.70185,36.882],[0.71366,37.132],[0.7255,37.382],[0.73734,37.632],[0.74896,37.882],[0.76057,38.132],[0.77209,38.382],[0.78361,38.632],[0.79516,38.882],[0.80671,39.132],[0.81827,39.382],[0.82982,39.632],[0.84146,39.882],[0.8531,40.132],[0.86476,40.382],[0.87642,40.632],[0.88797,40.882],[0.89952,41.132],[0.91033,41.382],[0.92113,41.632],[0.93116,41.882],[0.94118,42.132],[0.95006,42.382],[0.95895,42.632],[0.96654,42.882],[0.97413,43.132],[0.98088,43.382],[0.98764,43.632],[0.99485,43.882],[1.0,44.06]]},"work":{"len":2.4,"map":[[0.0,44.12],[0.00661,44.37],[0.01322,44.62],[0.02078,44.87],[0.02834,45.12],[0.03681,45.37],[0.04528,45.62],[0.05425,45.87],[0.06323,46.12],[0.07252,46.37],[0.08181,46.62],[0.09104,46.87],[0.10026,47.12],[0.10969,47.37],[0.11911,47.62],[0.12865,47.87],[0.13818,48.12],[0.14759,48.37],[0.157,48.62],[0.16645,48.87],[0.17589,49.12],[0.18486,49.37],[0.19383,49.62],[0.20198,49.87],[0.20833,50.065],[0.22791,50.315],[0.24748,50.565],[0.26345,50.815],[0.27942,51.065],[0.29026,51.315],[0.30109,51.565],[0.31084,51.815],[0.32059,52.065],[0.33075,52.315],[0.34091,52.565],[0.35263,52.815],[0.36436,53.065],[0.37763,53.315],[0.3909,53.565],[0.40533,53.815],[0.41977,54.065],[0.43486,54.315],[0.44994,54.565],[0.46482,54.815],[0.47969,55.065],[0.49414,55.315],[0.50859,55.565],[0.52236,55.815],[0.53614,56.065],[0.54858,56.315],[0.56102,56.565],[0.57251,56.815],[0.58399,57.065],[0.5993,57.315],[0.61461,57.565],[0.625,57.707],[0.63423,57.957],[0.64346,58.207],[0.6542,58.457],[0.66493,58.707],[0.67701,58.957],[0.68909,59.207],[0.70227,59.457],[0.71545,59.707],[0.72893,59.957],[0.7424,60.207],[0.75598,60.457],[0.76955,60.707],[0.78286,60.957],[0.79617,61.207],[0.80881,61.457],[0.82145,61.707],[0.83345,61.957],[0.84544,62.207],[0.85687,62.457],[0.86829,62.707],[0.87938,62.957],[0.89047,63.207],[0.90128,63.457],[0.91208,63.707],[0.9231,63.957],[0.93412,64.207],[0.94515,64.457],[0.95617,64.707],[0.96707,64.957],[0.97796,65.207],[0.98818,65.457],[0.99839,65.707],[1.0,65.75]]},"evening":{"len":3.6,"map":[[0.0,65.8],[0.00488,66.05],[0.00971,66.3],[0.01454,66.55],[0.01945,66.8],[0.02437,67.05],[0.02955,67.3],[0.03474,67.55],[0.04044,67.8],[0.04614,68.05],[0.05234,68.3],[0.05854,68.55],[0.06492,68.8],[0.07129,69.05],[0.07789,69.3],[0.08448,69.55],[0.09116,69.8],[0.09784,70.05],[0.1046,70.3],[0.11135,70.55],[0.11815,70.8],[0.12494,71.05],[0.13179,71.3],[0.13864,71.55],[0.14549,71.8],[0.15235,72.05],[0.15927,72.3],[0.1662,72.55],[0.1732,72.8],[0.1802,73.05],[0.18717,73.3],[0.19413,73.55],[0.20104,73.8],[0.20795,74.05],[0.21477,74.3],[0.22159,74.55],[0.22826,74.8],[0.23492,75.05],[0.24144,75.3],[0.24796,75.55],[0.25445,75.8],[0.26095,76.05],[0.26738,76.3],[0.27381,76.55],[0.28021,76.8],[0.28662,77.05],[0.29294,77.3],[0.29926,77.55],[0.30548,77.8],[0.3117,78.05],[0.3178,78.3],[0.32389,78.55],[0.32991,78.8],[0.33592,79.05],[0.34164,79.3],[0.34736,79.55],[0.35282,79.8],[0.35829,80.05],[0.36111,80.19],[0.37756,80.44],[0.39401,80.69],[0.40855,80.94],[0.42309,81.19],[0.43519,81.44],[0.44728,81.69],[0.45819,81.94],[0.46911,82.19],[0.47882,82.44],[0.48853,82.69],[0.49821,82.94],[0.5079,83.19],[0.51739,83.44],[0.52688,83.69],[0.53639,83.94],[0.54591,84.19],[0.55548,84.44],[0.56505,84.69],[0.57449,84.94],[0.58394,85.19],[0.59304,85.44],[0.60215,85.69],[0.61109,85.94],[0.62003,86.19],[0.62912,86.44],[0.63821,86.69],[0.6474,86.94],[0.65658,87.19],[0.66531,87.44],[0.67403,87.69],[0.68247,87.94],[0.69092,88.19],[0.69927,88.44],[0.70761,88.69],[0.71547,88.94],[0.72333,89.19],[0.73256,89.44],[0.7418,89.69],[0.75,89.88],[0.75534,90.13],[0.76142,90.38],[0.76749,90.63],[0.77414,90.88],[0.78078,91.13],[0.78816,91.38],[0.79554,91.63],[0.80329,91.88],[0.81104,92.13],[0.81921,92.38],[0.82737,92.63],[0.83578,92.88],[0.84419,93.13],[0.85273,93.38],[0.86127,93.63],[0.86975,93.88],[0.87823,94.13],[0.88666,94.38],[0.89509,94.63],[0.9034,94.88],[0.91171,95.13],[0.92004,95.38],[0.92837,95.63],[0.93683,95.88],[0.94528,96.13],[0.95376,96.38],[0.96223,96.63],[0.97072,96.88],[0.97921,97.13],[0.98724,97.38],[0.99527,97.63],[1.0,97.79]]},"harness":{"len":1.35,"map":[[0.0,97.84],[0.02832,98.09],[0.05751,98.34],[0.0867,98.59],[0.11111,98.79],[0.14862,99.04],[0.18951,99.29],[0.23041,99.54],[0.27587,99.79],[0.32132,100.04],[0.37125,100.29],[0.42118,100.54],[0.47304,100.79],[0.5249,101.04],[0.57828,101.29],[0.63165,101.54],[0.68514,101.79],[0.73864,102.04],[0.79032,102.29],[0.842,102.54],[0.85185,102.59],[0.87366,102.84],[0.89546,103.09],[0.91609,103.34],[0.93671,103.59],[0.95624,103.84],[0.97578,104.09],[0.99413,104.34],[1.0,104.42]]}}, v8: {"morning":{"len":2.5,"map":[[0.0,1.92],[0.01108,2.17],[0.02307,2.42],[0.03506,2.67],[0.04718,2.92],[0.05931,3.17],[0.07165,3.42],[0.08399,3.67],[0.09629,3.92],[0.10859,4.17],[0.1208,4.42],[0.13302,4.67],[0.14529,4.92],[0.15756,5.17],[0.16975,5.42],[0.18194,5.67],[0.19397,5.92],[0.206,6.17],[0.21769,6.42],[0.22937,6.67],[0.24074,6.92],[0.25211,7.17],[0.26304,7.42],[0.27398,7.67],[0.28461,7.92],[0.29524,8.17],[0.3053,8.42],[0.31536,8.67],[0.32504,8.92],[0.33472,9.17],[0.34379,9.42],[0.35285,9.67],[0.36,9.88],[0.40259,10.13],[0.43856,10.38],[0.47452,10.63],[0.50564,10.88],[0.53676,11.13],[0.56162,11.38],[0.58647,11.63],[0.60682,11.88],[0.62717,12.13],[0.64065,12.38],[0.65413,12.63],[0.66697,12.88],[0.67982,13.13],[0.69381,13.38],[0.70779,13.63],[0.72325,13.88],[0.73871,14.13],[0.75473,14.38],[0.77075,14.63],[0.7873,14.88],[0.80385,15.13],[0.82055,15.38],[0.83724,15.63],[0.85282,15.88],[0.8684,16.13],[0.88236,16.38],[0.89633,16.63],[0.9094,16.88],[0.92248,17.13],[0.94766,17.38],[0.97284,17.63],[1.0,17.84]]},"commute":{"len":4.0,"map":[[0.0,17.89],[0.00427,18.14],[0.00937,18.39],[0.01447,18.64],[0.02023,18.89],[0.026,19.14],[0.03223,19.39],[0.03846,19.64],[0.04479,19.89],[0.05111,20.14],[0.05745,20.39],[0.06379,20.64],[0.06993,20.89],[0.07608,21.14],[0.08196,21.39],[0.08785,21.64],[0.09358,21.89],[0.09931,22.14],[0.10493,22.39],[0.11054,22.64],[0.11613,22.89],[0.12172,23.14],[0.12735,23.39],[0.13299,23.64],[0.13872,23.89],[0.14446,24.14],[0.15026,24.39],[0.15607,24.64],[0.1619,24.89],[0.16774,25.14],[0.17349,25.39],[0.17924,25.64],[0.18484,25.89],[0.19044,26.14],[0.1959,26.39],[0.20136,26.64],[0.20671,26.89],[0.21206,27.14],[0.21721,27.39],[0.22236,27.64],[0.225,27.77],[0.23676,28.02],[0.24792,28.27],[0.25908,28.52],[0.26953,28.77],[0.27999,29.02],[0.28959,29.27],[0.2992,29.52],[0.30819,29.77],[0.31719,30.02],[0.32532,30.27],[0.33345,30.52],[0.34128,30.77],[0.3491,31.02],[0.35692,31.27],[0.36474,31.52],[0.37266,31.77],[0.38058,32.02],[0.38877,32.27],[0.39696,32.52],[0.40558,32.77],[0.4142,33.02],[0.42296,33.27],[0.43171,33.52],[0.44034,33.77],[0.44896,34.02],[0.45711,34.27],[0.46525,34.52],[0.47268,34.77],[0.4801,35.02],[0.48712,35.27],[0.49414,35.52],[0.5,35.73],[0.50354,35.98],[0.50708,36.23],[0.51051,36.48],[0.51395,36.73],[0.51748,36.98],[0.521,37.23],[0.52497,37.48],[0.52895,37.73],[0.53316,37.98],[0.53738,38.23],[0.54238,38.48],[0.54738,38.73],[0.55304,38.98],[0.5587,39.23],[0.56501,39.48],[0.57133,39.73],[0.57806,39.98],[0.58479,40.23],[0.59175,40.48],[0.59872,40.73],[0.60559,40.98],[0.61246,41.23],[0.61921,41.48],[0.62595,41.73],[0.6325,41.98],[0.63904,42.23],[0.64543,42.48],[0.65181,42.73],[0.65821,42.98],[0.66461,43.23],[0.67103,43.48],[0.67746,43.73],[0.68394,43.98],[0.69042,44.23],[0.69676,44.48],[0.70311,44.73],[0.70926,44.98],[0.71542,45.23],[0.72112,45.48],[0.725,45.65],[0.7413,45.9],[0.7576,46.15],[0.77134,46.4],[0.78508,46.65],[0.79709,46.9],[0.80909,47.15],[0.81879,47.4],[0.82849,47.65],[0.83773,47.9],[0.84697,48.15],[0.85553,48.4],[0.86408,48.65],[0.87222,48.9],[0.88035,49.15],[0.8879,49.4],[0.89545,49.65],[0.9026,49.9],[0.90976,50.15],[0.91637,50.4],[0.92299,50.65],[0.92932,50.9],[0.93566,51.15],[0.94153,51.4],[0.94741,51.65],[0.95298,51.9],[0.95856,52.15],[0.96391,52.4],[0.96925,52.65],[0.97451,52.9],[0.97977,53.15],[0.99077,53.4],[1.0,53.61]]},"work":{"len":2.0,"map":[[0.0,53.66],[0.00751,53.91],[0.01502,54.16],[0.02381,54.41],[0.0326,54.66],[0.04243,54.91],[0.05226,55.16],[0.06283,55.41],[0.0734,55.66],[0.08405,55.91],[0.0947,56.16],[0.10537,56.41],[0.11604,56.66],[0.1265,56.91],[0.13696,57.16],[0.14712,57.41],[0.15728,57.66],[0.16729,57.91],[0.17731,58.16],[0.18691,58.41],[0.19652,58.66],[0.20577,58.91],[0.21502,59.16],[0.22447,59.41],[0.23392,59.66],[0.24367,59.91],[0.25341,60.16],[0.26378,60.41],[0.27415,60.66],[0.28531,60.91],[0.29646,61.16],[0.30806,61.41],[0.31966,61.66],[0.33126,61.91],[0.34286,62.16],[0.35405,62.41],[0.36523,62.66],[0.37565,62.91],[0.38607,63.16],[0.39524,63.41],[0.4,63.54],[0.42596,63.79],[0.45192,64.04],[0.47244,64.29],[0.49296,64.54],[0.51062,64.79],[0.52827,65.04],[0.54321,65.29],[0.55814,65.54],[0.5744,65.79],[0.59066,66.04],[0.60807,66.29],[0.62548,66.54],[0.64367,66.79],[0.66186,67.04],[0.68161,67.29],[0.70137,67.54],[0.72189,67.79],[0.74242,68.04],[0.76278,68.29],[0.78313,68.54],[0.80334,68.79],[0.82354,69.04],[0.84311,69.29],[0.86269,69.54],[0.88072,69.79],[0.89874,70.04],[0.91466,70.29],[0.93058,70.54],[0.94546,70.79],[0.96033,71.04],[0.98189,71.29],[1.0,71.5]]},"evening":{"len":2.2,"map":[[0.0,71.55],[0.0072,71.8],[0.0144,72.05],[0.02254,72.3],[0.03068,72.55],[0.03965,72.8],[0.04861,73.05],[0.0583,73.3],[0.06798,73.55],[0.07773,73.8],[0.08747,74.05],[0.09723,74.3],[0.107,74.55],[0.1167,74.8],[0.12641,75.05],[0.13594,75.3],[0.14548,75.55],[0.15486,75.8],[0.16423,76.05],[0.17354,76.3],[0.18284,76.55],[0.19212,76.8],[0.2014,77.05],[0.21072,77.3],[0.22004,77.55],[0.22951,77.8],[0.23898,78.05],[0.24872,78.3],[0.25845,78.55],[0.26835,78.8],[0.27825,79.05],[0.28808,79.3],[0.29791,79.55],[0.3076,79.8],[0.3173,80.05],[0.32645,80.3],[0.33561,80.55],[0.34403,80.8],[0.35245,81.05],[0.36001,81.3],[0.36364,81.42],[0.38993,81.67],[0.41343,81.92],[0.43693,82.17],[0.45643,82.42],[0.47594,82.67],[0.49461,82.92],[0.51328,83.17],[0.53099,83.42],[0.5487,83.67],[0.56551,83.92],[0.58232,84.17],[0.59775,84.42],[0.61319,84.67],[0.62813,84.92],[0.64307,85.17],[0.65792,85.42],[0.67277,85.67],[0.68763,85.92],[0.70248,86.17],[0.71755,86.42],[0.73263,86.67],[0.74831,86.92],[0.764,87.17],[0.77982,87.42],[0.79565,87.67],[0.81122,87.92],[0.8268,88.17],[0.84148,88.42],[0.85617,88.67],[0.86963,88.92],[0.8831,89.17],[0.89585,89.42],[0.90861,89.67],[0.92124,89.92],[0.93388,90.17],[0.94665,90.42],[0.95942,90.67],[0.97307,90.92],[0.98673,91.17],[1.0,91.38]]},"harness":{"len":1.5,"map":[[0.0,91.43],[0.01194,91.68],[0.02465,91.93],[0.03735,92.18],[0.05172,92.43],[0.06609,92.68],[0.08178,92.93],[0.09748,93.18],[0.11433,93.43],[0.13118,93.68],[0.1487,93.93],[0.16623,94.18],[0.18484,94.43],[0.20345,94.68],[0.22249,94.93],[0.24152,95.18],[0.26116,95.43],[0.28081,95.68],[0.30104,95.93],[0.32128,96.18],[0.34192,96.43],[0.36256,96.68],[0.38322,96.93],[0.40388,97.18],[0.42558,97.43],[0.44729,97.68],[0.46981,97.93],[0.49234,98.18],[0.51523,98.43],[0.53812,98.68],[0.56152,98.93],[0.58491,99.18],[0.6,99.35],[0.61341,99.6],[0.62554,99.85],[0.63766,100.1],[0.65049,100.35],[0.66331,100.6],[0.67701,100.85],[0.69072,101.1],[0.70554,101.35],[0.72037,101.6],[0.73694,101.85],[0.75352,102.1],[0.77159,102.35],[0.78967,102.6],[0.80798,102.85],[0.82628,103.1],[0.84462,103.35],[0.86295,103.6],[0.88108,103.85],[0.89921,104.1],[0.9158,104.35],[0.93239,104.6],[0.94724,104.85],[0.96209,105.1],[0.97484,105.35],[0.98759,105.6],[0.99793,105.85],[1.0,105.9]]}}})[window.FILM || 'v7'] || null;
+  function seg(id, show) { var t = CUTS[id], p = PACE && PACE[id];
+    if (p) return { id: id, len: p.len, t: t, map: p.map, show: show };
+    return { id: id, len: Math.max(0.8, (t[1] - t[0]) / SPS), t: t, show: show }; }
+  function along(st, u) {   // film time at fraction u of a stop
+    var m = st.map; if (!m) return lerp(st.t[0], st.t[1], u);
+    var a = 0, b = m.length - 1; while (b - a > 1) { var c = (a + b) >> 1; if (m[c][0] <= u) a = c; else b = c; }
+    var f = m[b][0] > m[a][0] ? (u - m[a][0]) / (m[b][0] - m[a][0]) : 0;
+    return lerp(m[a][1], m[b][1], Math.max(0, Math.min(1, f))); }
+  var END = CUTS.harness[1];
+  var STOPS = [
+    { id: 'hero', len: 1.0, t: [0, 0], show: 'hero' },   // len is set in measure(): the right side scrolls like a page, the film holds still
+    { id: 'hero2', len: 0.9, t: [0, 0], show: 'hero2' },   // a pause at the harness: nothing moves for most of a screen of scroll   // the harness, with the worlds around it   // v6: the film moves from the first scroll (the globe of worlds plays while the title fades)
+    seg('morning', { smarthome: 'focus' }),
+  ].concat(CUTS.walk ? [seg('walk', { pedestrian: 'focus' }), seg('drive', { incar: 'focus' })]   // pedestrian, then the car, each full size
+    : [seg('commute', { pedestrian: 'top', incar: 'bot' })]).concat([
+    seg('work', { computeruse: 'focus' }),
+    seg('evening', { minecraft: 'focus' }),
+    { id: 'finale', len: 1.6, t: [CUTS.harness[0], END], show: 'final' }   // after Minecraft the Overview comes straight in; the island gathers into the globe as it lands
+  ]);
+  var BLEND = 0.42;
+
+  /* ---------- leaderboard: rank by any of three metrics ---------- */
+  var R = window.DWO_RESULTS;
+  var LOGOS = {   // filled from img/logos; a missing file just leaves the slot empty
+    tv: ['openai'], audioonly: ['openai'], closedcascade: ['elevenlabs', 'anthropic'], opencascade: ['qwen', 'fishaudio'],
+    geminilive: ['gemini'], gptlive: ['openai'], gander: ['tencenthunyuan'], venus: ['inclusionai'], duplexomni: ['duplexomni'] };
+  var METRICS = [
+    { key: 'ptask1', label: '<i class="mi">p</i><sub>task</sub>@1', src: 'main', title: 'Share of runs that pass all 3 stages (%)' },
+    { key: 'visualPositive', label: "<svg class=\"csym\" aria-hidden=\"true\" viewBox=\"0 0 576 512\" xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"#0E9C98\" d=\"M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z\"/></svg>" + 'Visual positive cues', src: 'cues', title: 'Visual positive cues acted on (%)' },
+    { key: 'audioUser', label: "<svg class=\"csym\" aria-hidden=\"true\" viewBox=\"0 -40 843 592\" xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"#7B3FC4\" d=\"M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512l388.6 0c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304l-91.4 0z\"/><g transform=\"translate(658.5 246) rotate(90) scale(0.72) translate(-320 -256)\"><path fill=\"#7B3FC4\" d=\"M54.2 202.9C123.2 136.7 216.8 96 320 96s196.8 40.7 265.8 106.9c12.8 12.2 33 11.8 45.2-.9s11.8-33-.9-45.2C549.7 79.5 440.4 32 320 32S90.3 79.5 9.8 156.7C-2.9 169-3.3 189.2 8.9 202s32.5 13.2 45.2 .9zM320 256c56.8 0 108.6 21.1 148.2 56c13.3 11.7 33.5 10.4 45.2-2.8s10.4-33.5-2.8-45.2C459.8 219.2 393 192 320 192s-139.8 27.2-190.5 72c-13.3 11.7-14.5 31.9-2.8 45.2s31.9 14.5 45.2 2.8c39.5-34.9 91.3-56 148.2-56zm64 160a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z\"/></g></svg>" + 'User speech cues', src: 'cues', title: 'User speech cues acted on (%)' } ];
+  var rankBy = 'ptask1';
+  function val(sys, m) { var t = R[m.src] && R[m.src].rows[sys]; var v = t && t[m.key]; return v ? v.v : null; }
+  var lbHost = null, lbBody = null;
+  function buildLB() {
+    var host = document.getElementById('lb'); if (!R || !R.main) return;
+    if (!lbHost) {   // the "Rank by" buttons are built once, so keyboard focus stays on the pressed button
+      lbHost = host;
+      host.innerHTML = '<h2 class="lb-h">Leaderboard</h2><div class="rk-row"><span class="rk-l" id="rkl">Rank by</span><div class="rk" role="group" aria-labelledby="rkl">' + METRICS.map(function (m) {
+        return '<button type="button" data-k="' + m.key + '" aria-pressed="' + (m.key === rankBy) + '" title="' + m.title + '">' + m.label + '</button>'; }).join('') + '</div></div><div id="lbBody"></div>';
+      lbBody = host.querySelector('#lbBody');
+      host.querySelectorAll('.rk button').forEach(function (b) { b.addEventListener('click', function () {
+        rankBy = b.dataset.k; host.querySelectorAll('.rk button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); buildLB(); }); });
+    }
+    var m0 = METRICS.filter(function (m) { return m.key === rankBy; })[0];
+    var rows = R.meta.systems.map(function (s) { return s; })
+      .sort(function (a, b) { var x = val(a.key, m0), y = val(b.key, m0); return (y === null ? -1 : y) - (x === null ? -1 : x); });
+    var h = '<div class="lb-scroll" tabindex="0" aria-label="Leaderboard, scroll for all nine systems"><table class="lb" aria-label="Leaderboard, all five worlds pooled"><thead><tr><th>#</th><th>System</th>' +
+      METRICS.map(function (m) { return '<th class="' + (m.key === rankBy ? 'on' : '') + '" title="' + m.title + '">' + m.label + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function (s) {
+      var lg = (LOGOS[s.key] || []).map(function (f) { return '<img src="img/logos/' + f + '.webp" alt="" onerror="this.remove()">'; }).join('');
+      var v0 = val(s.key, m0), rank = v0 === null ? 'n/a' : 1 + rows.filter(function (o) { var w = val(o.key, m0); return w !== null && w > v0; }).length;   // ties share a rank
+      h += '<tr' + (s.key === 'tv' || s.key === 'audioonly' ? ' class="ablt"' : '') + '><td>' + rank + '</td><td><span class="lg">' + lg + '</span>' + s.label + '</td>';
+      METRICS.forEach(function (m) {
+        var v = val(s.key, m);
+        var col = R.meta.systems.map(function (o) { return val(o.key, m); }).filter(function (x) { return x !== null; }).sort(function (x, y) { return y - x; });
+        var rk = v === null ? '' : (v === col[0] ? ' best' : (v === col.filter(function (x) { return x < col[0]; })[0] ? ' second' : ''));
+        h += '<td class="' + (m.key === rankBy ? 'on ' : '') + ({ ptask1: 'c-task', visualPositive: 'c-vis', audioUser: 'c-aud' }[m.key] || '') + rk + (v === null ? ' na' : '') + '"' + (v === null ? '' : ' style="--a:' + (v / 100).toFixed(3) + '"') + '>' + (v === null ? 'n/a' : v.toFixed(1)) + '</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div><p class="lb-cap"><a href="leaderboard.html">Full leaderboard</a></p>';
+    lbBody.innerHTML = h;
+    sizeLB();
+  }
+  function sizeLB() {   // show exactly five full rows; the rest scroll (measured, so font and zoom changes cannot leave half a row)
+    var sc = document.querySelector('#lb .lb-scroll'); if (!sc) return;
+    var hd = sc.querySelector('thead'), rs = sc.querySelectorAll('tbody tr'); if (!hd || rs.length < 6) { sc.style.maxHeight = ''; return; }
+    var hgt = hd.offsetHeight; for (var q = 0; q < 5; q++) hgt += rs[q].offsetHeight;   // layout sizes, so the fit scale does not matter
+    sc.style.maxHeight = hgt + 'px';
+  }
+  function sizeAbs() {   // the abstract lines up with the content: as far in from each side as the worlds row is from the right edge
+    var row = document.getElementById('slotsHero'), ti = document.querySelector('.xp-top-in'); if (!row || !ti) return;
+    var r = row.getBoundingClientRect(); if (!r.width) return;
+    var w = document.documentElement.clientWidth, pad = parseFloat(getComputedStyle(ti).paddingLeft) || 0;
+    var m = w - r.right; if (w < 900 || m < pad) m = pad;   // narrow screens: the normal gutter
+    // the left edge lines up with the big logo's left edge, the right edge with the worlds row
+    var fl = document.querySelector('.xp-film'), fp = parseFloat(getComputedStyle(xp).getPropertyValue('--film-px')), ml = m;
+    if (fl && fp && w >= 900) ml = Math.max(pad, leftEdge());   // the common left edge of the abstract, the worlds row and the logo
+    ti.style.setProperty('--abs-m', Math.max(0, m - pad).toFixed(0) + 'px');
+    ti.style.setProperty('--abs-ml', Math.max(0, ml - pad).toFixed(0) + 'px');
+  }
+  window.__sizeAbs = sizeAbs;
+  buildLB();
+  window.addEventListener('resize', function () { sizeLB(); setTimeout(sizeAbs, 60); });
+  window.addEventListener('load', function () { setTimeout(sizeAbs, 60); });
+  setTimeout(sizeAbs, 300);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeLB);
+
+  /* the closing sentence reads the same data, so it cannot drift from the leaderboard */
+  (function () {
+    if (!R || !R.main) return;
+    var best = null;
+    R.meta.systems.forEach(function (s) { if (s.key === 'tv') return; var v = val(s.key, METRICS[0]); if (v !== null && (!best || v > best.v)) best = { s: s, v: v }; });
+    if (!best) return;
+    var vp = val(best.s.key, METRICS[1]);
+    document.getElementById('finalText').textContent = 'Across ' + (['zero','one','two','three','four','five','six','seven','eight','nine','ten'][R.meta.systems.length] || R.meta.systems.length) + ' systems on ' + R.meta.totalTasks + ' tasks in five worlds, the strongest speech system by point estimate, ' + best.s.label +
+      ', completes ' + best.v.toFixed(1) + '% of tasks (p_task@1)' + (vp !== null ? ' and acts on ' + vp.toFixed(1) + '% of the visual positive cues it should act on' : '') + '. The 95% intervals of ranks 2 to 5 overlap.';
+  })();
+
+  /* ---------- tiles ---------- */
+  var tilesHost = document.getElementById('tiles');
+  var STORY = {"smarthome": "7:30 am, at home", "pedestrian": "8:15 am, the walk to the car", "incar": "8:30 am, the drive to work", "computeruse": "11:00 am, at work", "minecraft": "7:00 pm, an evening game", "harness": "Every call, one harness"};   // the island film's day, shown above each world's name
+  var WSYM = {"computeruse": "<svg class=\"wsym\" aria-hidden=\"true\" viewBox=\"0 0 576 512\" xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"#1E40AF\" d=\"M64 0C28.7 0 0 28.7 0 64L0 352c0 35.3 28.7 64 64 64l176 0-10.7 32L160 448c-17.7 0-32 14.3-32 32s14.3 32 32 32l256 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-69.3 0L336 416l176 0c35.3 0 64-28.7 64-64l0-288c0-35.3-28.7-64-64-64L64 0zM512 64l0 224L64 288 64 64l448 0z\"/></svg>", "smarthome": "<svg class=\"wsym\" aria-hidden=\"true\" viewBox=\"0 0 576 512\" xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"#FF7A1A\" d=\"M575.8 255.5c0 18-15 32.1-32 32.1l-32 0 .7 160.2c0 2.7-.2 5.4-.5 8.1l0 16.2c0 22.1-17.9 40-40 40l-16 0c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1L416 512l-24 0c-22.1 0-40-17.9-40-40l0-24 0-64c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32 14.3-32 32l0 64 0 24c0 22.1-17.9 40-40 40l-24 0-31.9 0c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2l-16 0c-22.1 0-40-17.9-40-40l0-112c0-.9 0-1.9 .1-2.8l0-69.7-32 0c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z\"/></svg>", "minecraft": "<svg class=\"wsym\" aria-hidden=\"true\" viewBox=\"-0.5 -0.95 1 1.2\" xmlns=\"http://www.w3.org/2000/svg\"><polygon fill=\"#22B14C\" points=\"0,-0.42 0.46,-0.66 0,-0.9 -0.46,-0.66\"/><polygon fill=\"#8B5A2B\" points=\"-0.46,-0.66 0,-0.42 0,0.2 -0.46,-0.04\"/><polygon fill=\"#684420\" points=\"0.46,-0.66 0,-0.42 0,0.2 0.46,-0.04\"/><polygon fill=\"#1B8E3D\" points=\"-0.46,-0.66 0,-0.42 0,-0.26 -0.46,-0.5\"/><polygon fill=\"#146A2E\" points=\"0.46,-0.66 0,-0.42 0,-0.26 0.46,-0.5\"/></svg>", "pedestrian": "<svg class=\"wsym\" aria-hidden=\"true\" viewBox=\"0 0 320 512\" xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"#E11D48\" d=\"M160 48a48 48 0 1 1 96 0 48 48 0 1 1 -96 0zM126.5 199.3c-1 .4-1.9 .8-2.9 1.2l-8 3.5c-16.4 7.3-29 21.2-34.7 38.2l-2.6 7.8c-5.6 16.8-23.7 25.8-40.5 20.2s-25.8-23.7-20.2-40.5l2.6-7.8c11.4-34.1 36.6-61.9 69.4-76.5l8-3.5c20.8-9.2 43.3-14 66.1-14c44.6 0 84.8 26.8 101.9 67.9L281 232.7l21.4 10.7c15.8 7.9 22.2 27.1 14.3 42.9s-27.1 22.2-42.9 14.3L247 287.3c-10.3-5.2-18.4-13.8-22.8-24.5l-9.6-23-19.3 65.5 49.5 54c5.4 5.9 9.2 13 11.2 20.8l23 92.1c4.3 17.1-6.1 34.5-23.3 38.8s-34.5-6.1-38.8-23.3l-22-88.1-70.7-77.1c-14.8-16.1-20.3-38.6-14.7-59.7l16.9-63.5zM68.7 398l25-62.4c2.1 3 4.5 5.8 7 8.6l40.7 44.4-14.5 36.2c-2.4 6-6 11.5-10.6 16.1L54.6 502.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L68.7 398z\"/></svg>", "incar": "<svg class=\"wsym\" aria-hidden=\"true\" viewBox=\"-0.53 -0.88 1.06 1.06\" xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"#555A60\" fill-rule=\"evenodd\" d=\"M0.5,-0.35A0.5,0.5 0 1,0 -0.5,-0.35A0.5,0.5 0 1,0 0.5,-0.35ZM0.36,-0.35A0.36,0.36 0 1,0 -0.36,-0.35A0.36,0.36 0 1,0 0.36,-0.35Z\"/><circle fill=\"#555A60\" cx=\"0\" cy=\"-0.35\" r=\"0.13\"/><polygon fill=\"#555A60\" points=\"-0.4,-0.38 -0.08,-0.42 -0.08,-0.28 -0.4,-0.24\"/><polygon fill=\"#555A60\" points=\"0.4,-0.38 0.08,-0.42 0.08,-0.28 0.4,-0.24\"/><polygon fill=\"#555A60\" points=\"-0.07,-0.3 0.07,-0.3 0.09,0.05 -0.09,0.05\"/></svg>"};   // the paper's world symbols (symbol set, 2026-11-24)
+  var WICON = {"smarthome": "<path d=\"M3 11.5 12 4l9 7.5M5.5 9.8V20h13V9.8M10 20v-5h4v5\"/>", "pedestrian": "<circle cx=\"13\" cy=\"4.5\" r=\"2\"/><path d=\"M11.5 8.5 9 13l3 2 1.2 5.5M12 8.5l2.5 4 3 1M9 13l-2.5 3.5M12 15l-2.4 5\"/>", "incar": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.3\"/><path d=\"M3.6 10.5h6.2M14.2 10.5h6.2M12 14.3v6.2\"/>", "computeruse": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"12\" rx=\"1.6\"/><path d=\"M9 20.5h6M12 16.5v4\"/>", "minecraft": "<path d=\"M12 3 20 7.5v9L12 21 4 16.5v-9L12 3zM4 7.5 12 12l8-4.5M12 12v9\"/>", "harness": "<circle cx=\"5.5\" cy=\"7\" r=\"2.5\"/><circle cx=\"18.5\" cy=\"7\" r=\"2.5\"/><circle cx=\"12\" cy=\"17.5\" r=\"3\"/><path d=\"M8 7h8M7 9l3.4 6.4M17 9l-3.4 6.4\"/>"};
+  var tiles = WORLDS.map(function (w) {
+    var f = document.createElement('figure'); f.className = 'tile' + (w.fig ? ' is-fig' : '');
+    var media = w.fig ? '<img src="' + w.fig + '" alt="The DuplexWorld-Omni harness: the simulated user and the full-duplex agent share one live audio-visual stream and act on the same simulated environment.">'
+      : '<video muted loop playsinline preload="none" poster="xp/tiles/' + w.key + '.webp" aria-label="' + w.name + ', simulator view"></video>';
+    f.innerHTML = '<div class="tile-big">' + (w.fig ? '' : '<span class="nm" style="--wc:' + ({ computeruse: '#1E40AF', smarthome: '#FF7A1A', minecraft: '#22B14C', pedestrian: '#E11D48', incar: '#555A60' }[w.key] || '#6b6880') + '">' + (WSYM[w.key] || '') + '<b>' + w.name + '</b></span>') + '</div>' +   // the world's symbol and name only, in capitals   // the harness figure has no heading
+      '<div class="tile-media">' + media + '</div><figcaption class="tile-small' + (WSYM[w.key] ? ' is-sym' : '') + '" style="--wc:' + ({ computeruse: '#1E40AF', smarthome: '#FF7A1A', minecraft: '#22B14C', pedestrian: '#E11D48', incar: '#555A60' }[w.key] || '#6b6880') + '" title="' + w.name + '">' + (WSYM[w.key] || '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (WICON[w.key] || '') + '</svg>') + '<span class="sr">' + w.short + '</span></figcaption>';   // the paper's world discs
+    tilesHost.appendChild(f);
+    if (!w.fig) {
+      var go = function () { if (f.classList.contains('is-link')) location.href = 'samples.html#' + w.key; };
+      f.addEventListener('click', go);
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      f.setAttribute('aria-label', w.name + ': watch a passing call');
+    }
+    return { el: f, w: w, v: f.querySelector('video'), big: f.querySelector('.tile-big'), small: f.querySelector('.tile-small'), playing: false };
+  });
+  window.__tiles = tiles;
+
+  /* ---------- geometry ---------- */
+  var panel = document.getElementById('panel'), hero = document.getElementById('hero'), hero2 = document.getElementById('hero2'), fin = document.getElementById('final'), finW = document.getElementById('finalWide');
+  var hint = document.getElementById('hint'), xp = document.getElementById('xp');
+  var G = {}, starts = [], total = 0, xpTop = 0, vh = 1;
+  function rectOf(el) { var p = panel.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - p.left, y: r.top - p.top, w: r.width, h: r.height }; }
+  function hxLogo() {   // the logo beside the harness: larger than on the first page
+    var st0 = document.querySelector('.xp-stage').getBoundingClientRect(), fl0 = document.querySelector('.xp-film').getBoundingClientRect();
+    var s2 = Math.min(fl0.width - 12, st0.height * 0.5);
+    return { s: s2, right: leftEdge() + (0.9407 - 0.0509) * s2, stH: st0.height };
+  }
+  function leftEdge() { return Math.round(Math.min(56, Math.max(20, 0.03 * document.documentElement.clientWidth))); }   // the same value as --gut, clamp(20px, 3vw, 56px)
+  function fit() {
+    var rowEl = document.getElementById('slotsHero'), narrowNow = window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches;
+    var ext = narrowNow ? 0 : Math.max(0, panel.getBoundingClientRect().left - leftEdge());   // the row reaches left to the abstract's edge
+    var lbEl = document.getElementById('lb');   // the leaderboard reaches left to just past the logo
+    var lbExt = (narrowNow || !window.__logoR) ? 0 : Math.max(0, panel.getBoundingClientRect().left - (window.__logoR + 28));
+    window.__lbExt = lbExt;
+    function setExt(f) { rowEl.style.marginLeft = ext ? (-ext / f).toFixed(1) + 'px' : ''; rowEl.style.width = ext ? 'calc(100% + ' + (ext / f).toFixed(1) + 'px)' : '';
+      lbEl.style.marginLeft = lbExt ? (-lbExt / f).toFixed(1) + 'px' : ''; lbEl.style.width = lbExt ? 'calc(100% + ' + (lbExt / f).toFixed(1) + 'px)' : ''; }
+    var h2Body = hero2.querySelector('.xp-body'), ext2 = narrowNow ? 0 : Math.max(0, panel.getBoundingClientRect().left - (hxLogo().right + 32));   // the harness starts just past the larger logo
+    h2Body.style.width = ext2 ? 'calc(100% + ' + ext2.toFixed(1) + 'px)' : ''; h2Body.style.marginLeft = ext2 ? (-ext2).toFixed(1) + 'px' : '';
+    [hero, hero2, fin, finW].forEach(function (L) {
+      if (L === finW && narrowNow) { var bb = L.querySelector('.fit'); bb.style.transform = ''; bb.style.width = ''; return; }
+      var b = L.querySelector('.fit'); b.style.transform = ''; b.style.width = '';
+      if (L === hero) setExt(1);
+      if (L === hero2 && !narrowNow) {   // scale the whole block to the stage height, kept against the right margin
+        var cs2 = getComputedStyle(L), av2 = (L.clientHeight - parseFloat(cs2.paddingTop) - parseFloat(cs2.paddingBottom)) * 0.78, f2 = Math.min(1, av2 / b.offsetHeight);   // a little smaller than the stage
+        b.style.transformOrigin = '100% 50%'; b.style.transform = f2 < 1 ? 'scale(' + f2.toFixed(4) + ')' : ''; return;
+      }
+      var cs = getComputedStyle(L), avail = L.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (L.id === 'hero') { var tp = document.getElementById('xpTop'); if (tp && !window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches) avail -= tp.offsetHeight; }   // phones: the title scrolls away first, so the panel fits its own space   // the first frame: title, abstract, worlds row and leaderboard all on screen
+
+      var f = Math.min(1, avail / b.offsetHeight);
+      if (f < 1) {   // widen the box by 1/scale so the scaled result is exactly the panel width; repeat until the scale settles
+        for (var it = 0; it < 6; it++) { b.style.width = (100 / f) + '%'; if (L === hero) setExt(f); var f2 = Math.min(1, avail / b.offsetHeight); if (Math.abs(f2 - f) < 0.002) { f = f2; break; } f = f2; }
+        b.style.width = (100 / f) + '%'; if (L === hero) setExt(f); b.style.transform = 'scale(' + f.toFixed(4) + ')'; }
+    });
+  }
+  function sizeSlots() {
+    var pr = panel.getBoundingClientRect(), narrow = window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches;
+    var head = document.querySelector('.focus-head').offsetHeight, gap = document.querySelector('.dual-gap').offsetHeight;
+    var cs = getComputedStyle(hero), padR = parseFloat(cs.paddingRight), padY = narrow ? 24 : Math.max(40, pr.height * 0.08);
+    var maxW = pr.width - padR - (narrow ? 16 : 0);
+    var wF = Math.min(maxW, (pr.height - head - padY) * 16 / 9);
+    var wD = Math.min(maxW, ((pr.height - head - gap - padY) / 2) * 16 / 9);
+    document.getElementById('slotFocus').style.width = wF + 'px';
+    document.getElementById('slotTop').style.width = document.getElementById('slotBot').style.width = wD + 'px';
+  }
+  var PIN = 0, DH = 0, REST = 0;   // PIN: scrollY at which the stage pins; DH: how far the right column scrolls to bring the harness into place
+  (function () {   // the slots under the tiles show the world's poster, so a slot is never empty while its tile is on the other one
+    ['#slotsHero', '#slotsHero2'].forEach(function (sel) {
+      document.querySelectorAll(sel + ' .slot').forEach(function (el, i) { var w = WORLDS[i]; if (w && !w.fig) { el.style.backgroundImage = 'url(xp/tiles/' + w.key + '.webp)'; el.classList.add('has-poster'); } });
+    });
+  })();
+  function measure() {
+    vh = window.innerHeight;
+    hero.style.transform = ''; hero2.style.transform = '';
+    var tb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 0;
+    PIN = Math.max(0, xp.getBoundingClientRect().top + window.scrollY - tb);
+    var hb = rectOf(hero.querySelector('.fit')), h2b = rectOf(hero2.querySelector('.fit'));
+    var rowR0 = rectOf(document.getElementById('slotsHero')), scR0 = (function () { var e = document.querySelector('#lb .lb-scroll'); return e ? rectOf(e) : null; })();
+    var lbR0 = rectOf(document.getElementById('lb')), lt0 = lbR0.h ? lbR0.y : hb.y;
+    var logoC = lt0 + PIN + (((scR0 && scR0.h) ? scR0.y + scR0.h : hb.y + hb.h) - lt0) / 2;   // the logo's centre, panel coordinates, once pinned
+    var prH = panel.getBoundingClientRect().height, wide = !window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches;
+    REST = wide ? (prH - h2b.h) / 2 - h2b.y : 0;   // the harness rests centred in the stage
+    h2b = { x: h2b.x, y: h2b.y + REST, w: h2b.w, h: h2b.h };
+    DH = Math.max(0, hb.y + hb.h + 48 - h2b.y);
+    // the harness starts below the bottom of the first screen, whatever the window height
+    var stR0 = document.querySelector('.xp-stage').getBoundingClientRect(), off = panel.getBoundingClientRect().top - stR0.top;
+    if (!window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches)
+      DH = Math.max(DH, vh - (PIN + tb + off + h2b.y) + 24);
+    G.hero2 = Array.prototype.map.call(document.querySelectorAll('#slotsHero2 .slot'), function (el) { var r = rectOf(el); return r.w > 0 ? { x: r.x, y: r.y + REST, w: r.w, h: r.h } : null; });   // measured as drawn, after the fit scale; a hidden slot hides its tile in the hero
+    STOPS[0].len = Math.max(0.05, (PIN + DH) / vh);
+    // the film: as tall as the worlds row plus the leaderboard, its top level with the row, and it stays put
+    var stR = document.querySelector('.xp-stage').getBoundingClientRect(), pr = panel.getBoundingClientRect(), fl = document.querySelector('.xp-film').getBoundingClientRect();
+    // from the top of the worlds row to the bottom of the leaderboard's 5th row
+    var lbR = rectOf(document.getElementById('lb')), sc = document.querySelector('#lb .lb-scroll'), scR = sc ? rectOf(sc) : null;
+    var fTop = lbR.h ? lbR.y : hb.y, fH = (scR && scR.h) ? scR.y + scR.h - fTop : hb.h;   // beside the leaderboard
+    var ART_T = 0.0259, ART_B = 0.9704, ART_L = 0.0509;   // the globe artwork inside the film frame (measured on frame 0)
+    var size = Math.min(fH / (ART_B - ART_T), fl.width - 8);
+    xp.style.setProperty('--film-px', size.toFixed(1) + 'px');
+    xp.style.setProperty('--film-cx', (leftEdge() - ART_L * size + size / 2 - (fl.left)).toFixed(1) + 'px');   // artwork's left edge on the common left edge
+    window.__logoR = leftEdge() + (0.9407 - ART_L) * size;   // the artwork's right edge, for the leaderboard's left edge
+    xp.style.setProperty('--film-top', (fTop - ART_T * size + pr.top - stR.top).toFixed(1) + 'px');
+    window.__artL = ART_L;
+    var gi = finW.querySelector('.bt-globe img'), flR = fl;
+    var chS = Math.min(flR.width - 2 * leftEdge(), stR.height * 0.8);   // after the first page the film is the story: as large as the column allows
+    G.chap = { cx: flR.width / 2, top: (stR.height - chS) / 2, s: chS };
+    G.hero0 = { cx: leftEdge() - ART_L * size + size / 2 - flR.left, top: fTop - ART_T * size + pr.top - stR.top + PIN, s: size };
+    var hl = hxLogo(), artH2 = hl.s * (ART_B - ART_T);
+    G.hx = { cx: leftEdge() - ART_L * hl.s + hl.s / 2 - flR.left, top: (stR.height - artH2) / 2 - ART_T * hl.s, s: hl.s };   // centred top to bottom, beside the harness
+    if (gi) { var cell = gi.closest('.bt-globe').getBoundingClientRect(), artH = Math.min(cell.height, cell.width * 1.05) * 0.94, gs = artH / (ART_B - ART_T), gr = cell;   // the artwork centred in its card
+      G.globe = { cx: cell.left + cell.width / 2 - flR.left, top: cell.top + (cell.height - artH) / 2 - ART_T * gs - flR.top, s: gs, cx0: leftEdge() - ART_L * size + size / 2 - flR.left, top0: fTop - ART_T * size + pr.top - stR.top + PIN, s0: size }; }
+    G.hero = Array.prototype.map.call(document.querySelectorAll('#slotsHero .slot'), function (el) { var r = rectOf(el); return r.w > 0 ? r : null; });
+    G.final = Array.prototype.map.call(document.querySelectorAll('#slotsFinal .slot'), rectOf);
+    ['slotFocus', 'slotTop', 'slotBot'].forEach(function (id) { G[id] = rectOf(document.getElementById(id)); });
+    if (G.chap && !window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches) {   // the right video on the film's centre line
+      var stR9 = document.querySelector('.xp-stage').getBoundingClientRect(), pr9 = panel.getBoundingClientRect();
+      var fc = G.chap.top + G.chap.s / 2 - (pr9.top - stR9.top), sc = G.slotFocus.y + G.slotFocus.h / 2; G.slotFocus = { x: G.slotFocus.x, y: G.slotFocus.y + (fc - sc), w: G.slotFocus.w, h: G.slotFocus.h }; }
+    total = STOPS.reduce(function (a, s) { return a + s.len; }, 0);
+    document.getElementById('track').style.height = (total * vh) + 'px';
+    starts = []; var acc = 0; STOPS.forEach(function (s) { starts.push(acc); acc += s.len; });
+    xpTop = 0;   // 2026-11-24: the title block sits above the film; progress counts from the page top so the film moves from the first scroll
+    // snap points: the hero, just after each world change has finished, and the finale
+    xp.querySelectorAll('.snap').forEach(function (n) { n.remove(); });
+    var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    [0].concat(starts.slice(1).map(function (a) { return a + BLEND + 0.02; })).forEach(function (p) {
+      var n = document.createElement('i'); n.className = 'snap'; n.setAttribute('aria-hidden', 'true');
+      n.style.top = (p * vh + pad) + 'px'; xp.appendChild(n);
+    });
+  }
+  function layoutFor(stop) {
+    return tiles.map(function (t, i) {
+      if (stop.show === 'hero') return G.hero[i] ? { r: G.hero[i], o: 1, big: 0, small: 1 } : { r: G.final[i], o: 0, big: 0, small: 0, hidden: true };
+      if (stop.show === 'hero2') return G.hero2 && G.hero2[i] ? { r: G.hero2[i], o: 1, big: 0, small: 1 } : { r: G.hero[i] || G.final[i], o: 0, big: 0, small: 0, hidden: true };
+      if (stop.show === 'final') return { r: G.final[i], o: 0, big: 0, small: 0, hidden: true };   // the closing slide is the bento: no tiles
+      var where = stop.show[t.w.key];
+      if (!where) return { r: G.hero[i] || G.final[i], o: 0, big: 0, small: 0, hidden: true };
+      return { r: where === 'focus' ? G.slotFocus : where === 'top' ? G.slotTop : G.slotBot, o: 1, big: 1, small: 0 };
+    });
+  }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function ease(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  function cl(v) { return Math.max(0, Math.min(1, v)); }
+
+  /* ---------- film: the small file streams first, the 1080p one swaps in once loaded ---------- */
+  var lo = document.getElementById('filmLo'), hi = document.getElementById('filmHi'), film = lo;
+  /* the first page's logo: a 5 s loop in which each world's panel lights up in turn with a gold glow;
+     made from the film's own first frame (film4/glow_loop.py), so it sits exactly on it; the matching tile glows with it */
+  var glow = document.getElementById('glowLoop'), GLOW_ORDER = ['smarthome', 'pedestrian', 'incar', 'computeruse', 'minecraft'], glowOn = false;
+  function glowTiles() {   // the tile of the world that is glowing in the logo glows too; runs on its own clock, not on scroll
+    var k = glowOn && glow.readyState >= 2 ? GLOW_ORDER[Math.floor(glow.currentTime % 5) % 5] : null;
+    if (window.__tiles) window.__tiles.forEach(function (t) { t.el.classList.toggle('is-glow', !!k && k === t.w.key && !!t.vis && !!t.onRow); });
+    requestAnimationFrame(glowTiles);
+  }
+  /* loading order: every image first (posters, tile stills, logo), then the
+     videos one stream at a time: the logo's glow loop, the film, the world tiles; the 1080p in-memory copy last, once the
+     streamed film is fully buffered, so it never competes with what is on screen */
+  function afterImages(fn) { if (document.readyState === 'complete') setTimeout(fn, 0); else window.addEventListener('load', function () { setTimeout(fn, 0); }, { once: true }); }
+  if (glow && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { glow.poster = 'xp/' + (window.FILM || 'v7') + '/poster.webp'; afterImages(function () { glow.src = 'xp/' + (window.FILM || 'v7') + '/glow.mp4'; }); } else glow = null;
+  if (glow) requestAnimationFrame(glowTiles);
+  var target = 0, shown = 0, started = false;
+  function upgrade() {
+    if (!window.FILM_HI) return;   // the 1080p swap-in is off: the film is drawn at about 550 CSS px, so 720p is enough
+    var c = navigator.connection; if (c && (c.saveData || /2g|3g/.test(c.effectiveType || ''))) return;
+    if (!window.fetch || !window.URL || location.protocol === 'file:') return;
+    fetch('xp/' + (window.FILM || 'v7') + '/film_1080.mp4').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+      hi.addEventListener('loadeddata', function once() {
+        hi.removeEventListener('loadeddata', once);
+        hi.addEventListener('seeked', function s2() {
+          hi.removeEventListener('seeked', s2); hi.classList.add('on'); try { lo.pause(); } catch (e) {} film = hi; playing = false;
+          setTimeout(function () { lo.style.display = 'none'; lo.removeAttribute('src'); lo.load(); }, 400);
+        });
+        hi.currentTime = shown + 0.001;
+      });
+      hi.src = URL.createObjectURL(b); hi.load();
+    }).catch(function () {});
+  }
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function startTiles() {   // the small world tiles load at once; they do not wait for the film
+    if (started) return; started = true;
+    var q = tiles.filter(function (t) { return t.v && !REDUCED; });
+    (function next() {   // one tile at a time, each after the previous can play (or 1.5 s), so none starves the others
+      var t = q.shift(); if (!t) return; var done = false;
+      function go() { if (done) return; done = true; next(); }
+      t.v.addEventListener('canplaythrough', go, { once: true }); t.v.addEventListener('error', go, { once: true }); setTimeout(go, 1500);
+      t.v.preload = 'auto'; t.v.src = 'xp/tiles/' + t.w.key + '.mp4';
+    })();
+  }
+  function startLoads() {   // tiles once the film can play; the in-memory 1080p copy only after the streamed film is fully buffered
+    tick(); setTimeout(startTiles, 200);
+    var waited = 0, iv = setInterval(function () {
+      waited++; var b = lo.buffered, full = b && b.length && lo.duration && b.end(b.length - 1) >= lo.duration - 0.5;
+      if (full || waited > 90) { clearInterval(iv); upgrade(); }
+    }, 1000);
+  }   // once the whole film is in
+  afterImages(function () { setTimeout(startTiles, 6000); });   // fallback: tiles start anyway if the film is slow
+  /* The film is downloaded WHOLE before it is used: until then the page shows still frames (one per film second, the
+     nearest to the scroll position), and the scroll-driven video takes over once, when every frame is on the device, so
+     scrubbing never waits on the network. */
+  var filmReady = false, filmFailed = false, filmTimer = 0;
+  function failFilm(why) {   // the film could not be loaded: keep the poster on screen (and the stills, if any) and say so once
+    if (filmFailed) return; filmFailed = true;
+    if (window.console) console.warn('[film] not available, showing the poster:', why);
+    still.src = 'xp/' + (window.FILM || 'v7') + '/poster.webp'; still.classList.add('on');
+  }
+  function loadFilm() {
+    var url = 'xp/' + (window.FILM || 'v7') + (/^v[678]$/.test(window.FILM || 'v7') ? '/film_1080.mp4' : '/film_720.mp4');   /* v6 and v7 ship at 1080p */
+    function ready() { clearTimeout(filmTimer); if (filmFailed) { filmFailed = false; still.classList.remove('on'); } filmReady = true; startLoads(); }
+    function use(src, last) {
+      lo.addEventListener('loadeddata', function once() {
+        lo.removeEventListener('loadeddata', once);
+        lo.addEventListener('seeked', function s1() { lo.removeEventListener('seeked', s1); ready(); });
+        try { lo.currentTime = Math.max(0.001, target); } catch (e) { ready(); }
+      });
+      lo.addEventListener('error', function () { if (last) failFilm('video error ' + (lo.error && lo.error.code)); });
+      lo.preload = 'auto'; lo.src = src; lo.load();
+    }
+    // a slow link is allowed to keep loading, but after 25 s without a usable video the poster is shown instead of an empty column
+    filmTimer = setTimeout(function () { if (!filmReady) failFilm('timeout'); }, 25000);
+    // v6 streams first (the first frames decode in about a second, so the film moves from the first scroll) and the whole
+    // file is then fetched and swapped in by upgrade(), which keeps backward seeks in memory; older films load whole first
+    if (/^v[678]$/.test(window.FILM || 'v7')) { window.FILM_HI = true; use(url, true); }
+    else if (window.fetch && window.URL && location.protocol !== 'file:') {
+      fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { use(URL.createObjectURL(b), true); })
+        .catch(function () { use(url, true); });
+    } else use(url, true);
+  }
+  afterImages(function () { setTimeout(loadFilm, 150); });
+
+  /* ---------- scroll to state ---------- */
+  var u2 = 0;
+  function stateAt(s) {
+    var i = 0; while (i < STOPS.length - 1 && s >= starts[i + 1]) i++;
+    var st = STOPS[i], local = cl((s - starts[i]) / st.len);
+    var k = i === 0 ? 1 : cl((s - starts[i]) / BLEND);
+    var t = along(st, local);
+    if (i === 2) {   // the film holds still until the Smart Home view has fully opened, then plays its opening and the morning
+      var b = Math.min(0.9, BLEND / st.len), q = 0.12, u = local <= b ? 0 : (local - b) / (1 - b), t0 = along(st, 0); u2 = u;
+      t = u <= 0 ? 0 : (u < q ? t0 * (u / q) : along(st, (u - q) / (1 - q)));
+    }
+    if (i === STOPS.length - 1) t = lerp(st.t[0], st.t[1], cl(local / 0.6));   // the globe closes in the first part of the finale
+    return { i: i, t: t, k: ease(k), u: i === 2 ? u2 : (i > 2 ? 1 : 0), local: local };
+  }
+  function tick() {
+    var s = Math.max(0, Math.min(total - 1e-4, (window.scrollY - xpTop) / vh));
+    // while the title block is still on screen, lift the film and the panel by half of it, so they centre in the space below the title
+    var topEl = document.getElementById('xpTop'); if (topEl) { var lift = Math.max(0, topEl.offsetHeight - window.scrollY) / 2; if (lift !== window.__lift) { window.__lift = lift; xp.style.setProperty('--lift', lift.toFixed(1) + 'px'); } }   // the hero tiles sit under the globe, which moves with the lift: re-measure their slots while the title scrolls away
+    var st = stateAt(s); target = st.t;
+    var A = layoutFor(STOPS[Math.max(0, st.i - 1)]), B = layoutFor(STOPS[st.i]), k = st.k;
+    var fly = st.i === 2;   // the Smart Home tile grows out of the harness arrangement
+    var pageMode = st.i <= 1, dy = Math.max(0, Math.min(DH, window.scrollY - PIN));
+    var wantGlow = !!glow && st.i === 0 && dy < DH * 0.35 && !document.hidden;   // the glow belongs to the first page only, not the harness view
+    if (glow && wantGlow !== glowOn) { glowOn = wantGlow; glow.classList.toggle('on', glowOn); if (glowOn) { var gp = glow.play(); if (gp && gp.catch) gp.catch(function () {}); } else glow.pause(); }
+    var fs = Math.max(0, Math.min(PIN, window.scrollY)).toFixed(1) + 'px'; if (fs !== window.__fs) { window.__fs = fs; xp.style.setProperty('--film-shift', fs); }
+    hero.style.transform = pageMode ? 'translateY(' + (-dy).toFixed(1) + 'px)' : '';
+    hero2.style.transform = 'translateY(' + ((pageMode ? DH - dy : 0) + REST).toFixed(1) + 'px)';
+    tiles.forEach(function (t, n) {
+      var a = A[n], b = B[n], r, o, big, small;
+      if (pageMode) {   // like a page: a tile rides on its row slot until that slot has left the top, then on its harness slot
+        var g1 = G.hero[n], g2 = G.hero2 && G.hero2[n];
+        t.onRow = !!(g1 && g1.y + g1.h * 0.5 - dy > 0);
+        if (t.onRow) r = { x: g1.x, y: g1.y - dy, w: g1.w, h: g1.h };
+        else if (g2) r = { x: g2.x, y: g2.y + DH - dy, w: g2.w, h: g2.h };
+        else r = g1 ? { x: g1.x, y: g1.y - dy, w: g1.w, h: g1.h } : a.r;
+        o = (g1 || g2) ? 1 : 0; small = o; big = 0;
+      } else if (fly && !a.hidden && !b.hidden) {
+        r = { x: lerp(a.r.x, b.r.x, k), y: lerp(a.r.y, b.r.y, k), w: lerp(a.r.w, b.r.w, k), h: lerp(a.r.h, b.r.h, k) };
+        var kf = cl((k - 0.35) / 0.65);   // grow only once the rest of the hero has faded
+        r = { x: lerp(a.r.x, b.r.x, kf), y: lerp(a.r.y, b.r.y, kf), w: lerp(a.r.w, b.r.w, kf), h: lerp(a.r.h, b.r.h, kf) };
+        o = 1; small = cl(1 - k / 0.12); big = cl((k - 0.7) / 0.3);
+      } else if (fly) {          // the rest of the hero row fades out fast
+        r = a.hidden ? b.r : a.r; o = a.o * cl(1 - k / 0.3); small = a.small * o; big = 0;
+      } else if (k < 0.5) {      // first half: what is leaving fades out where it stands
+        r = a.hidden ? b.r : a.r; o = a.o * cl(1 - k / 0.4); small = a.small * o; big = a.big * o;
+      } else {                   // second half: what is arriving fades in where it will stay
+        r = b.hidden ? a.r : b.r; o = b.o * cl((k - 0.55) / 0.45); small = b.small * o; big = b.big * o;
+      }
+      var linky = st.i <= 1 && o > 0.5 && !t.w.fig;
+      t.vis = o > 0.5;   // in the first two views a tile is a link to its world's sample
+      if (linky !== t.link) { t.link = linky; t.el.classList.toggle('is-link', linky); t.el.tabIndex = linky ? 0 : -1; t.el.setAttribute('role', linky ? 'link' : 'figure'); }
+      var es = t.el.style;
+      es.transform = 'translate(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px)'; es.width = r.w.toFixed(1) + 'px'; es.height = r.h.toFixed(1) + 'px';
+      es.setProperty('--tw', r.w.toFixed(1) + 'px'); es.setProperty('--th', r.h.toFixed(1) + 'px');
+      es.opacity = o.toFixed(3); es.visibility = o < 0.01 ? 'hidden' : 'visible'; es.zIndex = b.big ? 3 : 2;
+      if (r.h < 30) small = 0;   // a collapsed tile (phone hero) shows no label
+      t.big.style.opacity = big.toFixed(3); t.small.style.opacity = small.toFixed(3);
+      if (!t.v) return;
+      var want = o > 0.05 && started && !document.hidden && !REDUCED && !(pageMode && !t.onRow);   // around the harness the tiles hold still
+      if (!pageMode) t.onRow = false;
+      if (want && !t.playing) { t.playing = true; var p = t.v.play(); if (p && p.catch) p.catch(function () { t.playing = false; }); }
+      else if (!want && t.playing) { t.v.pause(); t.playing = false; }
+    });
+    var hk = pageMode ? 1 : 0;   // the right column scrolls as a page: nothing fades until the first world opens
+    var h2 = pageMode ? 1 : (st.i === 2 ? cl(1 - st.k / 0.3) : 0);
+    hero2.style.opacity = h2.toFixed(3); hero2.style.visibility = h2 < 0.01 ? 'hidden' : 'visible';
+    hero.style.opacity = hk.toFixed(3);
+    hero.style.visibility = hk < 0.01 ? 'hidden' : 'visible';
+    var fk = st.i === STOPS.length - 1 ? cl(((st.local || 0) - 0.5) / 0.1) : 0;   // a quick fade: half-transparent cards over the film read as a white wash
+    fin.style.opacity = 0; fin.style.visibility = 'hidden';
+    finW.style.opacity = fk.toFixed(3); finW.style.visibility = fk < 0.01 ? 'hidden' : 'visible';
+    var vids = document.querySelectorAll('.xp-film video, .xp-film img.still'), gk = st.i === STOPS.length - 1 && G.globe ? ease(cl(((st.local || 0) - 0.4) / 0.4)) : 0;
+    var wideNow = !window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches;
+    var grow = wideNow && G.chap && G.hero0 ? ease(cl((st.u || 0) / 0.15)) : 0;   // grows as the film starts, once the Smart Home view is open
+    var ex = !wideNow ? 0 : (st.i === 0 ? ease(cl(dy / Math.max(1, DH))) : 1);   // and grows first as the page scrolls to the harness
+    var live = (st.u || 0) > 0.02 && st.i < STOPS.length - 1;   // soft edges while the story plays; crisp again as the globe lands in the Overview
+    if (live !== window.__live) { window.__live = live; xp.classList.toggle('film-live', live); }
+    var labEl = document.getElementById('filmLab');
+    if (labEl) {   // the world now playing, named on the film
+      var sh = STOPS[st.k < 0.55 && st.i > 2 ? st.i - 1 : st.i].show, wk = (typeof sh === 'object') ? Object.keys(sh)[0] : null, wObj = wk && WORLDS.filter(function (w) { return w.key === wk; })[0];
+      var labOn = live && wObj && !wObj.fig && (st.i > 2 || (st.u || 0) > 0.15);
+      if (labOn && labEl.__k !== wk) { labEl.__k = wk; labEl.style.setProperty('--wc', { computeruse: '#1E40AF', smarthome: '#FF7A1A', minecraft: '#22B14C', pedestrian: '#E11D48', incar: '#555A60' }[wk] || '#6b6880');
+        labEl.innerHTML = (WSYM[wk] || '') + '<span>' + wObj.name + '</span>'; }
+      labEl.classList.toggle('on', !!labOn);
+      if (G.chap) { labEl.style.left = (G.chap.cx - G.chap.s / 2 + 14).toFixed(1) + 'px'; labEl.style.top = (G.chap.top + 12).toFixed(1) + 'px'; }
+    }
+    vids.forEach(function (v) {
+      if (gk <= 0 && grow <= 0 && ex <= 0) { if (v.__g) { v.style.left = v.style.top = v.style.width = v.style.height = ''; v.__g = 0; } return; }
+      var h0 = G.hero0, hx = G.hx || h0, a = { cx: lerp(h0.cx, hx.cx, ex), top: lerp(h0.top, hx.top, ex), s: lerp(h0.s, hx.s, ex) }, c = G.chap;
+      var r = { cx: lerp(a.cx, c.cx, grow), top: lerp(a.top, c.top, grow), s: lerp(a.s, c.s, grow) };
+      if (gk > 0) { var g = G.globe; r = { cx: lerp(r.cx, g.cx, gk), top: lerp(r.top, g.top, gk), s: lerp(r.s, g.s, gk) }; }
+      v.style.left = r.cx.toFixed(1) + 'px'; v.style.top = r.top.toFixed(1) + 'px';
+      v.style.width = v.style.height = r.s.toFixed(1) + 'px'; v.__g = 1;
+    });
+    hint.style.opacity = st.i === 0 ? Math.max(0, 1 - s / 0.3).toFixed(2) : 0;
+  }
+
+  /* ---------- stills: one per film second (xp/<film>/stills/sNNN.webp), fetched coarse to fine: chapter starts first,
+     then every 8 s, 4 s, 2 s, then the rest. While the video cannot show the scroll position yet, the nearest loaded
+     still stands in. ---------- */
+  var still = document.getElementById('filmStill'), STILLS = {}, stillOn = -1, NST = Math.floor(END) + 1;
+  function stillSrc(i) { return 'xp/' + (window.FILM || 'v7') + '/stills/s' + ('00' + i).slice(-3) + '.webp'; }
+  function loadStills() {
+    var FL = window.FILM || 'v7'; if (FL !== 'v3' && FL !== 'v5' && FL !== 'v6') return;
+    var order = [], seen = {};
+    function add(i) { i = Math.max(0, Math.min(NST - 1, Math.round(i))); if (!seen[i]) { seen[i] = 1; order.push(i); } }
+    STOPS.forEach(function (s) { add(s.t[0]); add((s.t[0] + s.t[1]) / 2); });
+    [8, 4, 2, 1].forEach(function (step) { for (var i = 0; i < NST; i += step) add(i); });
+    var k = 0, busy = 0;
+    function next() {
+      while (busy < 4 && k < order.length) {
+        var i = order[k++], im = new Image(); busy++;
+        im.onload = (function (j) { return function () { STILLS[j] = 1; busy--; next(); }; })(i);
+        im.onerror = function () { busy--; next(); };
+        im.src = stillSrc(i);
+      }
+    }
+    next();
+  }
+  function nearestStill(t) {
+    var c = Math.round(t); if (STILLS[c]) return c;
+    for (var d = 1; d < NST; d++) { if (STILLS[c - d]) return c - d; if (STILLS[c + d]) return c + d; }
+    return -1;
+  }
+  loadStills();
+
+  /* film scrubbing (2026-11-23, after duplexworld.github.io): the film never plays. Each frame the shown time GLIDES toward
+     the scroll target (an exponential follow, about 22% of the gap per 60 Hz frame, frame-rate independent), and that time
+     is written as a seek. Seeks are coalesced: while one is decoding only the newest target is kept and written on
+     `seeked`, so seeks never pile up, and a seek that never reports back is released after 500 ms so the film cannot
+     freeze. Forward and backward feel the same, and coarse wheel steps read as a glide instead of a stutter. A still stands
+     in only while the video has no picture at all (first load), and hands over once. */
+  var playing = false;
+  function stop() { if (playing) { film.pause(); playing = false; } }
+  var curT = null, seekBusy = false, seekQueued = null, seekAt = 0, lastWritten = null, lastNow = 0;
+  function seekTo(t) {
+    seekBusy = true; seekAt = performance.now();
+    try { film.currentTime = t; } catch (e) { seekBusy = false; }
+  }
+  function onSeeked() {
+    seekBusy = false;
+    if (seekQueued !== null) { var q = seekQueued; seekQueued = null; seekTo(q); }
+  }
+  lo.addEventListener('seeked', onSeeked); hi.addEventListener('seeked', onSeeked);
+  function loop(now) {
+    if (!filmReady) {   // still frames only, until the whole film is on the device
+      var j0 = nearestStill(target);
+      if (filmFailed) { requestAnimationFrame(loop); return; }
+      if (j0 >= 0) { if (j0 !== stillOn) { still.src = stillSrc(j0); stillOn = j0; } if (!still.classList.contains('on')) still.classList.add('on'); }
+      requestAnimationFrame(loop); return;
+    }
+    stop();
+    var dt = lastNow ? Math.min(100, Math.max(1, now - lastNow)) : 16.7; lastNow = now;
+    if (curT === null || REDUCED) curT = target;
+    else curT += (target - curT) * (1 - Math.pow(1 - 0.22, dt / 16.7));
+    if (Math.abs(target - curT) < 0.004) curT = target;
+    if (seekBusy && (!film.seeking || performance.now() - seekAt > 500)) seekBusy = false;   // a lost `seeked` cannot freeze the film
+    if (film.readyState >= 1 && (lastWritten === null || Math.abs(curT - lastWritten) > 0.02)) {   // sub-frame writes are wasted work
+      lastWritten = curT;
+      if (seekBusy) seekQueued = curT; else seekTo(curT);
+    }
+    shown = film.currentTime;                                  // the 1080p swap-in starts where the small film is
+    if (still.classList.contains('on') && film.readyState >= 2 && !film.seeking) still.classList.remove('on');   // hand over once
+    requestAnimationFrame(loop);
+  }
+  function relayout() { fit(); sizeSlots(); measure(); var e0 = window.__lbExt; fit(); sizeSlots(); measure(); if (Math.abs((window.__lbExt || 0) - (e0 || 0)) > 2) { fit(); sizeSlots(); measure(); } tick(); if (window.__sizeAbs) window.__sizeAbs(); }
+  var tickQ = 0;   // one tick per frame, however many scroll events arrive
+  window.addEventListener('scroll', function () { if (!tickQ) { tickQ = 1; requestAnimationFrame(function () { tickQ = 0; tick(); }); } }, { passive: true });
+  window.addEventListener('resize', relayout);
+  document.addEventListener('visibilitychange', tick);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+  window.__film = function () { return { target: target, at: film.currentTime, seeking: film.seeking }; };   // for the page's own scroll tests
+  relayout(); requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+/* the Overview link in the top bar: jump straight to the closing bento, and light the link while it is on screen */
+(function () {
+  var ov = document.querySelector('.nav a.nav-ov'), ex = document.querySelector('.nav a[href$="index.html"]');
+  function atEnd() { return window.scrollY > document.documentElement.scrollHeight - window.innerHeight * 1.5; }
+  function go() {
+    var portrait = window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches, b = document.getElementById('finalWide');
+    window.scrollTo(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  function mark() { var on = atEnd(); ov.classList.toggle('is-active', on); ex.classList.toggle('is-active', !on); if (on) { ov.setAttribute('aria-current', 'page'); ex.removeAttribute('aria-current'); } else { ex.setAttribute('aria-current', 'page'); ov.removeAttribute('aria-current'); } }
+  if (ov) {
+    ov.addEventListener('click', function (e) { e.preventDefault(); try { history.replaceState(null, '', location.pathname + location.search + '#overview'); } catch (_) {} go(); });
+    window.addEventListener('scroll', mark, { passive: true });
+    if (location.hash === '#overview') window.addEventListener('load', function () { setTimeout(function () { go(); mark(); }, 400); });
+  }
+})();
+</script>
+
