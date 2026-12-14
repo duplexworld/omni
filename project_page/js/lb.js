@@ -320,8 +320,10 @@
     return el('li', {}, [el('a', { href: '#' + x[0], html: '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[x[3]] + '</svg></span><span class="tx"><b><span class="n">' + (i + 1) + '</span>' + x[1] + '</b><em>' + x[2] + '</em></span><i aria-hidden="true">→</i>' })]); }))]);
   function vsec(id, title, lede, kids) {
     var sec = el('section', { class: 'lbx-sec vz-sec', id: id });
-    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('div', { class: 'vz-hrow' }, [el('h2', { html: title }), el('a', { class: 'vz-back', href: '#contents', html: '\u2191 Contents' })]), el('p', { html: lede })]));
+    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('div', { class: 'vz-hrow' }, [el('h2', { html: title }), el('a', { class: 'vz-back', href: '#contents', html: '\u2191 Contents' })])]));
     kids.forEach(function (k) { if (k) sec.appendChild(k); });
+    // one line under the plot says what it shows; it sits above the full table
+    if (lede) { var cap = el('p', { class: 'vz-axcap', html: lede }), full = sec.querySelector('.vz-full'); if (full) sec.insertBefore(cap, full); else sec.appendChild(cap); }
     return sec;
   }
   function sub(t, p) { return el('div', { class: 'vz-sub' }, [el('h3', { html: t }), el('p', { html: p })]); }
@@ -334,24 +336,24 @@
   var fab = el('a', { class: 'vz-fab', href: '#contents', 'aria-label': 'Back to On this page', html: '<span aria-hidden="true">\u2191</span> On this page' });
   document.body.appendChild(fab);
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var e = es[0]; fab.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0); }).observe(nav);
-  host.appendChild(vsec('compare', 'Compare any two metrics', 'One point per system; whiskers are 95% intervals.', [V.pinBar(), V.scatter()]));
-  host.appendChild(vsec('table3', 'Stage completion', 'Share of tasks clearing stage 1, stage 2 and all three (' + PT + '@1).', [
+  host.appendChild(vsec('compare', 'Compare any two metrics', 'Each point is one system, placed by the two chosen metrics; whiskers are 95% intervals.', [V.pinBar(), V.scatter()]));
+  host.appendChild(vsec('table3', 'Stage completion', 'Bars: share of tasks each system clears through stage 1, stage 2 and all three stages (' + PT + '@1).', [
     V.gbars({ brand: true, series: [{ key: 's1', shade: .66, label: 'Stage 1 (S<sub>≥1</sub>)' }, { key: 's2', shade: .38, label: 'Stage 2 (S<sub>≥2</sub>)' }, { key: 'ptask1', shade: 0, label: 'All 3 stages (' + PT + '@1)' }],
       aria: 'Share of tasks clearing each stage, for each system.' }),
     V.fullTable('Full table', tableSection({ id: 'table3', bare: true, tab: 't3', label: 'Main results', ciOff: true, cap: COMMON }))]));
-  host.appendChild(vsec('table4', 'Cue handling', 'Cues to act on (visual positive, user speech) and cues to ignore (distractors, other speakers).', [
+  host.appendChild(vsec('table4', 'Cue handling', 'Bars: share of cues each system handles correctly for the selected cue type; whiskers are 95% intervals.', [
     V.rotbar({ keys: ['visualPositive', 'visualDistractor', 'visualAll', 'audioUser', 'audioNonUser', 'audioAll'], every: 2600,
       groups: [{ label: 'Visual', c: 'var(--seed)', keys: ['visualPositive', 'visualDistractor', 'visualAll'] }, { label: 'Audio', c: 'var(--heard)', keys: ['audioUser', 'audioNonUser', 'audioAll'] }],
       short: { visualPositive: 'Positive', visualDistractor: 'Distractor', visualAll: 'All', audioUser: 'User', audioNonUser: 'Non-user', audioAll: 'All' },
       na: 'Text + Vision hears no audio, and Audio-only sees no frames. ',
       desc: { visualPositive: 'visual cues the agent should act on, and did', visualDistractor: 'visual distractors the agent rightly ignored', visualAll: 'all visual cues handled correctly', audioUser: 'speech from the user the agent handled', audioNonUser: 'speech from other people the agent rightly ignored', audioAll: 'all audio cues handled correctly' } }),
     V.fullTable('Full table', tableSection({ id: 'table4', bare: true, tab: 't4', label: 'Cue handling', cap: COMMON }))]));
-  host.appendChild(vsec('conversation', 'Conversational performance', 'Turn-taking, backchannels, latency and naturalness of the speech systems.', [
+  host.appendChild(vsec('conversation', 'Conversational performance', 'Bars: the selected conversation metric for each system; whiskers are 95% intervals.', [
     V.rotbar({ keys: ['tor2', 'sbc', 'latency', 'utmos'], every: 2000, na: 'Text + Vision hears no audio, so the conversation metrics do not apply. ',
       desc: { tor2: 'the agent takes the turn within 2 s of the user finishing', sbc: 'user backchannels the agent talks through', latency: 'median time from the user finishing to the agent replying', utmos: 'predicted naturalness of the agent’s speech, 1 to 5' } })]));
-  host.appendChild(vsec('table5', 'Performance by world', 'Task success (' + PT + '@1) per world, with ranks beside it.', [
+  host.appendChild(vsec('table5', 'Performance by world', 'Left: ' + PT + '@1 of each system per world. Right: each system\u2019s rank in every world.', [
     V.worlds(),
     V.fullTable('Full table', tableSection({ id: 'table5', bare: true, tab: 't5', label: 'Per world', noCI: true, cap: COMMON }))]));
-  host.appendChild(vsec('figure5', 'Performance by difficulty', 'Task success on Easy (' + DIFF.easy.n + '), Medium (' + DIFF.medium.n + ') and Hard (' + DIFF.hard.n + ') tasks.', [
+  host.appendChild(vsec('figure5', 'Performance by difficulty', 'Bars: ' + PT + '@1 of each system on Easy (' + DIFF.easy.n + '), Medium (' + DIFF.medium.n + ') and Hard (' + DIFF.hard.n + ') tasks.', [
     V.gbars({ brand: true, series: [{ key: 'easy', shade: .66, label: 'Easy' }, { key: 'medium', shade: .38, label: 'Medium' }, { key: 'hard', shade: 0, label: 'Hard' }], aria: 'Task success on easy, medium and hard tasks for each system.' })]));
 })();
