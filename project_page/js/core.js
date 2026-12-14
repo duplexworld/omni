@@ -392,6 +392,13 @@
     if (fw) {
       DWO.clear(fw);
       fw.appendChild(DWO.el('a', { class: 'note', href: '#', text: 'Back to top', onclick: function (e) { e.preventDefault(); window.scrollTo({ top: 0 }); } }));
+      // 2026-12-14: paper, code, dataset and the sibling DuplexWorld, from content.js links
+      var lk = (window.DWO_CONTENT && window.DWO_CONTENT.links) || [];
+      if (lk.length) {
+        var fl = DWO.el('span', { class: 'foot-links' });
+        lk.forEach(function (l) { if (l && l.href && l.href !== '#') fl.appendChild(DWO.el('a', { href: l.href, target: '_blank', rel: 'noopener', text: l.label })); });
+        fw.appendChild(fl);
+      }
       // 2026-12-08: the two affiliations, bottom right (logos as on the first author's homepage)
       var lg = DWO.el('span', { class: 'foot-logos' });
       lg.innerHTML = '<a href="https://umd.edu" target="_blank" rel="noopener" title="University of Maryland, College Park"><img src="img/logo_umd.webp" alt="University of Maryland" width="40" height="40"></a>'

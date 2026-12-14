@@ -318,6 +318,7 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 }
 
 
+.foot-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1); }   /* 2026-12-14 */
 .foot-logos { display: inline-flex; align-items: center; gap: 18px; margin-left: auto; }
 .foot-logos a { padding: 0 !important; min-height: 0 !important; }
 .foot-logos img { display: block; height: 40px; width: auto; }

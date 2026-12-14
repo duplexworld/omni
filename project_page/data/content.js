@@ -13,9 +13,11 @@ window.DWO_CONTENT = {
   authors: "Aryan Vijay Bhosale, Kaousheik Jayakumar, Harshit Rajgarhia, Akhil Pothanapalli, Ramani Duraiswami, Abhishek Mukherji, Dinesh Manocha",
 
   links: [
-    { label: "Paper", href: "#" },
-    { label: "Code", href: "#" },
-    { label: "Data", href: "#" }
+    { label: "Paper", href: "https://arxiv.org/pdf/2612.14354" },
+    { label: "arXiv", href: "https://arxiv.org/abs/2612.14354" },
+    { label: "Code", href: "https://github.com/duplexworld/duplexworld-benchmark/tree/main/omni" },
+    { label: "Dataset", href: "https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni" },
+    { label: "DuplexWorld (voice)", href: "https://duplexworld.github.io/" }
   ],
 
   abstract: [
@@ -146,7 +148,7 @@ window.DWO_CONTENT = {
 
   citation: {
     heading: "Citation",
-    bibtex: "@misc{duplexworldomni,\n  title={DuplexWorld-Omni: Live Benchmarking of Full-Duplex Audio-Visual Agents on Everyday Tasks},\n  author={Bhosale, Aryan Vijay and Jayakumar, Kaousheik and Rajgarhia, Harshit and Pothanapalli, Akhil and Duraiswami, Ramani and Mukherji, Abhishek and Manocha, Dinesh},\n  howpublished={Under review},\n  year={2026}\n}"
+    bibtex: "@misc{bhosale2026duplexworldomni,\n  title={DuplexWorld-Omni: Live Benchmarking of Full-Duplex Audio-Visual Agents on Everyday Tasks},\n  author={Bhosale, Aryan Vijay and Jayakumar, Kaousheik and Rajgarhia, Harshit and Pothanapalli, Akhil and Duraiswami, Ramani and Mukherji, Abhishek and Manocha, Dinesh},\n  year={2026},\n  eprint={2612.14354},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2612.14354}\n}"
   },
 
   footer: "DuplexWorld-Omni."
