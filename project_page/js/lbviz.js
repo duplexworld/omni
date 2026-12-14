@@ -169,19 +169,14 @@ window.DWO_LBVIZ = function (X) {
     var M = R.main.rows, C = R.cues.rows, f1 = function (v) { return (+v).toFixed(1) + '%'; };
     var speech = SYS.filter(function (k) { return k !== 'tv'; }).sort(function (a, b) { return M[b].ptask1.v - M[a].ptask1.v; });
     var top = speech[0], open = ['gander', 'duplexomni', 'venus'];
-    var stageSys = speech.filter(function (k) { return k !== top; })[0] || top;
     var FIND = [
       { h: 'The best speech system completes only ' + f1(M[top].ptask1.v) + ' of tasks.',
         p: esc(NAME[top]) + ' finishes all three stages in ' + f1(M[top].ptask1.v) + ' of the 360 tasks. Even Text + Vision, which skips speech entirely, reaches only ' + f1(M.tv.ptask1.v) + '.',
         bars: ['tv'].concat(speech.slice(0, 3)).map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' },
       { h: 'Agents hear better than they see.',
         p: esc(NAME[top]) + ' handles ' + f1(C[top].audioUser.v) + ' of user speech cues but acts on only ' + f1(C[top].visualPositive.v) + ' of the visual cues it should act on.',
-        bars: [{ k: top, v: C[top].visualPositive.v, t: 'Sees', sh: .38 }, { k: top, v: C[top].audioUser.v, t: 'Hears', sh: 0 }, { k: speech[1], v: C[speech[1]].visualPositive.v, t: 'Sees', sh: .38 }, { k: speech[1], v: C[speech[1]].audioUser.v, t: 'Hears', sh: 0 }],
+        bars: [{ k: top, v: C[top].visualPositive.v, t: 'Visual cues|acted on', sh: .38 }, { k: top, v: C[top].audioUser.v, t: 'User speech|cues handled', sh: 0 }, { k: speech[1], v: C[speech[1]].visualPositive.v, t: 'Visual cues|acted on', sh: .38 }, { k: speech[1], v: C[speech[1]].audioUser.v, t: 'User speech|cues handled', sh: 0 }],
         unit: '%', cap: 'Visual positive cues acted on vs user speech cues handled' },
-      { h: 'Tasks fall apart stage by stage.',
-        p: esc(NAME[stageSys]) + ' clears stage 1 in ' + f1(M[stageSys].s1.v) + ' of tasks, stage 2 in ' + f1(M[stageSys].s2.v) + ', and all three in just ' + f1(M[stageSys].ptask1.v) + '.',
-        bars: [{ k: stageSys, v: M[stageSys].s1.v, t: 'Stage 1', sh: .62 }, { k: stageSys, v: M[stageSys].s2.v, t: 'Stage 2', sh: .32 }, { k: stageSys, v: M[stageSys].ptask1.v, t: 'All 3', sh: 0 }],
-        unit: '%', cap: 'Share of tasks still on track at each stage' },
       { h: 'Open full-duplex models barely finish a task.',
         p: open.map(function (k) { return esc(NAME[k]) + ' ' + f1(M[k].ptask1.v); }).join(', ') + ', against ' + f1(M[speech[1]].ptask1.v) + ' for ' + esc(NAME[speech[1]]) + '.',
         bars: [speech[1]].concat(open).map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' }
@@ -197,7 +192,7 @@ window.DWO_LBVIZ = function (X) {
     nav.insertBefore(prev, nav.firstChild); nav.appendChild(next);
     left.appendChild(nav);
     /* one chart for every finding: four bar slots that morph (height, place, colour, scale) between findings */
-    var GW = 460, GH = 276, GL = 10, GT = 34, GB = 80, gph = GH - GT - GB, NS_ = 4;
+    var GW = 460, GH = 306, GL = 10, GT = 34, GB = 110, gph = GH - GT - GB, NS_ = 4;
     var gfig = el('figure', { class: 'vz-ins-fig' }), cap = el('figcaption');
     var gsvg = s('svg', { viewBox: '0 0 ' + GW + ' ' + GH, role: 'img' });
     gsvg.appendChild(s('line', { x1: GL, x2: GW - GL, y1: GT + gph, y2: GT + gph, class: 'base' }));
@@ -225,7 +220,7 @@ window.DWO_LBVIZ = function (X) {
           sl.lab.innerHTML = '';
           sl.lab.appendChild(logoImgs(t.b.k, t.x, GT + gph + 8, 16));
           var wrap = function (txt) { var i = txt.lastIndexOf(' '); return txt.length > 10 && i > 0 ? [txt.slice(0, i), txt.slice(i + 1)] : [txt]; };
-          var lines = (t.b.t ? [[t.b.t, 'xn']] : []).concat(wrap(NAME[t.b.k]).map(function (l) { return [esc(l), t.b.t ? 'xs2' : 'xn']; }));
+          var lines = (t.b.t ? t.b.t.split('|').map(function (l) { return [l, 'xn']; }) : []).concat(wrap(NAME[t.b.k]).map(function (l) { return [esc(l), t.b.t ? 'xs2' : 'xn']; }));
           lines.forEach(function (l, j) { sl.lab.appendChild(svgText(t.x, GT + gph + 41 + j * 15, l[0], l[1], 'middle')); });
           sl.g.classList.remove('off');
         } else sl.g.classList.add('off');
