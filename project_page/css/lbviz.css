@@ -383,3 +383,8 @@
 .vz-tile.hero .bar { height: 16px; }
 .vz-tile .rows .t { height: 14px; border: 1.5px solid #17162F; }
 .vz-tile .bar i, .vz-tile .t i { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c)); }
+
+/* compare: the best quadrant */
+.vz-sc svg .bestq { fill: #2b9a48; fill-opacity: .09; stroke: #2b9a48; stroke-opacity: .35; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.vz-sc svg .medl { stroke: #8a87a0; stroke-width: 1.2; stroke-dasharray: 3 4; }
+.vz-sc svg .bestt { --px: 15px; font-size: calc(var(--px) * var(--fs, 1)) !important; font-weight: 800; fill: #1f7a3a; }

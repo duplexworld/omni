@@ -348,7 +348,7 @@
   var fab = el('a', { class: 'vz-fab', href: '#contents', 'aria-label': 'Back to On this page', html: '<span aria-hidden="true">\u2191</span> On this page' });
   document.body.appendChild(fab);
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var e = es[0]; fab.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0); }).observe(nav);
-  host.appendChild(vsec('compare', 'Compare any two metrics', 'Each point is one system, placed by the two chosen metrics; whiskers are 95% intervals.', [V.pinBar(), V.scatter()]));
+  host.appendChild(vsec('compare', 'Compare any two metrics', 'Each point is one system; whiskers are 95% intervals. Dashed lines mark the median system; the green corner is better than the median on both metrics.', [V.pinBar(), V.scatter()]));
   host.appendChild(vsec('table3', 'Stage completion', 'Bars: share of tasks each system clears through stage 1, stage 2 and all three stages (' + PT + '@1).', [
     V.gbars({ brand: true, series: [{ key: 's1', shade: .66, label: 'Stage 1 (S<sub>≥1</sub>)' }, { key: 's2', shade: .38, label: 'Stage 2 (S<sub>≥2</sub>)' }, { key: 'ptask1', shade: 0, label: 'All 3 stages (' + PT + '@1)' }],
       aria: 'Share of tasks clearing each stage, for each system.' }),
