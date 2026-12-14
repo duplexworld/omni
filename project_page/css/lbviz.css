@@ -197,8 +197,11 @@
 /* one type scale in CSS pixels: chart text is divided back out of the SVG's scaling (--fs, set per chart by a ResizeObserver) */
 .vz-sec svg { --px: 13px; }
 .vz-sec svg text, .vz-sec .vz-wh b, .vz-sec .vz-wh span:not(.ic) { font-size: calc(var(--px) * var(--fs, 1)) !important; }
-.vz-sec svg .tick, .vz-sec svg .xs, .vz-sec svg .na, .vz-sec .vz-wh span:not(.ic) { --px: 12px; }
-.vz-sec svg .xl, .vz-sec svg .at, .vz-sec .vz-wh b, .vz-sec svg .bv, .vz-sec svg .xn, .vz-sec svg .nm { --px: 13px; }
+.vz-sec svg .tick, .vz-sec svg .xs, .vz-sec svg .na, .vz-sec .vz-wh span:not(.ic) { --px: 13px; }
+.vz-sec svg .xl, .vz-sec .vz-wh b, .vz-sec svg .bv, .vz-sec svg .nm { --px: 13px; }
+.vz-sec svg .xn { --px: 14px; }
+.vz-sec svg .at { --px: 15px; font-weight: 700; fill: var(--ink); }
+.vz-sec svg .tick { fill: var(--soft); }
 .vz-sec .vz-wh .ic svg { width: calc(18px * var(--fs, 1)); height: calc(18px * var(--fs, 1)); }
 .vz-sec .vz-sc .pt .nm { stroke-width: calc(4px * var(--fs, 1)); }
 
@@ -209,7 +212,7 @@
 /* key findings: the headline text slides; the chart beside it morphs */
 .vz-ins { --ease: cubic-bezier(.22, 1, .36, 1); --fade: .45s; margin-top: 18px; background: linear-gradient(135deg, #fbfaff 0%, #f3effb 100%); border: 1px solid var(--magln); border-radius: 18px; padding: 22px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
 .vz-ins-left { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-.vz-ins-stage { position: relative; min-height: 196px; }
+.vz-ins-stage { position: relative; min-height: 236px; }
 .vz-ins-slide { position: absolute; inset: 0; transition: opacity .6s var(--ease), transform .75s var(--ease), filter .6s var(--ease); }
 .vz-ins-slide.enter { opacity: 0; transform: translateY(16px); filter: blur(4px); }
 .vz-ins-slide.leave { opacity: 0; transform: translateY(-12px); filter: blur(4px); pointer-events: none; }
@@ -237,7 +240,7 @@
 .vz-ins + .lbx-contact { margin-top: 14px; }
 @media (max-width: 760px) {
   .vz-ins { grid-template-columns: 1fr; padding: 16px 14px; gap: 14px; }
-  .vz-ins-stage { min-height: 236px; }
+  .vz-ins-stage { min-height: 270px; }
 }
 @media (prefers-reduced-motion: reduce) { .vz-ins *, .vz-ins *::after { transition-duration: 0s !important; animation: none !important; } }
 
@@ -284,3 +287,4 @@
 .vz-read i { font-style: normal; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .vz-scside .vz-chips { gap: 6px; }
 @media (max-width: 900px) { .vz-sc { grid-template-columns: 1fr; } }
+.vz-pin:empty { min-height: 0; }

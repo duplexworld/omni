@@ -60,7 +60,7 @@ window.DWO_LBVIZ = function (X) {
     node.addEventListener('click', function () { F.pin = F.pin === k ? null : k; F.emit(); pinNote(); });
   }
   var pinBars = [];
-  function pinNote() { pinBars.forEach(function (b) { b.innerHTML = F.pin ? 'Tracing <b>' + esc(NAME[F.pin]) + '</b> in every chart. <button type="button">Clear</button>' : 'Hover a system to trace it; click to keep it highlighted in every chart.'; var bt = b.querySelector('button'); if (bt) bt.onclick = function () { F.pin = null; F.emit(); pinNote(); }; }); }
+  function pinNote() { pinBars.forEach(function (b) { b.innerHTML = F.pin ? 'Tracing <b>' + esc(NAME[F.pin]) + '</b> in every chart. <button type="button">Clear</button>' : ''; var bt = b.querySelector('button'); if (bt) bt.onclick = function () { F.pin = null; F.emit(); pinNote(); }; }); }
   function pinBar() { var b = el('p', { class: 'vz-pin' }); pinBars.push(b); pinNote(); return b; }
 
   /* ---------- tooltip ---------- */
@@ -167,19 +167,21 @@ window.DWO_LBVIZ = function (X) {
      ===================================================================== */
   function insights() {
     var M = R.main.rows, C = R.cues.rows, f1 = function (v) { return (+v).toFixed(1) + '%'; };
-    var speech = SYS.filter(function (k) { return k !== 'tv'; }).sort(function (a, b) { return M[b].ptask1.v - M[a].ptask1.v; });
-    var top = speech[0], open = ['gander', 'duplexomni', 'venus'];
+    var byT = function (ks) { return ks.slice().sort(function (a, b) { return M[b].ptask1.v - M[a].ptask1.v; }); };
+    var grp = function (key) { return GROUPS.filter(function (g) { return g.key === key; })[0].sys; };
+    var AV = byT(grp('cascade').concat(grp('fullduplex'))), FD = byT(grp('fullduplex'));
+    var top = AV[0], fd = FD[0] === top ? FD[1] : FD[0], low = FD.slice(-3);
     var FIND = [
-      { h: 'The best speech system completes only ' + f1(M[top].ptask1.v) + ' of tasks.',
-        p: esc(NAME[top]) + ' finishes all three stages in ' + f1(M[top].ptask1.v) + ' of the 360 tasks. Even Text + Vision, which skips speech entirely, reaches only ' + f1(M.tv.ptask1.v) + '.',
-        bars: ['tv'].concat(speech.slice(0, 3)).map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' },
-      { h: 'Agents hear better than they see.',
-        p: esc(NAME[top]) + ' handles ' + f1(C[top].audioUser.v) + ' of user speech cues but acts on only ' + f1(C[top].visualPositive.v) + ' of the visual cues it should act on.',
-        bars: [{ k: top, v: C[top].visualPositive.v, t: 'Visual cues|acted on', sh: .38 }, { k: top, v: C[top].audioUser.v, t: 'User speech|cues handled', sh: 0 }, { k: speech[1], v: C[speech[1]].visualPositive.v, t: 'Visual cues|acted on', sh: .38 }, { k: speech[1], v: C[speech[1]].audioUser.v, t: 'User speech|cues handled', sh: 0 }],
+      { h: 'The best audio-visual speech system completes only ' + f1(M[top].ptask1.v) + ' of tasks.',
+        p: esc(NAME[top]) + ' (cascaded) leads; the best full-duplex agent, ' + esc(NAME[fd]) + ', reaches ' + f1(M[fd].ptask1.v) + '. Text + Vision, with no speech, reaches ' + f1(M.tv.ptask1.v) + '.',
+        bars: ['tv', top, fd, FD.filter(function (k) { return k !== fd && k !== top; })[0]].map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' },
+      { h: 'Audio-visual agents hear better than they see.',
+        p: esc(NAME[top]) + ' handles ' + f1(C[top].audioUser.v) + ' of user speech cues but acts on only ' + f1(C[top].visualPositive.v) + ' of the visual cues it should; ' + esc(NAME[fd]) + ' shows the same gap (' + f1(C[fd].audioUser.v) + ' vs ' + f1(C[fd].visualPositive.v) + ').',
+        bars: [{ k: top, v: C[top].visualPositive.v, t: 'Visual cues|acted on', sh: .38 }, { k: top, v: C[top].audioUser.v, t: 'User speech|cues handled', sh: 0 }, { k: fd, v: C[fd].visualPositive.v, t: 'Visual cues|acted on', sh: .38 }, { k: fd, v: C[fd].audioUser.v, t: 'User speech|cues handled', sh: 0 }],
         unit: '%', cap: 'Visual positive cues acted on vs user speech cues handled' },
-      { h: 'Open full-duplex models barely finish a task.',
-        p: open.map(function (k) { return esc(NAME[k]) + ' ' + f1(M[k].ptask1.v); }).join(', ') + ', against ' + f1(M[speech[1]].ptask1.v) + ' for ' + esc(NAME[speech[1]]) + '.',
-        bars: [speech[1]].concat(open).map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' }
+      { h: 'Three of ' + FD.length + ' full-duplex audio-visual agents barely finish a task.',
+        p: low.map(function (k) { return esc(NAME[k]) + ' ' + f1(M[k].ptask1.v); }).join(', ') + ', against ' + f1(M[fd].ptask1.v) + ' for ' + esc(NAME[fd]) + '.',
+        bars: [fd].concat(low).map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' }
     ];
     var DWELL = 6000, st = { i: 0, timer: null, paused: false, seen: false };
     var box = el('section', { class: 'vz-ins', 'aria-roledescription': 'carousel', 'aria-label': 'Key findings' });
@@ -422,7 +424,7 @@ window.DWO_LBVIZ = function (X) {
     function go(i, first) {
       st.i = i; var m = ms[i];
       cB.forEach(function (b, j) { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', String(j === i)); b.classList.remove('run'); });
-      cap.innerHTML = '<b>' + esc(m.name) + '</b> · ' + (m.lower ? 'lower is better ↓' : 'higher is better ↑') + (spec.desc && spec.desc[m.key] ? ' · ' + spec.desc[m.key] : '');
+      cap.innerHTML = '<b>' + esc(m.name) + '</b>' + (m.lower ? ' · lower is better' : '') + (spec.desc && spec.desc[m.key] ? ' · ' + spec.desc[m.key] : '');
       svg.setAttribute('aria-label', m.name + ' for each system');
       var vm = yMax([m]), Y = function (v) { return T + (1 - Math.max(0, Math.min(vm, v)) / vm) * ph; };
       ax.innerHTML = ''; refade(ax);
@@ -535,8 +537,7 @@ window.DWO_LBVIZ = function (X) {
       var best = function (m) { var b = null; ks.forEach(function (k) { var c = val(k, m); if (c && (!b || (m.lower ? c.v < b.v : c.v > b.v))) b = { k: k, v: c.v }; }); return b; };
       var fv = function (m, v) { return v.toFixed(m.dp != null ? m.dp : 1) + (m.unit === '%' ? '%' : m.unit === 's' ? ' s' : ''); };
       var by = best(my), bx = best(mx);
-      read.innerHTML = by && bx ? '<p class="q">' + (my.lower || mx.lower ? 'Toward ' + (my.lower ? 'the bottom' : 'the top') + (mx.lower ? ' and left' : ' and right') : 'Up and to the right') + ' is better.</p>' +
-        '<p><span>Best on ' + esc(my.name.toLowerCase()) + '</span><b>' + logos(by.k) + esc(NAME[by.k]) + '</b><i>' + fv(my, by.v) + '</i></p>' +
+      read.innerHTML = by && bx ? '<p><span>Best on ' + esc(my.name.toLowerCase()) + '</span><b>' + logos(by.k) + esc(NAME[by.k]) + '</b><i>' + fv(my, by.v) + '</i></p>' +
         '<p><span>Best on ' + esc(mx.name.toLowerCase()) + '</span><b>' + logos(bx.k) + esc(NAME[bx.k]) + '</b><i>' + fv(mx, bx.v) + '</i></p>' : '';
       refade(read);
       miss.innerHTML = out.length ? 'Not shown, as one of the two metrics does not apply: ' + out.map(function (k) { return esc(NAME[k]); }).join(', ') + '.' : '';
@@ -547,8 +548,8 @@ window.DWO_LBVIZ = function (X) {
       var X = function (v) { return L + (v - dx.lo) / (dx.hi - dx.lo) * pw; }, Y = function (v) { return T + (1 - (v - dy.lo) / (dy.hi - dy.lo)) * ph; };
       dx.tk.forEach(function (v) { gAx.appendChild(s('line', { x1: X(v), x2: X(v), y1: T, y2: T + ph, class: 'grid' })); gAx.appendChild(svgText(X(v), T + ph + 20, fmt(mx, v).replace(/\.0(%| s)?$/, '$1'), 'tick', 'middle')); });
       dy.tk.forEach(function (v) { gAx.appendChild(s('line', { x1: L, x2: L + pw, y1: Y(v), y2: Y(v), class: 'grid' })); gAx.appendChild(svgText(L - 10, Y(v) + 4, fmt(my, v).replace(/\.0(%| s)?$/, '$1'), 'tick', 'end')); });
-      gAx.appendChild(svgText(L + pw / 2, H - 14, esc(mx.name) + (mx.lower ? ' · ← lower is better' : ' · higher is better →'), 'at', 'middle'));
-      var yt = svgText(0, 0, esc(my.name) + (my.lower ? ' · lower is better ↓' : ' · higher is better ↑'), 'at', 'middle'); yt.setAttribute('transform', 'translate(18,' + (T + ph / 2) + ') rotate(-90)'); gAx.appendChild(yt);
+      gAx.appendChild(svgText(L + pw / 2, H - 14, esc(mx.name) + (mx.lower ? ' · ← better' : ' · better →'), 'at', 'middle'));
+      var yt = svgText(0, 0, esc(my.name) + (my.lower ? ' · ↓ better' : ' · better ↑'), 'at', 'middle'); yt.setAttribute('transform', 'translate(18,' + (T + ph / 2) + ') rotate(-90)'); gAx.appendChild(yt);
       if (mx.unit === '%' && my.unit === '%' && mx.fam === my.fam) {
         var a = Math.max(dx.lo, dy.lo), b = Math.min(dx.hi, dy.hi);
         if (b > a) { gAx.appendChild(s('line', { x1: X(a), y1: Y(a), x2: X(b), y2: Y(b), class: 'diag' })); gAx.appendChild(svgText(X(b) - 4, Y(b) + 14, 'equal', 'xs', 'end')); }

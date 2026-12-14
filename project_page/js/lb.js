@@ -323,24 +323,24 @@
   if (contact) succ.appendChild(contact);   // the invitation sits right under the task-success chart
   host.appendChild(succ);
   host.appendChild(nav);
-  host.appendChild(vsec('compare', 'Compare any two metrics', 'Pick a metric for each axis, or start from a suggested pair. One point per system; whiskers are 95% intervals.', [V.pinBar(), V.scatter()]));
-  host.appendChild(vsec('table3', 'Stage completion', 'Share of tasks that clear stage 1, stage 2, and all three stages (' + PT + '@1). All worlds pooled.', [
+  host.appendChild(vsec('compare', 'Compare any two metrics', 'One point per system; whiskers are 95% intervals.', [V.pinBar(), V.scatter()]));
+  host.appendChild(vsec('table3', 'Stage completion', 'Share of tasks clearing stage 1, stage 2 and all three (' + PT + '@1).', [
     V.gbars({ brand: true, series: [{ key: 's1', shade: .66, label: 'Stage 1 (S<sub>≥1</sub>)' }, { key: 's2', shade: .38, label: 'Stage 2 (S<sub>≥2</sub>)' }, { key: 'ptask1', shade: 0, label: 'All 3 stages (' + PT + '@1)' }],
       aria: 'Share of tasks clearing each stage, for each system.' }),
-    V.fullTable('Show the full table (stages and conversation, with 95% intervals)', tableSection({ id: 'table3', bare: true, tab: 't3', label: 'Main results', ciOff: true, cap: COMMON }))]));
-  host.appendChild(vsec('table4', 'Cue handling', 'Cues to act on (visual positive, user speech) and cues to ignore (visual distractors, other speakers). The chart cycles through all six; pick one to stay on it.', [
+    V.fullTable('Full table', tableSection({ id: 'table3', bare: true, tab: 't3', label: 'Main results', ciOff: true, cap: COMMON }))]));
+  host.appendChild(vsec('table4', 'Cue handling', 'Cues to act on (visual positive, user speech) and cues to ignore (distractors, other speakers).', [
     V.rotbar({ keys: ['visualPositive', 'visualDistractor', 'visualAll', 'audioUser', 'audioNonUser', 'audioAll'], every: 2600,
       groups: [{ label: 'Visual', c: 'var(--seed)', keys: ['visualPositive', 'visualDistractor', 'visualAll'] }, { label: 'Audio', c: 'var(--heard)', keys: ['audioUser', 'audioNonUser', 'audioAll'] }],
       short: { visualPositive: 'Positive', visualDistractor: 'Distractor', visualAll: 'All', audioUser: 'User', audioNonUser: 'Non-user', audioAll: 'All' },
       na: 'Text + Vision hears no audio, and Audio-only sees no frames. ',
       desc: { visualPositive: 'visual cues the agent should act on, and did', visualDistractor: 'visual distractors the agent rightly ignored', visualAll: 'all visual cues handled correctly', audioUser: 'speech from the user the agent handled', audioNonUser: 'speech from other people the agent rightly ignored', audioAll: 'all audio cues handled correctly' } }),
-    V.fullTable('Show the full table (with 95% intervals)', tableSection({ id: 'table4', bare: true, tab: 't4', label: 'Cue handling', cap: COMMON }))]));
-  host.appendChild(vsec('conversation', 'Conversational performance', 'How well the speech systems hold the call: turn-taking, backchannels, latency, naturalness. The chart cycles through the four; pick one to stay on it.', [
+    V.fullTable('Full table', tableSection({ id: 'table4', bare: true, tab: 't4', label: 'Cue handling', cap: COMMON }))]));
+  host.appendChild(vsec('conversation', 'Conversational performance', 'Turn-taking, backchannels, latency and naturalness of the speech systems.', [
     V.rotbar({ keys: ['tor2', 'sbc', 'latency', 'utmos'], every: 2000, na: 'Text + Vision hears no audio, so the conversation metrics do not apply. ',
       desc: { tor2: 'the agent takes the turn within 2 s of the user finishing', sbc: 'user backchannels the agent talks through', latency: 'median time from the user finishing to the agent replying', utmos: 'predicted naturalness of the agent’s speech, 1 to 5' } })]));
-  host.appendChild(vsec('table5', 'Performance by world', 'Task success (' + PT + '@1) in each world, with each system\u2019s rank per world beside it.', [
+  host.appendChild(vsec('table5', 'Performance by world', 'Task success (' + PT + '@1) per world, with ranks beside it.', [
     V.worlds(),
-    V.fullTable('Show the full table', tableSection({ id: 'table5', bare: true, tab: 't5', label: 'Per world', noCI: true, cap: COMMON }))]));
+    V.fullTable('Full table', tableSection({ id: 'table5', bare: true, tab: 't5', label: 'Per world', noCI: true, cap: COMMON }))]));
   host.appendChild(vsec('figure5', 'Performance by difficulty', 'Task success on Easy (' + DIFF.easy.n + '), Medium (' + DIFF.medium.n + ') and Hard (' + DIFF.hard.n + ') tasks.', [
     V.gbars({ brand: true, series: [{ key: 'easy', shade: .66, label: 'Easy' }, { key: 'medium', shade: .38, label: 'Medium' }, { key: 'hard', shade: 0, label: 'Hard' }], aria: 'Task success on easy, medium and hard tasks for each system.' })]));
 })();
