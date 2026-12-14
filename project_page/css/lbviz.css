@@ -365,4 +365,10 @@
 /* per world: a tinted band behind each world's bars */
 .vz-worlds .wbg { opacity: .9; }
 .wbg-computeruse { fill: #eef3ff; } .wbg-smarthome { fill: #fff3ea; } .wbg-minecraft { fill: #eef7e8; } .wbg-pedestrian { fill: #ffeef2; } .wbg-incar { fill: #eef0f4; }
-.vz-worlds .vz-axis .sep { display: none; }
+
+/* rank chart: bold lines and dots */
+.vz-ranks .ln { stroke-width: 4.5; stroke-linecap: round; }
+.vz-ranks .sys.on .ln { stroke-width: 7; }
+.vz-ranks .nd { stroke-width: 2.5; }
+.vz-sec .vz-ranks svg .nm { --px: 14px; font-weight: 700; }
+.vz-sec .vz-ranks svg .tick { --px: 13px; font-weight: 600; }

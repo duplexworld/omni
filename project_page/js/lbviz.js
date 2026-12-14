@@ -105,6 +105,8 @@ window.DWO_LBVIZ = function (X) {
       '<linearGradient id="vzSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset=".32" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>' +
       '<linearGradient id="vzCyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".18" stop-color="#000" stop-opacity=".04"/><stop offset=".34" stop-color="#fff" stop-opacity=".38"/><stop offset=".46" stop-color="#fff" stop-opacity=".1"/><stop offset=".78" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>' +
       '<radialGradient id="vzCap" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="vzGradV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>' +
+      '<linearGradient id="vzGloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".28" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>' +
       '<pattern id="vzSheen" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="8" fill="#fff" fill-opacity=".1"/></pattern>' +
       // Computer use: screen scanlines
       '<pattern id="vzTex-computeruse" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="1.4" fill="#fff" fill-opacity=".42"/></pattern>' +
@@ -122,15 +124,17 @@ window.DWO_LBVIZ = function (X) {
   function worldPath(w, x, y, bw, h) {
     if (bw <= .3 || h <= .2) return '';
     var b = y + h;
-    if (w === 'smarthome') { var rh = Math.min(bw * .45, h); return 'M' + x + ',' + b + 'V' + (y + rh) + 'L' + (x + bw / 2) + ',' + y + 'L' + (x + bw) + ',' + (y + rh) + 'V' + b + 'Z'; }
-    if (w === 'minecraft') { var p = Math.min(bw / 4, 5, h); return 'M' + x + ',' + b + 'V' + (y + p) + 'H' + (x + p) + 'V' + y + 'H' + (x + bw - p) + 'V' + (y + p) + 'H' + (x + bw) + 'V' + b + 'Z'; }
-    if (w === 'pedestrian') return barPath(x, y, bw, h, bw / 2);
-    if (w === 'incar') return barPath(x, y, bw, h, Math.min(bw / 3, 8));
     return barPath(x, y, bw, h, Math.min(2, bw / 3));
   }
   function barG(d, fill, delay, tex, cls) {
     var g = s('g', { class: cls || 'bar' }); if (delay) g.style.transitionDelay = delay;
-    [fill, 'url(#vzSide)', 'url(#vzShade)', 'url(#' + (tex ? 'vzTex-' + tex : 'vzSheen') + ')'].forEach(function (f) { g.appendChild(s('path', { d: d, fill: f })); });
+    var L = !tex ? [fill, 'url(#vzSide)', 'url(#vzShade)', 'url(#vzSheen)']
+      : { computeruse: [fill, 'url(#vzTex-computeruse)'],
+          smarthome: [fill, 'url(#vzGradV)'],
+          minecraft: [fill, 'url(#vzTex-minecraft)'],
+          pedestrian: [fill, 'url(#vzTex-pedestrian)'],
+          incar: [fill, 'url(#vzGloss)'] }[tex] || [fill];
+    L.forEach(function (f) { g.appendChild(s('path', { d: d, fill: f })); });
     g.setD = function (nd) { for (var i = 0; i < g.childNodes.length; i++) g.childNodes[i].setAttribute('d', nd); };
     return g;
   }
@@ -654,7 +658,7 @@ window.DWO_LBVIZ = function (X) {
       ks.forEach(function (k) { gs[k] = s('g', { class: 'sys' }); });
       WS.forEach(function (w, wi) {
         if (wi) { var sp = s('line', { y1: T, y2: T + ph, class: 'sep' }); ax.appendChild(sp); seps.push(sp); }
-        var bg = s('rect', { y: T - 6, height: ph + 6, rx: 10, class: 'wbg wbg-' + w.key }); ax.insertBefore(bg, ax.firstChild); (built0.bgs = built0.bgs || []).push(bg);
+        (built0.bgs = built0.bgs || []);
         var fo = s('foreignObject', { y: T + ph + 30, height: 52 });
         fo.innerHTML = '<div xmlns="http://www.w3.org/1999/xhtml" class="vz-wh"><span class="ic">' + (X.WSYM[w.key] || '') + '</span><b>' + esc(w.label) + '</b><span>' + w.n + ' tasks</span></div>';
         ax.appendChild(fo); heads.push(fo);
@@ -686,9 +690,18 @@ window.DWO_LBVIZ = function (X) {
       var Yv = function (v) { return T + (1 - v / v1) * ph; };
       ticks(0, v1, 5).forEach(function (v) { gr.appendChild(s('line', { x1: L, x2: W - Rr, y1: Yv(v), y2: Yv(v), class: v ? 'grid' : 'base' })); gr.appendChild(svgText(L - 10, Yv(v) + 4, v + '%', 'tick', 'end')); });
     }
+    /* each world grows its bars its own way */
+    function growE(w, e, j, n) {
+      var sd = w === 'pedestrian' ? .07 : w === 'minecraft' ? .05 : .03, p = Math.max(0, Math.min(1, (e - j * sd) / Math.max(.2, 1 - (n - 1) * sd)));
+      var out = function (t) { return 1 - Math.pow(1 - t, 3); }, back = function (t, k) { return 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2); };
+      if (w === 'minecraft') return Math.floor(out(p) * 7) / 7;   // block by block
+      if (w === 'pedestrian') return back(p, 1.4);                                          // steps in with a small bounce
+      if (w === 'incar') return p < .55 ? 1.12 * Math.pow(p / .55, 2) : 1.12 - .12 * out((p - .55) / .45);   // accelerate, overshoot, brake
+      if (w === 'computeruse') return p;                                                    // a steady progress bar
+      return out(p);                                                                        // smart home: a smooth glide
+    }
     function paint(G, v, mo) {
       var n = built.ks.length, Yv = function (x) { return T + (1 - Math.max(0, Math.min(v, x)) / v) * ph; };
-      built.bgs.forEach(function (bg, wi) { var g = G[wi]; bg.setAttribute('x', g.x + 3); bg.setAttribute('width', Math.max(0, g.w - 6)); });
       built.heads.forEach(function (fo, wi) { var g = G[wi]; fo.setAttribute('y', T + ph + 30 + (g.w > pw * .6 ? 8 : 0)); fo.setAttribute('x', g.x); fo.setAttribute('width', Math.max(1, g.w)); fo.style.opacity = Math.min(1, g.w / 120); });
       built.seps.forEach(function (sp, i) { var x = G[i + 1].x; sp.setAttribute('x1', x); sp.setAttribute('x2', x); sp.style.opacity = focus == null || G[i + 1].w > 1 || G[i].w > 1 ? Math.min(1, Math.min(G[i].w, G[i + 1].w) / 60) : 0; });
       built.items.forEach(function (it) {
@@ -697,7 +710,7 @@ window.DWO_LBVIZ = function (X) {
         it.hit.setAttribute('x', x - gap / 2); it.hit.setAttribute('width', Math.max(0, bw + gap));
         if (it.bar) {
           var vv = it.c.v;
-          if (mo && it.wi === mo.wi) { var pc = R.perWorld.rows[it.k][WS[mo.from].key]; vv = (pc ? pc.v : 0) + (it.c.v - (pc ? pc.v : 0)) * mo.e; }
+          if (mo && it.wi === mo.wi) { var pc = mo.from >= 0 ? R.perWorld.rows[it.k][WS[mo.from].key] : null, p0 = pc ? pc.v : 0; vv = p0 + (it.c.v - p0) * growE(WS[it.wi].key, mo.e, it.j, n); }
           var y = Yv(vv);
           it.bar.setD(worldPath(WS[it.wi].key, x, y, bw, T + ph - y));
           it.t.setAttribute('x', x + bw / 2); it.t.setAttribute('y', y - 6);
@@ -718,12 +731,14 @@ window.DWO_LBVIZ = function (X) {
       sb.setAttribute('aria-label', f == null ? 'Task success of each system, grouped by world.' : 'Task success of each system in ' + WS[f].label + '.');
       if (prev != null && f != null && prev !== f && !instant) {   // world to world: bars stay put, only heights move
         geo = to;
-        tween(800, function (e) { yv.vm = v0 + (v1 - v0) * e; paint(to, yv.vm, { wi: f, from: prev, e: e }); });
+        tween(1100, function (e) { yv.vm = v0 + (v1 - v0) * Math.min(1, e * 1.5); paint(to, yv.vm, { wi: f, from: prev, e: e }); });
         return;
       }
-      tween(instant ? 0 : 900, function (e) {
-        var G = to.map(function (t, i) { return { x: from[i].x + (t.x - from[i].x) * e, w: from[i].w + (t.w - from[i].w) * e }; });
-        yv.vm = v0 + (v1 - v0) * e; geo = G; paint(G, yv.vm);
+      var grow = prev == null && f != null && !instant;
+      tween(instant ? 0 : grow ? 1300 : 900, function (e) {
+        var ez = grow ? Math.min(1, e * 1.6) : e;
+        var G = to.map(function (t, i) { return { x: from[i].x + (t.x - from[i].x) * ez, w: from[i].w + (t.w - from[i].w) * ez }; });
+        yv.vm = v0 + (v1 - v0) * ez; geo = G; paint(G, yv.vm, grow ? { wi: f, from: -1, e: e } : null);
       });
     }
     function drawBars(again) { build(); place(focus, true); if (again) regrow(fb); }
@@ -778,7 +793,7 @@ window.DWO_LBVIZ = function (X) {
       var d = 'M' + rx(0) + ',' + ys[0]; for (var j = 1; j < ys.length; j++) { var x0 = rx(j - 1), x1 = rx(j), m = (x1 - x0) / 2; d += 'C' + (x0 + m) + ',' + ys[j - 1] + ' ' + (x1 - m) + ',' + ys[j] + ' ' + x1 + ',' + ys[j]; }
       g.appendChild(s('path', { d: d, class: 'ln', stroke: c, pathLength: 1, style: 'transition-delay:' + (i * 70) + 'ms' }));
       g.appendChild(s('path', { d: d, class: 'hit' }));
-      ys.forEach(function (y, j) { g.appendChild(s('circle', { cx: rx(j), cy: y, r: 5, fill: c, class: 'nd', 'data-w': j, style: 'transition-delay:' + (500 + j * 90) + 'ms' })); });
+      ys.forEach(function (y, j) { g.appendChild(s('circle', { cx: rx(j), cy: y, r: 7, fill: c, class: 'nd', 'data-w': j, style: 'transition-delay:' + (500 + j * 90) + 'ms' })); });
       var t = svgText(rx(WS.length - 1) + 12, ys[ys.length - 1] + 4.5, esc(NAME[k]), 'nm'); g.appendChild(t);
       sr.appendChild(g);
       bindSys(g, k, wTip(k, WS[0]));
