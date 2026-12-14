@@ -341,8 +341,8 @@
   function sub(t, p) { return el('div', { class: 'vz-sub' }, [el('h3', { html: t }), el('p', { html: p })]); }
   var V = window.DWO_LBVIZ({ R: R, SYS: SYS, NAME: NAME, BRAND: BRAND, GROUPS: GROUPS, logos: logos, el: el, WSYM: WSYM, LOGOS: LOGOS });
   var succ = successChart(), contact = document.getElementById('contact');
-  var scBrand = succ.querySelector('.sc-brand');
-  if (contact) (scBrand || succ).appendChild(contact);   // the invitation: under the logo, on the left
+  var scHead = succ.querySelector('.lbx-sech');
+  if (contact) (scHead || succ).appendChild(contact);   // the invitation: one line beside the chart's heading
   succ.appendChild(V.insights());   // then the key findings
   host.appendChild(succ);
   host.appendChild(nav);
