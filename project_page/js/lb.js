@@ -114,8 +114,8 @@
   function tableSection(spec) {
     var ms = M.filter(function (m) { return m.tab === spec.tab; });
     var st = { id: spec.tab, cols: ms.map(function (m) { return m.key; }), rows: SYS.slice(), sort: null, dir: 1, ci: !spec.noCI && !spec.ciOff };
-    var sec = el('section', { class: 'lbx-sec', id: spec.id });
-    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: spec.title }), el('p', { html: spec.lede })]));
+    var sec = el('section', spec.bare ? { class: 'lbx-sec' } : { class: 'lbx-sec', id: spec.id });
+    if (!spec.bare) sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: spec.title }), el('p', { html: spec.lede })]));
     var mp = metricPicker(ms, st, draw), bp = baselinePicker(st, draw);
     var ciCb = el('input', { type: 'checkbox' }); ciCb.checked = st.ci; ciCb.addEventListener('change', function () { st.ci = ciCb.checked; draw(); });
     sec.appendChild(el('div', { class: 'lbx-bar2' }, [mp, bp].concat(spec.noCI ? [] : [el('label', { class: 'lbx-chk is-ci' }, [ciCb, el('span', { text: '95% CI' })])])));
@@ -231,10 +231,10 @@
   }
 
   /* ---------- task success bar chart (first section) ---------- */
+  var BRAND = { tv: '#0b6b55', audioonly: '#5ccaad', gptlive: '#10a37f', closedcascade: '#d97757', opencascade: '#7c82f0',
+      geminilive: '#4285f4', gander: '#0052d9', venus: '#e0a100', duplexomni: '#5b3a9b' };
   function successChart() {
     /* each system takes its provider's brand colour; shared providers get shades of one family */
-    var BRAND = { tv: '#0b6b55', audioonly: '#5ccaad', gptlive: '#10a37f', closedcascade: '#d97757', opencascade: '#7c82f0',
-      geminilive: '#4285f4', gander: '#0052d9', venus: '#e0a100', duplexomni: '#5b3a9b' };
     function mix(h, t, a) { var n = parseInt(h.slice(1), 16), r = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { return Math.round(v + (t - v) * a); }); return 'rgb(' + r.join(',') + ')'; }
     function colOf(k) { var c = BRAND[k] || '#7d89a8'; return { col: c, top: mix(c, 255, .28) }; }
     var all = SYS.filter(function (k) { return R.main.rows[k] && R.main.rows[k].ptask1 && R.main.rows[k].ptask1.v != null; })
@@ -305,13 +305,32 @@
 
   /* ---------- the page: the paper's results, one below the other ---------- */
   var COMMON = 'Point estimates with 95% intervals (task-level bootstrap for task outcomes and cues, call-level for the conversation metrics). Bold is best and underline second among the baselines shown; † ran with GPT-6 Astra (medium) as the back-end model; - not measured. Click a column to rank by it.';
+  var V = window.DWO_LBVIZ({ R: R, SYS: SYS, NAME: NAME, BRAND: BRAND, GROUPS: GROUPS, logos: logos, el: el, WSYM: WSYM });
   var nav = el('nav', { class: 'lbx-toc', 'aria-label': 'Results on this page' }, [
-    el('a', { href: '#success', html: '<b>Task success</b>' }), el('a', { href: '#table3', html: '<b>Main results</b>' }), el('a', { href: '#table4', html: '<b>Cue handling</b>' }),
-    el('a', { href: '#table5', html: '<b>Per world</b>' }), el('a', { href: '#figure5', html: '<b>By difficulty</b>' })]);
-  host.appendChild(successChart());
+    el('a', { href: '#success', html: '<b>Task success</b>' }), el('a', { href: '#table3', html: '<b>Where tasks stop</b>' }), el('a', { href: '#compare', html: '<b>Compare metrics</b>' }),
+    el('a', { href: '#table4', html: '<b>Cue handling</b>' }), el('a', { href: '#table5', html: '<b>Per world</b>' }), el('a', { href: '#figure5', html: '<b>By difficulty</b>' })]);
+  function vsec(id, title, lede, kids) {
+    var sec = el('section', { class: 'lbx-sec vz-sec', id: id });
+    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: title }), el('p', { html: lede })]));
+    kids.forEach(function (k) { if (k) sec.appendChild(k); });
+    return sec;
+  }
+  function sub(t, p) { return el('div', { class: 'vz-sub' }, [el('h3', { html: t }), el('p', { html: p })]); }
+  var succ = successChart(), contact = document.getElementById('contact');
+  if (contact) succ.appendChild(contact);   // the invitation sits right under the task-success chart
+  host.appendChild(succ);
   host.appendChild(nav);
-  host.appendChild(tableSection({ id: 'table3', tab: 't3', label: 'Main results', ciOff: true, title: 'Main Results on DuplexWorld-Omni', lede: 'Stage completion (%) and conversational metrics. All metrics are presented as point estimates with 95% CI. Bold is best, underline is second best. \u2020 represents that the baseline was run with GPT-6 Astra (medium) as the backend model.', cap: COMMON }));
-  host.appendChild(tableSection({ id: 'table4', tab: 't4', label: 'Cue handling', title: 'Cue Handling (%)', lede: 'Visual cues to act on or ignore. Audio cues from the user or from other sources. Bold: best. Underline: second best.', cap: COMMON }));
-  host.appendChild(tableSection({ id: 'table5', tab: 't5', label: 'Per world', noCI: true, title: 'Stage Completion per World (%)', lede: 'Darker cells: higher values. Bold: best. Underline: second best.', cap: COMMON }));
+  host.appendChild(vsec('table3', 'Where tasks stop', 'Each task has three linked stages. A line follows one system from the share of tasks that clear stage 1 to the share that clear all three (' + PT + '@1), with the hollow point showing completion in any of three runs (' + PT + '@3). All five worlds pooled.', [
+    V.pinBar(), V.funnel(),
+    sub('Conversation quality', 'How the speech systems hold the call: Computer use, Smart home and Pedestrian. Click a column to rank by it; whiskers are 95% intervals.'),
+    V.barGrid({ keys: ['tor2', 'sbc', 'latency', 'utmos'], na: 'Text + Vision hears no audio, so the conversation metrics do not apply.' }),
+    V.fullTable('Show the full table (stages and conversation, with 95% intervals)', tableSection({ id: 'table3', bare: true, tab: 't3', label: 'Main results', ciOff: true, cap: COMMON }))]));
+  host.appendChild(vsec('compare', 'Compare any two metrics', 'Pick a metric for each axis, or start from a suggested comparison. One point per system; whiskers are 95% intervals.', [V.scatter()]));
+  host.appendChild(vsec('table4', 'Cue handling', 'Cues the agent should act on (positive, user speech) and cues it should ignore (visual distractors, speech from someone else). All five worlds pooled. Click a column to rank by it.', [
+    V.barGrid({ keys: ['visualPositive', 'visualDistractor', 'visualAll', 'audioUser', 'audioNonUser', 'audioAll'], groups: [{ label: 'Visual cues', c: 'var(--seed)', keys: ['visualPositive', 'visualDistractor', 'visualAll'] }, { label: 'Audio cues', c: 'var(--heard)', keys: ['audioUser', 'audioNonUser', 'audioAll'] }], na: 'Text + Vision hears no audio, and Audio-only sees no frames.' }),
+    V.fullTable('Show the full table (with 95% intervals)', tableSection({ id: 'table4', bare: true, tab: 't4', label: 'Cue handling', cap: COMMON }))]));
+  host.appendChild(vsec('table5', 'Task success per world', 'Where each system ranks in each world by ' + PT + '@1. Switch to task success to see the gaps behind the ranks. Hover a line for its values.', [
+    V.bump(),
+    V.fullTable('Show the full table', tableSection({ id: 'table5', bare: true, tab: 't5', label: 'Per world', noCI: true, cap: COMMON }))]));
   host.appendChild(figureSection());
 })();
