@@ -237,7 +237,7 @@
   function successChart() {
     /* each system takes its provider's brand colour; shared providers get shades of one family */
     function mix(h, t, a) { var n = parseInt(h.slice(1), 16), r = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { return Math.round(v + (t - v) * a); }); return 'rgb(' + r.join(',') + ')'; }
-    function colOf(k) { var c = BRAND[k] || '#7d89a8'; return { col: c, top: c }; }   // flat fill
+    function colOf(k) { var c = BRAND[k] || '#7d89a8'; return { col: 'color-mix(in srgb,' + c + ' 52%, #fff)', top: c }; }   // full color at the top, fading toward the base
     var all = SYS.filter(function (k) { return R.main.rows[k] && R.main.rows[k].ptask1 && R.main.rows[k].ptask1.v != null; })
       .sort(function (a, b) { return R.main.rows[b].ptask1.v - R.main.rows[a].ptask1.v; });
     var vmax = 0; all.forEach(function (k) { var c = R.main.rows[k].ptask1; vmax = Math.max(vmax, c.v + (c.ci || 0)); });
@@ -369,4 +369,14 @@
   host.appendChild(vsec('figure5', 'Performance by difficulty', 'Bars: ' + PT + '@1 of each system on Easy (' + DIFF.easy.n + '), Medium (' + DIFF.medium.n + ') and Hard (' + DIFF.hard.n + ') tasks.', [
     V.gbars({ brand: true, series: [{ key: 'easy', shade: .66, label: 'Easy' }, { key: 'medium', shade: .38, label: 'Medium' }, { key: 'hard', shade: 0, label: 'Hard' }], aria: 'Task success on easy, medium and hard tasks for each system.' })]));
   host.appendChild(vsec('models', 'Per model', 'Each tile: the chosen system\u2019s score, its rank among the nine systems, and a bar relative to the best.', [V.models()]));
+  /* click any system's bar to open its per-model view */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.sc-col[data-k], .golink[data-k]');
+    if (t && window.DWO_GOMODEL) window.DWO_GOMODEL(t.getAttribute('data-k'));
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var t = e.target.closest && e.target.closest('.sc-col[data-k]');
+    if (t && window.DWO_GOMODEL) window.DWO_GOMODEL(t.getAttribute('data-k'));
+  });
 })();

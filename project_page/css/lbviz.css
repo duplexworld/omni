@@ -372,3 +372,14 @@
 .vz-ranks .nd { stroke-width: 2.5; }
 .vz-sec .vz-ranks svg .nm { --px: 14px; font-weight: 700; }
 .vz-sec .vz-ranks svg .tick { --px: 13px; font-weight: 600; }
+
+/* bars open the per-model view */
+.golink, .sc-col[data-k] { cursor: pointer; }
+.vz-bento.flash { animation: vzFlash 1.1s cubic-bezier(.22,1,.36,1); }
+@keyframes vzFlash { 0% { opacity: .35; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
+
+/* bolder bars in the bento */
+.vz-tile .bar { height: 10px; border: 1.5px solid #17162F; }
+.vz-tile.hero .bar { height: 16px; }
+.vz-tile .rows .t { height: 14px; border: 1.5px solid #17162F; }
+.vz-tile .bar i, .vz-tile .t i { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c)); }
