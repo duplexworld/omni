@@ -15,7 +15,7 @@ window.DWO_CONTENT = {
   links: [
     { label: "Paper", href: "https://arxiv.org/pdf/2612.14354" },
     { label: "arXiv", href: "https://arxiv.org/abs/2612.14354" },
-    { label: "Code", href: "https://github.com/duplexworld/duplexworld-benchmark/tree/main/omni" },
+    { label: "Code", href: "https://github.com/duplexworld/duplexworld-benchmark" },
     { label: "Dataset", href: "https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni" },
     { label: "DuplexWorld (voice)", href: "https://duplexworld.github.io/" }
   ],
