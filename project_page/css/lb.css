@@ -212,7 +212,7 @@ table.lbx { font-size: 13.5px; }
 .lbx-contact a { color: var(--accent, #6a4cb8); }
 .lbx-contact { display: flex; align-items: center; gap: 24px; }
 .lbx-contact .ct { flex: 1; min-width: 0; }
-.lbx-contact b { display: block; font-size: 20px; font-weight: 700; color: var(--ink, #17162F); margin-bottom: 4px; }
+.lbx-contact b { display: block; font-size: 18px; font-weight: 700; color: var(--ink, #17162F); margin-bottom: 6px; }
 .lbx-contact p { margin: 0; }
 .lbx-contact .em { margin-top: 8px; font-size: 14px; color: var(--soft, #5b5873); }
 .lbx-contact .go { flex: none; padding: 11px 18px; border-radius: 999px; background: var(--mag, #5b3a9b); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s; }

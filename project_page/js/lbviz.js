@@ -173,7 +173,7 @@ window.DWO_LBVIZ = function (X) {
     var top = AV[0], fd = FD[0] === top ? FD[1] : FD[0], low = FD.slice(-3);
     var FIND = [
       { h: 'The best audio-visual speech system completes only ' + f1(M[top].ptask1.v) + ' of tasks.',
-        p: esc(NAME[top]) + ' (cascaded) leads; the best full-duplex agent, ' + esc(NAME[fd]) + ', reaches ' + f1(M[fd].ptask1.v) + '. Text + Vision, with no speech, reaches ' + f1(M.tv.ptask1.v) + '.',
+        p: esc(NAME[top]) + ' leads; the best full-duplex agent, ' + esc(NAME[fd]) + ', reaches ' + f1(M[fd].ptask1.v) + '. Text + Vision, with no speech, reaches ' + f1(M.tv.ptask1.v) + '.',
         bars: ['tv', top, fd, FD.filter(function (k) { return k !== fd && k !== top; })[0]].map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' },
       { h: 'Audio-visual agents handle audio cues better than visual cues.',
         p: esc(NAME[top]) + ' handles ' + f1(C[top].audioUser.v) + ' of user speech cues but acts on only ' + f1(C[top].visualPositive.v) + ' of the visual cues it should; ' + esc(NAME[fd]) + ' shows the same gap (' + f1(C[fd].audioUser.v) + ' vs ' + f1(C[fd].visualPositive.v) + ').',
