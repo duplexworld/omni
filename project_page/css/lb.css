@@ -306,3 +306,10 @@ table.lbx { font-size: 13.5px; }
 .sc-cols { column-gap: 3px; }
 .sc-bar { left: 5%; right: 5%; border: 1.5px solid #17162F !important; border-bottom: 0 !important; }
 .sc-col.base { margin-right: 12px; }
+
+/* axis titles */
+.sc-yt { position: absolute; left: -84px; top: 0; bottom: 128px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.sc-yt sub { font-size: .7em; }
+.sc-xt { margin: 2px 0 0; text-align: center; font-size: 15px; font-weight: 700; color: var(--ink); }
+.sc-tick span { font-size: 13px; color: #5d5a73; }
+.sc-grid { clip-path: inset(-30px -4px -120px -100px); }

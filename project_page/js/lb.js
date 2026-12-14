@@ -251,7 +251,7 @@
     var card = el('div', { class: 'sc-card' });
     card.innerHTML = '<aside class="sc-brand"><img src="img/logo.webp" alt="" width="1182" height="1242"><p>DuplexWorld-<b>Omni</b></p><span>Leaderboard</span></aside>' +
       '<div class="sc-main"><div class="sc-scale" role="group" aria-label="Y-axis scale"><button type="button" data-z="50">0\u201350%</button><button type="button" data-z="100" class="on">0\u2013100%</button></div>' +
-      '<div class="sc-scroll"><div class="sc-chart"><div class="sc-grid"><div class="sc-ticks">' + ticks + '</div><div class="sc-cols"></div></div></div></div>' +
+      '<div class="sc-scroll"><div class="sc-chart"><div class="sc-grid"><span class="sc-yt">Task success, ' + PT + '@1 (%)</span><div class="sc-ticks">' + ticks + '</div><div class="sc-cols"></div></div><p class="sc-xt">Agent</p></div></div>' +
       '</div><div class="sc-tip" role="tooltip"></div>';
     sec.appendChild(card);
     var colsEl = card.querySelector('.sc-cols'), tip = card.querySelector('.sc-tip'), zoomT = null;
