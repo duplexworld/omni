@@ -483,10 +483,11 @@ window.DWO_LBVIZ = function (X) {
     /* any metric on either axis; the suggested pairs start from the headline numbers */
     var st = { x: 'visualPositive', y: 'ptask1' };
     var wrap = el('div', { class: 'vz-sc' });
-    var FAMS = [['stage', 'Task success'], ['cue', 'Cue handling'], ['conv', 'Conversation quality'], ['world', 'Per world'], ['diff', 'By difficulty']];
+    var FAMS = [['stage', 'Task success'], ['cue', 'Cue handling'], ['conv', 'Conversation']];
+    var KEEP = ['ptask1', 'visualPositive', 'visualDistractor', 'audioUser', 'audioNonUser', 'tor2', 'sbc', 'latency', 'utmos'];
     function sel(axis) {
       var sl = el('select', { 'aria-label': axis.toUpperCase() + ' axis metric' });
-      FAMS.forEach(function (f) { var og = el('optgroup', { label: f[1] }); MET.filter(function (m) { return m.fam === f[0]; }).forEach(function (m) { og.appendChild(el('option', { value: m.key, text: m.name + (m.lower ? ' (lower is better)' : '') })); }); sl.appendChild(og); });
+      FAMS.forEach(function (f) { var og = el('optgroup', { label: f[1] }); MET.filter(function (m) { return m.fam === f[0] && KEEP.indexOf(m.key) >= 0; }).forEach(function (m) { og.appendChild(el('option', { value: m.key, text: m.name + (m.lower ? ' (lower is better)' : '') })); }); sl.appendChild(og); });
       sl.addEventListener('change', function () { st[axis] = sl.value; draw(); });
       return sl;
     }
