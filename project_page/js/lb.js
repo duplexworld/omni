@@ -256,7 +256,12 @@
     sec.appendChild(card);
     var colsEl = card.querySelector('.sc-cols'), tip = card.querySelector('.sc-tip'), zoomT = null;
     function setScale(z) { clearTimeout(zoomT); card.classList.toggle('zin', z === 50); card.querySelectorAll('.sc-scale button').forEach(function (b) { var on = +b.getAttribute('data-z') === z; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
-    card.querySelectorAll('.sc-scale button').forEach(function (b) { b.addEventListener('click', function () { setScale(+b.getAttribute('data-z')); }); });
+    // after the intro the scale alternates every 5 s; hovering pauses it, choosing a scale stops it
+    var alt = { on: !reduce, timer: null, hover: false, seen: true };
+    function altNext() { clearInterval(alt.timer); if (!alt.on || reduce) return; alt.timer = setInterval(function () { if (!alt.hover && alt.seen) setScale(card.classList.contains('zin') ? 100 : 50); }, 5000); }
+    card.addEventListener('pointerenter', function () { alt.hover = true; }); card.addEventListener('pointerleave', function () { alt.hover = false; });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { alt.seen = es[0].isIntersecting; }).observe(card);
+    card.querySelectorAll('.sc-scale button').forEach(function (b) { b.addEventListener('click', function () { alt.on = false; clearInterval(alt.timer); setScale(+b.getAttribute('data-z')); }); });
     function esc(s) { return String(s).replace(/"/g, '&quot;'); }
     function hideTip() { tip.style.display = 'none'; colsEl.classList.remove('is-hover'); card.querySelectorAll('.sc-col.on').forEach(function (c) { c.classList.remove('on'); }); }
     function show(col, e) {
@@ -294,7 +299,7 @@
           colsEl.querySelectorAll('.sc-col').forEach(function (c, i) { c.style.setProperty('--d', (i * 60) + 'ms'); });
           colsEl.classList.add('is-in');
           setTimeout(function () { colsEl.classList.add('is-done'); }, 1400 + all.length * 60);
-          zoomT = setTimeout(function () { setScale(100); }, 1900 + all.length * 60);
+          zoomT = setTimeout(function () { setScale(100); altNext(); }, 1900 + all.length * 60);
         }); });
       }
     }
