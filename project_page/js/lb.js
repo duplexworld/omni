@@ -269,10 +269,10 @@
       colsEl.classList.add('is-hover'); card.querySelectorAll('.sc-col.on').forEach(function (x) { x.classList.remove('on'); }); col.classList.add('on');
       var TYPE = { noaudio: 'No-audio baseline', novision: 'No-vision baseline', cascade: 'Cascaded', fullduplex: 'Full-duplex' };
       var grp = GROUPS.filter(function (g) { return g.sys.indexOf(k) >= 0; })[0];
-      var rk = 1 + SYS.filter(function (x) { return R.main.rows[x].ptask1.v > c.v; }).length;
+      var RS = SYS.filter(function (x) { return x !== 'tv'; }), rk = 1 + RS.filter(function (x) { return R.main.rows[x].ptask1.v > c.v; }).length;   // ranked without the no-audio baseline
       tip.style.setProperty('--tc', BRAND[k] || '#5b3a9b');
       tip.innerHTML = '<div class="tt"><i class="lg">' + logos(k) + '</i><div><span class="n">' + NAME[k] + '</span><em>' + (grp ? TYPE[grp.key] : '') + '</em></div></div>' +
-        '<div class="tv"><b>' + c.v.toFixed(1) + '<small>%</small></b><span class="rk">' + (rk <= 3 ? '<i class="medal m' + rk + '">' + rk + '</i>' : '#' + rk) + '<small> of ' + SYS.length + '</small></span></div>' +
+        '<div class="tv"><b>' + c.v.toFixed(1) + '<small>%</small></b><span class="rk">' + (k === 'tv' ? '<small class="nr">Not ranked</small>' : (rk <= 3 ? '<i class="medal m' + rk + '">' + rk + '</i>' : '#' + rk) + '<small> of ' + RS.length + '</small>') + '</span></div>' +
         '<div class="tm">Task success (' + PT + '@1)</div>';
       tip.style.display = 'block';
       var cr = card.getBoundingClientRect(), br = col.getBoundingClientRect();

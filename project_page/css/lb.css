@@ -358,3 +358,4 @@ table.lbx { font-size: 13.5px; }
 .sc-tip .tm sub { font-size: .75em; }
 .sc-tip { width: auto; min-width: 236px; max-width: 320px; }
 .sc-tip .tt .n { white-space: nowrap; }
+.sc-tip .tv .rk small.nr { margin-left: 14px; font-size: 13px; font-weight: 600; color: #7a7790; }

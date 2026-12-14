@@ -837,7 +837,8 @@ window.DWO_LBVIZ = function (X) {
     function rank(m, k) {
       var c = val(k, m); if (!c) return null;
       var vs = SYS.map(function (x) { var d = val(x, m); return d ? d.v : null; }).filter(function (v) { return v != null; });
-      return { r: 1 + vs.filter(function (v) { return m.lower ? v < c.v : v > c.v; }).length, n: vs.length, best: m.lower ? Math.min.apply(null, vs) : Math.max.apply(null, vs), max: Math.max.apply(null, vs) };
+      var rs = SYS.filter(function (x) { return x !== 'tv'; }).map(function (x) { var d = val(x, m); return d ? d.v : null; }).filter(function (v) { return v != null; });   // ranks leave out the no-audio baseline
+      return { r: 1 + rs.filter(function (v) { return m.lower ? v < c.v : v > c.v; }).length, n: rs.length, best: m.lower ? Math.min.apply(null, vs) : Math.max.apply(null, vs), max: Math.max.apply(null, vs) };
     }
     // tiles: [key, size class, group label]
     var T = [['ptask1', 'hero', 'Task success'], ['s1', '', 'Stages'], ['s2', '', 'Stages'],
@@ -868,8 +869,8 @@ window.DWO_LBVIZ = function (X) {
       T.forEach(function (t) {
         var o = tiles[t[0]], m = o.m, c = val(k, m), r = rank(m, k);
         o.d.classList.toggle('na', !c);
-        o.rk.innerHTML = r ? (r.r <= 3 ? '<i class="medal m' + r.r + '">' + r.r + '</i>' : '<span>#' + r.r + '</span>') + ' of ' + r.n : 'not applicable';
-        o.d.classList.toggle('top', !!r && r.r === 1);
+        o.rk.innerHTML = k === 'tv' && c ? 'Baseline, not ranked' : r ? (r.r <= 3 ? '<i class="medal m' + r.r + '">' + r.r + '</i>' : '<span>#' + r.r + '</span>') + ' of ' + r.n : 'not applicable';
+        o.d.classList.toggle('top', !!r && r.r === 1 && k !== 'tv');
         var frac = c ? (m.lower ? r.best / c.v : c.v / r.max) : 0;
         o.bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, frac)) + ')';
         from[t[0]] = o.cur; to[t[0]] = c ? c.v : 0;
