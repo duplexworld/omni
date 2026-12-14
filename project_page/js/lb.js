@@ -231,12 +231,13 @@
   }
 
   /* ---------- task success bar chart (first section) ---------- */
-  var BRAND = { tv: '#0b6b55', audioonly: '#5ccaad', gptlive: '#10a37f', closedcascade: '#d97757', opencascade: '#7c82f0',
-      geminilive: '#4285f4', gander: '#0052d9', venus: '#e0a100', duplexomni: '#5b3a9b' };
+  // flat, saturated provider colours (OpenAI in black and grey, Google in green, Anthropic in terracotta)
+  var BRAND = { tv: '#1b1b1f', audioonly: '#55555e', gptlive: '#1b1b1f', closedcascade: '#c0644b', opencascade: '#6a4fd8',
+      geminilive: '#2b9a48', gander: '#1570e6', venus: '#f07a0c', duplexomni: '#d6246e' };
   function successChart() {
     /* each system takes its provider's brand colour; shared providers get shades of one family */
     function mix(h, t, a) { var n = parseInt(h.slice(1), 16), r = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { return Math.round(v + (t - v) * a); }); return 'rgb(' + r.join(',') + ')'; }
-    function colOf(k) { var c = BRAND[k] || '#7d89a8'; return { col: mix(c, 0, .28), top: c }; }   // vivid at the top, deepening to the base
+    function colOf(k) { var c = BRAND[k] || '#7d89a8'; return { col: c, top: c }; }   // flat fill
     var all = SYS.filter(function (k) { return R.main.rows[k] && R.main.rows[k].ptask1 && R.main.rows[k].ptask1.v != null; })
       .sort(function (a, b) { return R.main.rows[b].ptask1.v - R.main.rows[a].ptask1.v; });
     var vmax = 0; all.forEach(function (k) { var c = R.main.rows[k].ptask1; vmax = Math.max(vmax, c.v + (c.ci || 0)); });
@@ -248,10 +249,14 @@
     ymax = 100;   // settles on the full 0-100 scale; the intro starts zoomed in at 0-50
     var ticks = ''; for (var t = 0; t <= ymax; t += 10) ticks += '<div class="sc-tick" style="--t:' + t + '"><span>' + t + '%</span></div>';
     var card = el('div', { class: 'sc-card' });
-    card.innerHTML = '<div class="sc-scroll"><div class="sc-chart"><div class="sc-grid"><div class="sc-ticks">' + ticks + '</div><div class="sc-cols"></div></div></div></div>' +
-      '<div class="sc-tip" role="tooltip"></div>';
+    card.innerHTML = '<aside class="sc-brand"><img src="img/logo.webp" alt="" width="1182" height="1242"><p>DuplexWorld-<b>Omni</b></p><span>Leaderboard</span></aside>' +
+      '<div class="sc-main"><div class="sc-scale" role="group" aria-label="Y-axis scale"><button type="button" data-z="50">0\u201350%</button><button type="button" data-z="100" class="on">0\u2013100%</button></div>' +
+      '<div class="sc-scroll"><div class="sc-chart"><div class="sc-grid"><div class="sc-ticks">' + ticks + '</div><div class="sc-cols"></div></div></div></div>' +
+      '</div><div class="sc-tip" role="tooltip"></div>';
     sec.appendChild(card);
-    var colsEl = card.querySelector('.sc-cols'), tip = card.querySelector('.sc-tip');
+    var colsEl = card.querySelector('.sc-cols'), tip = card.querySelector('.sc-tip'), zoomT = null;
+    function setScale(z) { clearTimeout(zoomT); card.classList.toggle('zin', z === 50); card.querySelectorAll('.sc-scale button').forEach(function (b) { var on = +b.getAttribute('data-z') === z; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
+    card.querySelectorAll('.sc-scale button').forEach(function (b) { b.addEventListener('click', function () { setScale(+b.getAttribute('data-z')); }); });
     function esc(s) { return String(s).replace(/"/g, '&quot;'); }
     function hideTip() { tip.style.display = 'none'; colsEl.classList.remove('is-hover'); card.querySelectorAll('.sc-col.on').forEach(function (c) { c.classList.remove('on'); }); }
     function show(col, e) {
@@ -274,7 +279,7 @@
         var lab = NAME[k] + ' ' + c.v.toFixed(1) + '%';
         return '<div class="sc-col' + (k === 'tv' ? ' base' : '') + '" tabindex="0" role="img" data-k="' + k + '" aria-label="' + esc(lab + (k === 'tv' ? ', no-audio baseline' : '')) + '">' + (k === 'tv' ? '<em class="sc-btag">No-audio baseline</em>' : '') +
           '<div class="sc-plot"><div class="sc-bar" style="height:' + Z(c.v) + ';--bg0:linear-gradient(180deg,' + f.top + ' 0%,' + f.col + ' 100%);background:var(--bg0);border-color:color-mix(in srgb,' + f.col + ' 72%,#000)"></div>' + w +
-          (c.v >= 12 ? '<b class="sc-val in" style="bottom:calc(' + c.v + ' / var(--ymax) * 100% - 34px)">' : '<b class="sc-val" style="bottom:calc(' + Math.min(ymax, c.v + (c.ci || 0)) + ' / var(--ymax) * 100% + 4px)">') + c.v.toFixed(1) + '</b></div>' +
+          (c.v >= 8 ? '<b class="sc-val in" style="bottom:calc(' + c.v + ' / var(--ymax) * 50% - 10px)">' : '<b class="sc-val" style="bottom:calc(' + Math.min(ymax, c.v + (c.ci || 0)) + ' / var(--ymax) * 100% + 4px)">') + c.v.toFixed(1) + '</b></div>' +
           '<div class="sc-lab"><i class="lg">' + logos(k) + '</i><span>' + NAME[k] + '</span></div></div>';
       }).join('');
       colsEl.querySelectorAll('.sc-col').forEach(function (col) {
@@ -289,7 +294,7 @@
           colsEl.querySelectorAll('.sc-col').forEach(function (c, i) { c.style.setProperty('--d', (i * 60) + 'ms'); });
           colsEl.classList.add('is-in');
           setTimeout(function () { colsEl.classList.add('is-done'); }, 1400 + all.length * 60);
-          setTimeout(function () { card.classList.remove('zin'); }, 1900 + all.length * 60);
+          zoomT = setTimeout(function () { setScale(100); }, 1900 + all.length * 60);
         }); });
       }
     }
@@ -297,7 +302,7 @@
     if (!reduce && 'IntersectionObserver' in window) {
       colsEl.innerHTML = ''; var armed = false;
       var io = new IntersectionObserver(function (es) {
-        if (es[0].isIntersecting && !played) { played = true; io.disconnect(); card.style.transition = 'none'; card.classList.add('zin'); void card.offsetWidth; card.style.transition = ''; render(true); }
+        if (es[0].isIntersecting && !played) { played = true; io.disconnect(); card.style.transition = 'none'; setScale(50); void card.offsetWidth; card.style.transition = ''; render(true); }
       }, { threshold: 0.25 });
       colsEl.classList.add('is-pre'); io.observe(card);
     }

@@ -266,3 +266,26 @@ table.lbx { font-size: 13.5px; }
 .sc-val.in { color: #fff; font-size: 16px; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
 .sc-col.base .sc-val.in { color: #fff; }
 .sc-btag { top: 6px; }
+
+/* brand beside the chart, scale toggle above it */
+.sc-card { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: center; }
+.sc-scroll { max-width: none; }
+.sc-brand { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding-right: 16px; border-right: 1px solid var(--line); align-self: stretch; justify-content: center; }
+.sc-brand img { width: 150px; height: auto; filter: drop-shadow(0 10px 18px rgba(60,30,120,.18)); }
+.sc-brand p { margin: 6px 0 0; font-size: 19px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+.sc-brand p b { color: var(--mag, #5b3a9b); }
+.sc-brand span { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); }
+.sc-main { position: relative; min-width: 0; }
+.sc-scale { position: absolute; top: -8px; right: 0; z-index: 3; display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
+.sc-scale button { font: inherit; font-size: 13px; font-weight: 600; color: var(--soft); background: none; border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; transition: background .35s cubic-bezier(.22,1,.36,1), color .35s; }
+.sc-scale button.on { background: var(--mag, #5b3a9b); color: #fff; }
+.sc-chart { padding-top: 34px; }
+@media (max-width: 900px) { .sc-card { grid-template-columns: 1fr; } .sc-brand { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 12px; } .sc-brand img { width: 44px; } .sc-brand p { margin: 0; font-size: 17px; } }
+
+/* Artificial-Analysis-like: flat fills, value centred in the bar, dotted grid, checkered baseline */
+.sc-bar { border: 0; border-radius: 3px 3px 0 0; }
+.sc-col.base .sc-bar { background-image: repeating-conic-gradient(#1b1b1f 0 25%, #4a4a52 0 50%) !important; background-size: 10px 10px !important; }
+.sc-tick { border-top: 1.5px dotted #d6d4de; }
+.sc-tick:first-child { border-top: 1.5px solid #c9c6d6; }
+.sc-val.in { font-size: 17px; font-weight: 700; text-shadow: none; }
+.sc-wh { border-left-color: rgba(23,23,31,.4); } .sc-wh::before, .sc-wh::after { border-top-color: rgba(23,23,31,.4); }
