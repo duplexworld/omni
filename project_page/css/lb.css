@@ -289,3 +289,5 @@ table.lbx { font-size: 13.5px; }
 .sc-tick:first-child { border-top: 1.5px solid #c9c6d6; }
 .sc-val.in { font-size: 17px; font-weight: 700; text-shadow: none; }
 .sc-wh { border-left-color: rgba(23,23,31,.4); } .sc-wh::before, .sc-wh::after { border-top-color: rgba(23,23,31,.4); }
+.lbx-contact b { margin-bottom: 0; }
+.lbx-contact b a { color: var(--mag, #5b3a9b); }
