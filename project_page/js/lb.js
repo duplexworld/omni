@@ -244,11 +244,12 @@
     var played = false;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var sec = el('section', { class: 'lbx-sec', id: 'success' });
-    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: 'Task success (p<sub>task</sub>@1)' }),
-      el('p', { text: 'Share of tasks where the system completed all three stages, all five worlds pooled. Higher is better. Each bar takes the colour of its provider. Hover a bar for its value. Thin whisker: 95% interval, task-level bootstrap.' })]));
+    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: 'Task success (p<sub>task</sub>@1)' })]));
     var ticks = ''; for (var t = 0; t <= ymax; t += 10) ticks += '<div class="sc-tick" style="bottom:' + (t / ymax * 100) + '%"><span>' + t + '%</span></div>';
     var card = el('div', { class: 'sc-card' });
-    card.innerHTML = '<div class="sc-scroll"><div class="sc-chart"><div class="sc-grid"><div class="sc-ticks">' + ticks + '</div><div class="sc-cols"></div></div></div></div>' +
+    card.innerHTML = '<aside class="sc-side"><p class="k">' + PT + '@1</p><p class="d">Share of the 360 tasks a system completes through all three stages in one run, pooled over the five worlds.</p>' +
+      '<ul><li><b>Higher</b> is better</li><li><b>Whiskers</b>: 95% interval</li><li><b>Hover</b> a bar for its value</li></ul></aside>' +
+      '<div class="sc-scroll"><div class="sc-chart"><div class="sc-grid"><div class="sc-ticks">' + ticks + '</div><div class="sc-cols"></div></div></div></div>' +
       '<div class="sc-tip" role="tooltip"></div>';
     sec.appendChild(card);
     var colsEl = card.querySelector('.sc-cols'), tip = card.querySelector('.sc-tip');

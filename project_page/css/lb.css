@@ -219,3 +219,19 @@ table.lbx { font-size: 13.5px; }
 .lbx-contact .go:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(91,58,155,.25); }
 .lbx-contact .go span { display: inline-block; transition: transform .3s cubic-bezier(.22,1,.36,1); } .lbx-contact .go:hover span { transform: translateX(3px); }
 @media (max-width: 760px) { .lbx-contact { flex-direction: column; align-items: flex-start; gap: 14px; font-size: 15px; padding: 14px 16px; } .lbx-contact b { font-size: 18px; } }
+
+/* task success: bars packed close, a short key to the left */
+.sc-card { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: center; }
+.sc-side { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding-right: 20px; border-right: 1px solid var(--line); }
+.sc-side .k { margin: 0; font-size: 30px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+.sc-side .k sub { font-size: .55em; }
+.sc-side .d { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text); }
+.sc-side ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--soft); }
+.sc-side ul b { color: var(--ink); font-weight: 600; }
+.sc-chart { min-width: 600px; }
+.sc-cols { gap: 5px; }
+.sc-bar { left: 2%; right: 2%; border-radius: 6px 6px 0 0; }
+.sc-val { font-size: 15px; }
+@media (max-width: 900px) { .sc-card { grid-template-columns: 1fr; } .sc-side { border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 14px; } }
+.sc-bar { border-radius: 2px 2px 0 0; box-shadow: none; border-width: 1px; }
+.sc-col.on .sc-bar { box-shadow: 0 8px 18px rgba(75,42,133,.2); transform: translateY(-2px); }
