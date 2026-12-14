@@ -316,11 +316,11 @@
   var IDX = [['compare', 'Compare metrics', 'Plot any two metrics against each other', 'compare'], ['table3', 'Stage completion', 'How far each system gets through a task', 'stages'],
     ['table4', 'Cue handling', 'Acting on the right visual and audio cues', 'cues'], ['conversation', 'Conversation', 'Turn-taking, backchannels, latency, naturalness', 'conv'],
     ['table5', 'By world', 'Task success in each of the five worlds', 'world'], ['figure5', 'By difficulty', 'Easy, medium and hard tasks', 'diff']];
-  var nav = el('nav', { class: 'vz-idx', 'aria-label': 'Results on this page' }, [el('h2', { class: 'vz-idxh', text: 'On this page' }), el('ol', {}, IDX.map(function (x, i) {
+  var nav = el('nav', { class: 'vz-idx', id: 'contents', 'aria-label': 'Results on this page' }, [el('h2', { class: 'vz-idxh', text: 'On this page' }), el('ol', {}, IDX.map(function (x, i) {
     return el('li', {}, [el('a', { href: '#' + x[0], html: '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[x[3]] + '</svg></span><span class="tx"><b><span class="n">' + (i + 1) + '</span>' + x[1] + '</b><em>' + x[2] + '</em></span><i aria-hidden="true">→</i>' })]); }))]);
   function vsec(id, title, lede, kids) {
     var sec = el('section', { class: 'lbx-sec vz-sec', id: id });
-    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: title }), el('p', { html: lede })]));
+    sec.appendChild(el('div', { class: 'lbx-sech' }, [el('div', { class: 'vz-hrow' }, [el('h2', { html: title }), el('a', { class: 'vz-back', href: '#contents', html: '\u2191 Contents' })]), el('p', { html: lede })]));
     kids.forEach(function (k) { if (k) sec.appendChild(k); });
     return sec;
   }
@@ -331,6 +331,9 @@
   succ.appendChild(V.insights());   // then the key findings
   host.appendChild(succ);
   host.appendChild(nav);
+  var fab = el('a', { class: 'vz-fab', href: '#contents', 'aria-label': 'Back to On this page', html: '<span aria-hidden="true">\u2191</span> On this page' });
+  document.body.appendChild(fab);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var e = es[0]; fab.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0); }).observe(nav);
   host.appendChild(vsec('compare', 'Compare any two metrics', 'One point per system; whiskers are 95% intervals.', [V.pinBar(), V.scatter()]));
   host.appendChild(vsec('table3', 'Stage completion', 'Share of tasks clearing stage 1, stage 2 and all three (' + PT + '@1).', [
     V.gbars({ brand: true, series: [{ key: 's1', shade: .66, label: 'Stage 1 (S<sub>≥1</sub>)' }, { key: 's2', shade: .38, label: 'Stage 2 (S<sub>≥2</sub>)' }, { key: 'ptask1', shade: 0, label: 'All 3 stages (' + PT + '@1)' }],

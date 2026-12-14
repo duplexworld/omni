@@ -305,3 +305,16 @@
 .vz-idx .tx em { font-size: 15.5px; }
 .vz-idx a > i { font-size: 18px; }
 @media (max-width: 760px) { .vz-idxh { font-size: 20px; } .vz-idx a { grid-template-columns: 44px 1fr 14px; } .vz-idx .ico { width: 44px; height: 44px; } .vz-idx .tx b { font-size: 17px; } .vz-idx .tx em { font-size: 14px; } }
+
+/* to the sections and back */
+.vz-idx { scroll-margin-top: 8px; }
+.vz-sec { scroll-margin-top: 8px; }
+.vz-hrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.vz-back { flex: none; font-size: 14px; font-weight: 600; color: var(--magd); text-decoration: none; padding: 4px 10px; border-radius: 999px; transition: background .3s cubic-bezier(.22,1,.36,1); }
+.vz-back:hover { background: var(--magbg); }
+.vz-fab { position: fixed; right: 22px; bottom: 22px; z-index: 60; display: inline-flex; align-items: center; gap: 6px; padding: 11px 16px; border-radius: 999px; background: var(--mag, #5b3a9b); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none;
+  box-shadow: 0 10px 24px rgba(60,30,120,.28); opacity: 0; transform: translateY(14px) scale(.96); pointer-events: none; transition: opacity .45s cubic-bezier(.22,1,.36,1), transform .45s cubic-bezier(.22,1,.36,1); }
+.vz-fab.on { opacity: 1; transform: none; pointer-events: auto; }
+.vz-fab:hover { transform: translateY(-2px); }
+@media (max-width: 760px) { .vz-fab { right: 14px; bottom: 14px; padding: 10px 14px; font-size: 13px; } .vz-back { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .vz-fab { transition: none; } }
