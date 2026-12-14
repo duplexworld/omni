@@ -175,7 +175,7 @@ window.DWO_LBVIZ = function (X) {
       { h: 'The best audio-visual speech system completes only ' + f1(M[top].ptask1.v) + ' of tasks.',
         p: esc(NAME[top]) + ' (cascaded) leads; the best full-duplex agent, ' + esc(NAME[fd]) + ', reaches ' + f1(M[fd].ptask1.v) + '. Text + Vision, with no speech, reaches ' + f1(M.tv.ptask1.v) + '.',
         bars: ['tv', top, fd, FD.filter(function (k) { return k !== fd && k !== top; })[0]].map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' },
-      { h: 'Audio-visual agents hear better than they see.',
+      { h: 'Audio-visual agents handle audio cues better than visual cues.',
         p: esc(NAME[top]) + ' handles ' + f1(C[top].audioUser.v) + ' of user speech cues but acts on only ' + f1(C[top].visualPositive.v) + ' of the visual cues it should; ' + esc(NAME[fd]) + ' shows the same gap (' + f1(C[fd].audioUser.v) + ' vs ' + f1(C[fd].visualPositive.v) + ').',
         bars: [{ k: top, v: C[top].visualPositive.v, t: 'Visual cues|acted on', sh: .38 }, { k: top, v: C[top].audioUser.v, t: 'User speech|cues handled', sh: 0 }, { k: fd, v: C[fd].visualPositive.v, t: 'Visual cues|acted on', sh: .38 }, { k: fd, v: C[fd].audioUser.v, t: 'User speech|cues handled', sh: 0 }],
         unit: '%', cap: 'Visual positive cues acted on vs user speech cues handled' },
