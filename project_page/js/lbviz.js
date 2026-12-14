@@ -34,6 +34,8 @@ window.DWO_LBVIZ = function (X) {
   function ciTxt(c) { if (!c || c.ci == null) return ''; return c.oneSided ? '+' + c.ci : '±' + c.ci; }
   function col(k) { return BRAND[k] || '#7d89a8'; }
   function mix(h, a) { var n = parseInt(h.slice(1), 16), m = /rgb\((\d+),(\d+),(\d+)\)/.exec(h), r = (m ? [+m[1], +m[2], +m[3]] : [n >> 16 & 255, n >> 8 & 255, n & 255]).map(function (v) { return Math.round(v + (255 - v) * a); }); return 'rgb(' + r.join(',') + ')'; }
+  /* a tone of one color: a > 0 lightens toward white, a < 0 deepens toward black */
+  function tone(h, a) { if (a >= 0) return mix(h, a); var n = parseInt(h.slice(1), 16), m = /rgb\((\d+),(\d+),(\d+)\)/.exec(h), r = (m ? [+m[1], +m[2], +m[3]] : [n >> 16 & 255, n >> 8 & 255, n & 255]).map(function (v) { return Math.round(v * (1 + a)); }); return 'rgb(' + r.join(',') + ')'; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   var RO = 'ResizeObserver' in window ? new ResizeObserver(function (es) { es.forEach(function (e) { var vb = e.target.viewBox && e.target.viewBox.baseVal; if (vb && vb.width && e.contentRect.width) e.target.style.setProperty('--fs', (vb.width / e.contentRect.width).toFixed(4)); }); }) : null;
   function s(tag, a, kids) { var n = document.createElementNS(NS, tag); if (tag === 'svg' && RO) RO.observe(n); for (var k in a) n.setAttribute(k, a[k]); (kids || []).forEach(function (c) { n.appendChild(c); }); return n; }
@@ -107,6 +109,7 @@ window.DWO_LBVIZ = function (X) {
       '<radialGradient id="vzCap" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="vzGradV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>' +
       '<linearGradient id="vzGloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".28" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>' +
+      '<pattern id="vzZebra" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="5" fill="#000" fill-opacity=".32"/><rect y="5" width="10" height="1" fill="#fff" fill-opacity=".6"/></pattern>' +
       '<pattern id="vzSheen" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="8" fill="#fff" fill-opacity=".1"/></pattern>' +
       // Computer use: screen scanlines
       '<pattern id="vzTex-computeruse" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="1.4" fill="#fff" fill-opacity=".42"/></pattern>' +
@@ -129,11 +132,12 @@ window.DWO_LBVIZ = function (X) {
   function barG(d, fill, delay, tex, cls) {
     var g = s('g', { class: cls || 'bar' }); if (delay) g.style.transitionDelay = delay;
     var L = !tex ? [fill, 'url(#vzSide)', 'url(#vzShade)', 'url(#vzSheen)']
-      : { computeruse: [fill, 'url(#vzTex-computeruse)'],
-          smarthome: [fill, 'url(#vzGradV)'],
-          minecraft: [fill, 'url(#vzTex-minecraft)'],
-          pedestrian: [fill, 'url(#vzTex-pedestrian)'],
-          incar: [fill, 'url(#vzGloss)'] }[tex] || [fill];
+      : { computeruse: [tone(fill, -.3), 'url(#vzTex-computeruse)'],                // deep tone, screen scanlines
+          smarthome: [fill, 'url(#vzGradV)'],                                         // the true color, warm light from above
+          minecraft: [tone(fill, .22), 'url(#vzTex-minecraft)'],                      // a lighter tone, pixel blocks
+          pedestrian: [tone(fill, .5), 'url(#vzTex-pedestrian)'],                     // pale tone, zebra stripes of the color
+          incar: [tone(fill, -.12), 'url(#vzGloss)', 'url(#vzTex-incar)'] }[tex] || [fill];   // glossy, a lane line
+    if (tex === 'pedestrian') L.splice(1, 1, 'url(#vzZebra)');
     L.forEach(function (f) { g.appendChild(s('path', { d: d, fill: f })); });
     g.setD = function (nd) { for (var i = 0; i < g.childNodes.length; i++) g.childNodes[i].setAttribute('d', nd); };
     return g;
