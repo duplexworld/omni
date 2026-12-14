@@ -193,6 +193,7 @@ window.DWO_LBVIZ = function (X) {
     var grp = function (key) { return GROUPS.filter(function (g) { return g.key === key; })[0].sys; };
     var AV = byT(grp('cascade').concat(grp('fullduplex'))), FD = byT(grp('fullduplex'));
     var top = AV[0], fd = FD[0] === top ? FD[1] : FD[0], low = FD.slice(-3);
+    var OPEN = ['gander', 'duplexomni', 'venus'].filter(function (k) { return M[k]; });   // the open-weight full-duplex agents
     var FIND = [
       { h: 'The best audio-visual speech system completes only ' + f1(M[top].ptask1.v) + ' of tasks.',
         p: esc(NAME[top]) + ' leads; the best full-duplex agent, ' + esc(NAME[fd]) + ', reaches ' + f1(M[fd].ptask1.v) + '. Text + Vision, with no speech, reaches ' + f1(M.tv.ptask1.v) + '.',
@@ -201,9 +202,9 @@ window.DWO_LBVIZ = function (X) {
         p: esc(NAME[top]) + ' handles ' + f1(C[top].audioUser.v) + ' of user speech cues but acts on only ' + f1(C[top].visualPositive.v) + ' of the visual cues it should; ' + esc(NAME[fd]) + ' shows the same gap (' + f1(C[fd].audioUser.v) + ' vs ' + f1(C[fd].visualPositive.v) + ').',
         bars: [{ k: top, v: C[top].visualPositive.v, t: 'Visual cues|acted on', sh: .38 }, { k: top, v: C[top].audioUser.v, t: 'User speech|cues handled', sh: 0 }, { k: fd, v: C[fd].visualPositive.v, t: 'Visual cues|acted on', sh: .38 }, { k: fd, v: C[fd].audioUser.v, t: 'User speech|cues handled', sh: 0 }],
         unit: '%', cap: 'Visual positive cues acted on vs user speech cues handled' },
-      { h: 'Three of ' + FD.length + ' full-duplex audio-visual agents barely finish a task.',
-        p: low.map(function (k) { return esc(NAME[k]) + ' ' + f1(M[k].ptask1.v); }).join(', ') + ', against ' + f1(M[fd].ptask1.v) + ' for ' + esc(NAME[fd]) + '.',
-        bars: [fd].concat(low).map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' }
+      { h: 'Open full-duplex audio-visual agents barely finish a task.',   // Gander, Realtime Venus and DuplexOmni: open weights (Apache-2.0)
+        p: OPEN.map(function (k) { return esc(NAME[k]) + ' ' + f1(M[k].ptask1.v); }).join(', ') + '; the closed ' + esc(NAME[fd]) + ' reaches ' + f1(M[fd].ptask1.v) + '.',
+        bars: [fd].concat(OPEN).map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' }
     ];
     var DWELL = 6000, st = { i: 0, timer: null, paused: false, seen: false };
     var box = el('section', { class: 'vz-ins', 'aria-roledescription': 'carousel', 'aria-label': 'Key findings' });
@@ -867,7 +868,7 @@ window.DWO_LBVIZ = function (X) {
       T.forEach(function (t) {
         var o = tiles[t[0]], m = o.m, c = val(k, m), r = rank(m, k);
         o.d.classList.toggle('na', !c);
-        o.rk.innerHTML = r ? '<span>#' + r.r + '</span> of ' + r.n + (r.r === 1 ? ' · best' : '') : 'not applicable';
+        o.rk.innerHTML = r ? (r.r <= 3 ? '<i class="medal m' + r.r + '">' + r.r + '</i>' : '<span>#' + r.r + '</span>') + ' of ' + r.n : 'not applicable';
         o.d.classList.toggle('top', !!r && r.r === 1);
         var frac = c ? (m.lower ? r.best / c.v : c.v / r.max) : 0;
         o.bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, frac)) + ')';

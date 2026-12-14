@@ -267,8 +267,14 @@
     function show(col, e) {
       var k = col.getAttribute('data-k'), c = R.main.rows[k].ptask1;
       colsEl.classList.add('is-hover'); card.querySelectorAll('.sc-col.on').forEach(function (x) { x.classList.remove('on'); }); col.classList.add('on');
-      tip.innerHTML = '<i class="lg">' + logos(k) + '</i><span class="n">' + NAME[k] + '</span><b>' + c.v.toFixed(1) + '%</b>';
-      tip.style.display = 'flex';
+      var TYPE = { noaudio: 'No-audio baseline', novision: 'No-vision baseline', cascade: 'Cascaded', fullduplex: 'Full-duplex' };
+      var grp = GROUPS.filter(function (g) { return g.sys.indexOf(k) >= 0; })[0];
+      var rk = 1 + SYS.filter(function (x) { return R.main.rows[x].ptask1.v > c.v; }).length;
+      tip.style.setProperty('--tc', BRAND[k] || '#5b3a9b');
+      tip.innerHTML = '<div class="tt"><i class="lg">' + logos(k) + '</i><div><span class="n">' + NAME[k] + '</span><em>' + (grp ? TYPE[grp.key] : '') + '</em></div></div>' +
+        '<div class="tv"><b>' + c.v.toFixed(1) + '<small>%</small></b><span class="rk">' + (rk <= 3 ? '<i class="medal m' + rk + '">' + rk + '</i>' : '#' + rk) + '<small> of ' + SYS.length + '</small></span></div>' +
+        '<div class="tm">Task success (' + PT + '@1)</div>';
+      tip.style.display = 'block';
       var cr = card.getBoundingClientRect(), br = col.getBoundingClientRect();
       var cx = br.left + br.width / 2 - cr.left, vl = col.querySelector('.sc-val').getBoundingClientRect(), ty = vl.top - cr.top - tip.offsetHeight - 6;
       tip.style.left = Math.max(8, Math.min(cr.width - tip.offsetWidth - 8, cx - tip.offsetWidth / 2)) + 'px';
