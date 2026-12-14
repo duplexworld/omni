@@ -25,7 +25,7 @@
   var M = [
     { key: 's1', src: 'main', tab: 't3', grp: '<img class="gem" src="img/gem_stage.png" alt="">Stages Completed \u2191', label: 'S≥1', col: BLUE, hint: 'Share of tasks clearing stage 1' },
     { key: 's2', src: 'main', tab: 't3', grp: '<img class="gem" src="img/gem_stage.png" alt="">Stages Completed \u2191', label: 'S≥2', col: BLUE, hint: 'Share of tasks clearing stage 2' },
-    { key: 'ptask1', src: 'main', tab: 't3', grp: '<img class="gem" src="img/gem_stage.png" alt="">Stages Completed \u2191', label: PT + '@1 (S<sub>\u22653</sub>)', col: BLUE, hint: 'Tasks fully completed (all 3 stages), one run' },
+    { key: 'ptask1', src: 'main', tab: 't3', grp: '<img class="gem" src="img/gem_stage.png" alt="">Stages Completed \u2191', label: PT + '@1 (S<sub>\u22653</sub>)', col: BLUE, hint: 'Tasks fully completed (all 3 stages)' },
     { key: 'ptask3', src: 'main', tab: 't3', grp: '<img class="gem" src="img/gem_stage.png" alt="">Stages Completed \u2191', label: PT + '@3', col: BLUE, hint: 'Tasks completed in at least one of 3 runs' },
     { key: 'tor2', src: 'main', tab: 't3', grp: 'Turn-taking', label: 'TOR@2', hint: 'The agent takes the turn within 2 s of the user finishing' },
     { key: 'sbc', src: 'main', tab: 't3', grp: 'Turn-taking', label: 'S<sub>BC</sub>', hint: 'User backchannels the agent talks through' },

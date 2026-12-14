@@ -12,7 +12,7 @@ window.DWO_LBVIZ = function (X) {
 
   /* ---------- the metrics any chart can show ---------- */
   var MET = [
-    { key: 'ptask1', src: 'main', fam: 'stage', name: 'Task success, one run', html: PTH + '@1', svg: PTS + '@1', unit: '%' },
+    { key: 'ptask1', src: 'main', fam: 'stage', name: 'Task success (pₜₐₛₖ@1)', nameH: 'Task success (' + PTH + '@1)', nameS: 'Task success (' + PTS + '@1)', html: PTH + '@1', svg: PTS + '@1', unit: '%' },
     { key: 's1', src: 'main', fam: 'stage', name: 'Stage 1 cleared', html: 'S<sub>≥1</sub>', svg: 'S≥1', unit: '%' },
     { key: 's2', src: 'main', fam: 'stage', name: 'Stage 2 cleared', html: 'S<sub>≥2</sub>', svg: 'S≥2', unit: '%' },
     { key: 'tor2', src: 'main', fam: 'conv', name: 'Turn taken within 2 s', html: 'TOR@2', svg: 'TOR@2', unit: '%' },
@@ -538,8 +538,8 @@ window.DWO_LBVIZ = function (X) {
       var best = function (m) { var b = null; ks.forEach(function (k) { var c = val(k, m); if (c && (!b || (m.lower ? c.v < b.v : c.v > b.v))) b = { k: k, v: c.v }; }); return b; };
       var fv = function (m, v) { return v.toFixed(m.dp != null ? m.dp : 1) + (m.unit === '%' ? '%' : m.unit === 's' ? ' s' : ''); };
       var by = best(my), bx = best(mx);
-      read.innerHTML = by && bx ? '<p><span>Best on ' + esc(my.name.toLowerCase()) + '</span><b>' + logos(by.k) + esc(NAME[by.k]) + '</b><i>' + fv(my, by.v) + '</i></p>' +
-        '<p><span>Best on ' + esc(mx.name.toLowerCase()) + '</span><b>' + logos(bx.k) + esc(NAME[bx.k]) + '</b><i>' + fv(mx, bx.v) + '</i></p>' : '';
+      read.innerHTML = by && bx ? '<p><span>Best on ' + (my.nameH || esc(my.name.toLowerCase())) + '</span><b>' + logos(by.k) + esc(NAME[by.k]) + '</b><i>' + fv(my, by.v) + '</i></p>' +
+        '<p><span>Best on ' + (mx.nameH || esc(mx.name.toLowerCase())) + '</span><b>' + logos(bx.k) + esc(NAME[bx.k]) + '</b><i>' + fv(mx, bx.v) + '</i></p>' : '';
       refade(read);
       miss.innerHTML = out.length ? 'Not shown, as one of the two metrics does not apply: ' + out.map(function (k) { return esc(NAME[k]); }).join(', ') + '.' : '';
       svg.setAttribute('aria-label', my.name + ' against ' + mx.name + ', one point per system.');
@@ -549,8 +549,8 @@ window.DWO_LBVIZ = function (X) {
       var X = function (v) { return L + (v - dx.lo) / (dx.hi - dx.lo) * pw; }, Y = function (v) { return T + (1 - (v - dy.lo) / (dy.hi - dy.lo)) * ph; };
       dx.tk.forEach(function (v) { gAx.appendChild(s('line', { x1: X(v), x2: X(v), y1: T, y2: T + ph, class: 'grid' })); gAx.appendChild(svgText(X(v), T + ph + 20, fmt(mx, v).replace(/\.0(%| s)?$/, '$1'), 'tick', 'middle')); });
       dy.tk.forEach(function (v) { gAx.appendChild(s('line', { x1: L, x2: L + pw, y1: Y(v), y2: Y(v), class: 'grid' })); gAx.appendChild(svgText(L - 10, Y(v) + 4, fmt(my, v).replace(/\.0(%| s)?$/, '$1'), 'tick', 'end')); });
-      gAx.appendChild(svgText(L + pw / 2, H - 14, esc(mx.name) + (mx.lower ? ' · ← better' : ' · better →'), 'at', 'middle'));
-      var yt = svgText(0, 0, esc(my.name) + (my.lower ? ' · ↓ better' : ' · better ↑'), 'at', 'middle'); yt.setAttribute('transform', 'translate(18,' + (T + ph / 2) + ') rotate(-90)'); gAx.appendChild(yt);
+      gAx.appendChild(svgText(L + pw / 2, H - 14, (mx.nameS || esc(mx.name)) + (mx.lower ? ' · ← better' : ' · better →'), 'at', 'middle'));
+      var yt = svgText(0, 0, (my.nameS || esc(my.name)) + (my.lower ? ' · ↓ better' : ' · better ↑'), 'at', 'middle'); yt.setAttribute('transform', 'translate(18,' + (T + ph / 2) + ') rotate(-90)'); gAx.appendChild(yt);
       if (mx.unit === '%' && my.unit === '%' && mx.fam === my.fam) {
         var a = Math.max(dx.lo, dy.lo), b = Math.min(dx.hi, dy.hi);
         if (b > a) { gAx.appendChild(s('line', { x1: X(a), y1: Y(a), x2: X(b), y2: Y(b), class: 'diag' })); gAx.appendChild(svgText(X(b) - 4, Y(b) + 14, 'equal', 'xs', 'end')); }
