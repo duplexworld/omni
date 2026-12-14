@@ -305,9 +305,11 @@
 
   /* ---------- the page: the paper's results, one below the other ---------- */
   var COMMON = 'Point estimates with 95% intervals (task-level bootstrap for task outcomes and cues, call-level for the conversation metrics). Bold is best and underline second among the baselines shown; † ran with GPT-6 Astra (medium) as the back-end model; - not measured. Click a column to rank by it.';
-  var IDX = [['compare', 'Compare metrics'], ['table3', 'Stage completion'], ['table4', 'Cue handling'], ['conversation', 'Conversation'], ['table5', 'By world'], ['figure5', 'By difficulty']];
-  var nav = el('nav', { class: 'lbx-toc vz-idx', 'aria-label': 'Results on this page' }, IDX.map(function (x, i) {
-    return el('a', { href: '#' + x[0], html: '<span>' + (i + 1) + '</span><b>' + x[1] + '</b>' }); }));
+  var IDX = [['compare', 'Compare metrics', 'Plot any two metrics against each other'], ['table3', 'Stage completion', 'How far each system gets through a task'],
+    ['table4', 'Cue handling', 'Acting on the right visual and audio cues'], ['conversation', 'Conversation', 'Turn-taking, backchannels, latency, naturalness'],
+    ['table5', 'By world', 'Task success in each of the five worlds'], ['figure5', 'By difficulty', 'Easy, medium and hard tasks']];
+  var nav = el('nav', { class: 'vz-idx', 'aria-label': 'Results on this page' }, [el('p', { class: 'vz-kl', text: 'On this page' }), el('ol', {}, IDX.map(function (x, i) {
+    return el('li', {}, [el('a', { href: '#' + x[0], html: '<span class="n">' + (i + 1) + '</span><b>' + x[1] + '</b><em>' + x[2] + '</em><i aria-hidden="true">\u2192</i>' })]); }))]);
   function vsec(id, title, lede, kids) {
     var sec = el('section', { class: 'lbx-sec vz-sec', id: id });
     sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: title }), el('p', { html: lede })]));
