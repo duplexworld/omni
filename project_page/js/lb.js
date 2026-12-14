@@ -280,11 +280,11 @@
       colsEl.classList.toggle('is-anim', !!animate);
       colsEl.innerHTML = rows.map(function (k) {
         var c = R.main.rows[k].ptask1, f = colOf(k), Z = function (v) { return 'calc(' + v + ' / var(--ymax) * 100%)'; };
-        var w = c.ci != null ? '<i class="sc-wh" style="bottom:' + Z(Math.max(0, c.v - c.ci)) + ';height:' + Z(Math.min(ymax, c.v + c.ci) - Math.max(0, c.v - c.ci)) + '"></i>' : '';
+        var w = false ? '<i class="sc-wh" style="bottom:' + Z(Math.max(0, c.v - c.ci)) + ';height:' + Z(Math.min(ymax, c.v + c.ci) - Math.max(0, c.v - c.ci)) + '"></i>' : '';
         var lab = NAME[k] + ' ' + c.v.toFixed(1) + '%';
         return '<div class="sc-col' + (k === 'tv' ? ' base' : '') + '" tabindex="0" role="img" data-k="' + k + '" aria-label="' + esc(lab + (k === 'tv' ? ', no-audio baseline' : '')) + '">' + (k === 'tv' ? '<em class="sc-btag">No-audio baseline</em>' : '') +
-          '<div class="sc-plot"><div class="sc-bar" style="height:' + Z(c.v) + ';--bg0:linear-gradient(180deg,' + f.top + ' 0%,' + f.col + ' 100%);background:var(--bg0);border-color:color-mix(in srgb,' + f.col + ' 72%,#000)"></div>' + w +
-          (c.v >= 8 ? '<b class="sc-val in" style="bottom:calc(' + c.v + ' / var(--ymax) * 50% - 10px)">' : '<b class="sc-val" style="bottom:calc(' + Math.min(ymax, c.v + (c.ci || 0)) + ' / var(--ymax) * 100% + 4px)">') + c.v.toFixed(1) + '</b></div>' +
+          '<div class="sc-plot"><div class="sc-bar" style="height:' + Z(c.v) + ';--bg0:linear-gradient(180deg,' + f.top + ' 0%,' + f.col + ' 100%);background:var(--bg0);border-color:#17162F;--bc:color-mix(in srgb,' + f.col + ' 72%,#000)"></div>' + w +
+          (c.v >= 8 ? '<b class="sc-val in" style="bottom:calc(' + c.v + ' / var(--ymax) * 50% - 10px)">' : '<b class="sc-val" style="bottom:calc(' + c.v + ' / var(--ymax) * 100% + 4px)">') + c.v.toFixed(1) + '</b></div>' +
           '<div class="sc-lab"><i class="lg">' + logos(k) + '</i><span>' + NAME[k] + '</span></div></div>';
       }).join('');
       colsEl.querySelectorAll('.sc-col').forEach(function (col) {

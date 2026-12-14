@@ -301,3 +301,8 @@ table.lbx { font-size: 13.5px; }
 .sc-chart { padding-left: 96px; }
 .sc-val.in { font-size: 14px; letter-spacing: -.01em; }
 .sc-btag { left: -4px; right: -4px; white-space: normal; line-height: 1.25; font-size: 10.5px; }
+
+/* clear outlines, bars nearly touching, no intervals */
+.sc-cols { column-gap: 3px; }
+.sc-bar { left: 5%; right: 5%; border: 1.5px solid #17162F !important; border-bottom: 0 !important; }
+.sc-col.base { margin-right: 12px; }
