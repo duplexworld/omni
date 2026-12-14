@@ -313,3 +313,4 @@ table.lbx { font-size: 13.5px; }
 .sc-xt { margin: 2px 0 0; text-align: center; font-size: 15px; font-weight: 700; color: var(--ink); }
 .sc-tick span { font-size: 13px; color: #5d5a73; }
 .sc-grid { clip-path: inset(-30px -4px -120px -100px); }
+.sc-bar { border-width: 2.5px !important; border-bottom: 0 !important; }

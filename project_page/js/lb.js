@@ -322,11 +322,12 @@
     cues: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" fill="none"/><circle cx="12" cy="12" r="2.5"/>',
     conv: '<path d="M4 5h16v10H9l-5 4z" fill="none"/><path d="M8 10h8" fill="none"/>',
     world: '<circle cx="12" cy="12" r="9" fill="none"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none"/>',
-    diff: '<path d="M5 20v-4M10 20v-8M15 20v-12M20 20V4" fill="none"/>'
+    diff: '<path d="M5 20v-4M10 20v-8M15 20v-12M20 20V4" fill="none"/>',
+    model: '<rect x="3" y="3" width="8" height="10" rx="2" fill="none"/><rect x="13" y="3" width="8" height="6" rx="2" fill="none"/><rect x="3" y="15" width="8" height="6" rx="2" fill="none"/><rect x="13" y="11" width="8" height="10" rx="2" fill="none"/>'
   };
   var IDX = [['compare', 'Compare metrics', 'Plot any two metrics against each other', 'compare'], ['table3', 'Stage completion', 'How far each system gets through a task', 'stages'],
     ['table4', 'Cue handling', 'Acting on the right visual and audio cues', 'cues'], ['conversation', 'Conversation', 'Turn-taking, backchannels, latency, naturalness', 'conv'],
-    ['table5', 'By world', 'Task success in each of the five worlds', 'world'], ['figure5', 'By difficulty', 'Easy, medium and hard tasks', 'diff']];
+    ['table5', 'By world', 'Task success in each of the five worlds', 'world'], ['figure5', 'By difficulty', 'Easy, medium and hard tasks', 'diff'], ['models', 'Per model', 'Every metric for one system at a glance', 'model']];
   var nav = el('nav', { class: 'vz-idx', id: 'contents', 'aria-label': 'Results on this page' }, [el('h2', { class: 'vz-idxh', text: 'On this page' }), el('ol', {}, IDX.map(function (x, i) {
     return el('li', {}, [el('a', { href: '#' + x[0], html: '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[x[3]] + '</svg></span><span class="tx"><b><span class="n">' + (i + 1) + '</span>' + x[1] + '</b><em>' + x[2] + '</em></span><i aria-hidden="true">→</i>' })]); }))]);
   function vsec(id, title, lede, kids) {
@@ -367,4 +368,5 @@
     V.fullTable('Full table', tableSection({ id: 'table5', bare: true, tab: 't5', label: 'Per world', noCI: true, cap: COMMON }))]));
   host.appendChild(vsec('figure5', 'Performance by difficulty', 'Bars: ' + PT + '@1 of each system on Easy (' + DIFF.easy.n + '), Medium (' + DIFF.medium.n + ') and Hard (' + DIFF.hard.n + ') tasks.', [
     V.gbars({ brand: true, series: [{ key: 'easy', shade: .66, label: 'Easy' }, { key: 'medium', shade: .38, label: 'Medium' }, { key: 'hard', shade: 0, label: 'Hard' }], aria: 'Task success on easy, medium and hard tasks for each system.' })]));
+  host.appendChild(vsec('models', 'Per model', 'Each tile: the chosen system\u2019s score, its rank among the nine systems, and a bar relative to the best.', [V.models()]));
 })();

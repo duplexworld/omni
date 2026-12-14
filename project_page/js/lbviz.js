@@ -776,6 +776,71 @@ window.DWO_LBVIZ = function (X) {
     return wrap;
   }
 
+
+  /* =====================================================================
+     Per model: pick a system, see every metric in a bento grid
+     ===================================================================== */
+  function models() {
+    var st = { k: ORD.filter(function (k) { return k !== 'tv'; })[0] };
+    var wrap = el('div', { class: 'vz-models' });
+    var pick = el('div', { class: 'vz-mpick', role: 'tablist', 'aria-label': 'Model' }), pB = {};
+    ORD.forEach(function (k) {
+      var b = el('button', { type: 'button', role: 'tab', html: '<i class="lg">' + logos(k) + '</i><span>' + esc(NAME[k]) + '</span>', style: '--c:' + col(k) });
+      b.addEventListener('click', function () { show(k); }); pB[k] = b; pick.appendChild(b);
+    });
+    wrap.appendChild(pick);
+    var grid = el('div', { class: 'vz-bento' }); wrap.appendChild(grid);
+    function rank(m, k) {
+      var c = val(k, m); if (!c) return null;
+      var vs = SYS.map(function (x) { var d = val(x, m); return d ? d.v : null; }).filter(function (v) { return v != null; });
+      return { r: 1 + vs.filter(function (v) { return m.lower ? v < c.v : v > c.v; }).length, n: vs.length, best: m.lower ? Math.min.apply(null, vs) : Math.max.apply(null, vs), max: Math.max.apply(null, vs) };
+    }
+    // tiles: [key, size class, group label]
+    var T = [['ptask1', 'hero', 'Task success'], ['s1', '', 'Stages'], ['s2', '', 'Stages'],
+      ['visualPositive', '', 'Visual cues'], ['visualDistractor', '', 'Visual cues'], ['audioUser', '', 'Audio cues'], ['audioNonUser', '', 'Audio cues'],
+      ['tor2', '', 'Conversation'], ['sbc', '', 'Conversation'], ['latency', '', 'Conversation'], ['utmos', '', 'Conversation']];
+    var tiles = {};
+    T.forEach(function (t) {
+      var m = MK[t[0]], d = el('div', { class: 'vz-tile ' + t[1] });
+      d.innerHTML = '<p class="g">' + t[2] + '</p><p class="nm">' + (m.nameH || esc(m.name)) + (m.lower ? ' <em>lower is better</em>' : '') + '</p><p class="v"><b>0</b><span class="rk"></span></p><div class="bar"><i></i></div>';
+      grid.appendChild(d); tiles[t[0]] = { d: d, m: m, b: d.querySelector('.v b'), rk: d.querySelector('.rk'), bar: d.querySelector('.bar i'), cur: 0 };
+    });
+    // worlds and difficulty: small bar sets
+    function setTile(title, cls, items) {
+      var d = el('div', { class: 'vz-tile set ' + cls }); d.innerHTML = '<p class="g">' + title + '</p><p class="nm">' + PTH + '@1</p><div class="rows"></div>';
+      var rows = d.querySelector('.rows'), R2 = items.map(function (it) {
+        var r = el('div', { class: 'r', html: '<span class="l">' + it.label + '</span><span class="t"><i></i></span><b>0%</b>' }); rows.appendChild(r);
+        return { it: it, i: r.querySelector('.t i'), b: r.querySelector('b'), cur: 0 };
+      });
+      grid.appendChild(d); return R2;
+    }
+    var WR = setTile('By world', 'worlds', R.meta.worlds.map(function (w) { return { label: '<i class="wi">' + (X.WSYM[w.key] || '') + '</i>' + esc(w.label), get: function (k) { var c = R.perWorld.rows[k][w.key]; return c ? c.v : null; } }; }));
+    var DR = setTile('By difficulty', 'diff', ['easy', 'medium', 'hard'].map(function (h) { return { label: h.charAt(0).toUpperCase() + h.slice(1), get: function (k) { var c = R.difficulty.rows[k][h]; return c ? c.v : null; } }; }));
+    function show(k, instant) {
+      st.k = k;
+      ORD.forEach(function (x) { pB[x].classList.toggle('on', x === k); pB[x].setAttribute('aria-selected', String(x === k)); });
+      grid.style.setProperty('--c', col(k));
+      var from = {}, to = {};
+      T.forEach(function (t) {
+        var o = tiles[t[0]], m = o.m, c = val(k, m), r = rank(m, k);
+        o.d.classList.toggle('na', !c);
+        o.rk.innerHTML = r ? '<span>#' + r.r + '</span> of ' + r.n + (r.r === 1 ? ' · best' : '') : 'not applicable';
+        o.d.classList.toggle('top', !!r && r.r === 1);
+        var frac = c ? (m.lower ? r.best / c.v : c.v / r.max) : 0;
+        o.bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, frac)) + ')';
+        from[t[0]] = o.cur; to[t[0]] = c ? c.v : 0;
+      });
+      [WR, DR].forEach(function (set) { var mx = 0; SYS.forEach(function (x) { set.forEach(function (o) { var v = o.it.get(x); if (v != null) mx = Math.max(mx, v); }); });
+        set.forEach(function (o) { var v = o.it.get(k); o.to = v == null ? 0 : v; o.fr = o.cur; o.i.style.transform = 'scaleX(' + (v == null ? 0 : v / mx) + ')'; }); });
+      tween(instant ? 0 : 700, function (e) {
+        T.forEach(function (t) { var o = tiles[t[0]], v = from[t[0]] + (to[t[0]] - from[t[0]]) * e; o.cur = v; o.b.textContent = o.d.classList.contains('na') ? 'n/a' : fmt(o.m, v); });
+        [WR, DR].forEach(function (set) { set.forEach(function (o) { o.cur = o.fr + (o.to - o.fr) * e; o.b.textContent = o.cur.toFixed(1) + '%'; }); });
+      });
+    }
+    whenSeen(grid, function () { show(st.k); });   // values count up the first time the grid is seen
+    return wrap;
+  }
+
   /* ---------- the full table, one click away ---------- */
   function fullTable(label, node) {
     var d = el('details', { class: 'vz-full' });
@@ -783,5 +848,5 @@ window.DWO_LBVIZ = function (X) {
     d.appendChild(node); return d;
   }
 
-  return { insights: insights, gbars: gbars, vpanels: vpanels, rotbar: rotbar, scatter: scatter, worlds: worlds, fullTable: fullTable, pinBar: pinBar };
+  return { insights: insights, gbars: gbars, vpanels: vpanels, rotbar: rotbar, scatter: scatter, worlds: worlds, models: models, fullTable: fullTable, pinBar: pinBar };
 };
