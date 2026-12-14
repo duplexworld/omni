@@ -94,12 +94,12 @@ table.lbx { font-size: 16.5px; }
 .lbx-fig .yt { font-size: 15px !important; } .lbx-fig .xt { font-size: 15px !important; } .lbx-fig .lgt { font-size: 15px !important; } .lbx-fig .yl { font-size: 15px !important; }
 .lbx-fig .eb { stroke: #2b2a3a !important; stroke-width: 1.6 !important; fill: none; }
 .lbx-fig figcaption { font-size: 14px !important; }
-.lbx-tip { position: fixed; z-index: 70; pointer-events: none; display: none; min-width: 230px; background: #17162F; color: #E3DFF8; border-radius: 10px; padding: 10px 12px; box-shadow: 0 12px 32px rgba(0,0,0,.35); font-size: 13.5px; }
-.lbx-tip .h { font-weight: 700; color: #fff; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; } .lbx-tip .h .lg img { width: 16px; height: 16px; background: #fff; border-radius: 3px; }
+.lbx-tip { position: fixed; z-index: 70; pointer-events: none; display: none; min-width: 230px; background: rgba(255,255,255,.97); color: #3A3854; border: 1px solid #E4E1EE; border-radius: 12px; padding: 10px 12px; box-shadow: 0 14px 34px rgba(40,30,80,.16), 0 2px 6px rgba(40,30,80,.08); font-size: 13px; backdrop-filter: blur(6px); }
+.lbx-tip .h { font-weight: 700; color: #17162F; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; } .lbx-tip .h .lg img { width: 16px; height: 16px; background: #fff; border-radius: 3px; }
 .lbx-tip .r { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 8px; align-items: center; padding: 2px 4px; border-radius: 5px; }
-.lbx-tip .r.on { background: rgba(255,255,255,.12); } .lbx-tip .r i { width: 12px; height: 10px; border-radius: 2px; }
-.lbx-tip .r b { color: #fff; font-variant-numeric: tabular-nums; } .lbx-tip .r span { color: #A599E9; font-size: 12px; }
-.lbx-tip .f { margin-top: 6px; color: #A599E9; font-size: 12px; }
+.lbx-tip .r.on { background: #F1EDFA; } .lbx-tip .r i { width: 12px; height: 10px; border-radius: 2px; }
+.lbx-tip .r b { color: #17162F; font-variant-numeric: tabular-nums; } .lbx-tip .r span { color: #6E6A86; font-size: 12px; }
+.lbx-tip .f { margin-top: 6px; color: #6E6A86; font-size: 12px; }
 
 .lbx-fig { max-width: 860px; }
 .lbx-fig svg { max-height: 380px; }
@@ -196,8 +196,8 @@ table.lbx { font-size: 13.5px; }
 .sc-lab { flex: none; box-sizing: border-box; height: 86px; padding-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; font-size: 12.5px; line-height: 1.25; color: var(--text); }
 .sc-lab .lg { display: inline-flex; gap: 2px; margin: 0; } .sc-lab .lg img { width: 20px; height: 20px; }
 .sc-lab span { overflow-wrap: anywhere; font-weight: 600; color: var(--ink); }
-.sc-tip { display: none; align-items: center; gap: 8px; position: absolute; z-index: 5; pointer-events: none; background: #17171f; color: #fff; font-size: 14px; padding: 8px 12px; border-radius: 10px; white-space: nowrap; box-shadow: 0 8px 22px rgba(23,23,31,.28); }
-.sc-tip .lg { display: inline-flex; gap: 2px; margin: 0; } .sc-tip .lg img { width: 18px; height: 18px; background: #fff; border-radius: 4px; padding: 1px; }
+.sc-tip { display: none; align-items: center; gap: 8px; position: absolute; z-index: 5; pointer-events: none; background: rgba(255,255,255,.97); color: #17162F; border: 1px solid #E4E1EE; font-size: 13px; padding: 8px 12px; border-radius: 10px; white-space: nowrap; box-shadow: 0 12px 28px rgba(40,30,80,.16), 0 2px 6px rgba(40,30,80,.08); }
+.sc-tip .lg { display: inline-flex; gap: 2px; margin: 0; } .sc-tip .lg img { width: 18px; height: 18px; border-radius: 4px; padding: 1px; }
 .sc-tip b { font-weight: 800; font-variant-numeric: tabular-nums; margin-left: 2px; }
 @media (max-width: 720px) { .sc-card { padding: 16px 12px 12px; } }
 

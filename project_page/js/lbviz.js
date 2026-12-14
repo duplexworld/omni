@@ -13,7 +13,6 @@ window.DWO_LBVIZ = function (X) {
   /* ---------- the metrics any chart can show ---------- */
   var MET = [
     { key: 'ptask1', src: 'main', fam: 'stage', name: 'Task success, one run', html: PTH + '@1', svg: PTS + '@1', unit: '%' },
-    { key: 'ptask3', src: 'main', fam: 'stage', name: 'Task success, best of 3 runs', html: PTH + '@3', svg: PTS + '@3', unit: '%' },
     { key: 's1', src: 'main', fam: 'stage', name: 'Stage 1 cleared', html: 'S<sub>≥1</sub>', svg: 'S≥1', unit: '%' },
     { key: 's2', src: 'main', fam: 'stage', name: 'Stage 2 cleared', html: 'S<sub>≥2</sub>', svg: 'S≥2', unit: '%' },
     { key: 'tor2', src: 'main', fam: 'conv', name: 'Turn taken within 2 s', html: 'TOR@2', svg: 'TOR@2', unit: '%' },
@@ -34,8 +33,10 @@ window.DWO_LBVIZ = function (X) {
   function fmt(m, v) { return v == null ? 'n/a' : (+v).toFixed(m.dp != null ? m.dp : 1) + (m.unit === '%' ? '%' : m.unit === 's' ? ' s' : ''); }
   function ciTxt(c) { if (!c || c.ci == null) return ''; return c.oneSided ? '+' + c.ci : '±' + c.ci; }
   function col(k) { return BRAND[k] || '#7d89a8'; }
+  function mix(h, a) { var n = parseInt(h.slice(1), 16), m = /rgb\((\d+),(\d+),(\d+)\)/.exec(h), r = (m ? [+m[1], +m[2], +m[3]] : [n >> 16 & 255, n >> 8 & 255, n & 255]).map(function (v) { return Math.round(v + (255 - v) * a); }); return 'rgb(' + r.join(',') + ')'; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
-  function s(tag, a, kids) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); (kids || []).forEach(function (c) { n.appendChild(c); }); return n; }
+  var RO = 'ResizeObserver' in window ? new ResizeObserver(function (es) { es.forEach(function (e) { var vb = e.target.viewBox && e.target.viewBox.baseVal; if (vb && vb.width && e.contentRect.width) e.target.style.setProperty('--fs', (vb.width / e.contentRect.width).toFixed(4)); }); }) : null;
+  function s(tag, a, kids) { var n = document.createElementNS(NS, tag); if (tag === 'svg' && RO) RO.observe(n); for (var k in a) n.setAttribute(k, a[k]); (kids || []).forEach(function (c) { n.appendChild(c); }); return n; }
   function nice(max) { var p = Math.pow(10, Math.floor(Math.log10(max))), f = max / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
   function ticks(lo, hi, n) { var st = nice((hi - lo) / n), a = Math.floor(lo / st) * st, out = []; for (var v = a; v <= hi + st * 1e-6; v += st) out.push(+v.toFixed(6)); return out; }
   function sysHead(k) { return '<div class="h"><i class="lg">' + logos(k) + '</i>' + esc(NAME[k]) + '</div>'; }
@@ -80,7 +81,7 @@ window.DWO_LBVIZ = function (X) {
     io.observe(node);
   }
   function tween(ms, step, done) {
-    if (reduce) { step(1); if (done) done(); return; }
+    if (reduce || !(ms > 0)) { step(1); if (done) done(); return; }
     var t0 = performance.now();
     (function f(t) { var p = Math.min(1, (t - t0) / ms), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; step(e); if (p < 1) requestAnimationFrame(f); else if (done) done(); })(t0);
   }
@@ -95,124 +96,382 @@ window.DWO_LBVIZ = function (X) {
   function refade(n) { if (reduce) return; n.classList.remove('vz-fadein'); void n.getBoundingClientRect(); n.classList.add('vz-fadein'); }
   function svgText(x, y, html, cls, anchor) { var t = s('text', { x: x, y: y, class: cls || '', 'text-anchor': anchor || 'start' }); t.innerHTML = html; return t; }
 
+  /* ---------- bar paint: a lit, rounded look plus a texture; one world texture per world ---------- */
+  (function defs() {
+    if (document.getElementById('vzDefs')) return;
+    var d = document.createElementNS(NS, 'svg'); d.id = 'vzDefs'; d.setAttribute('width', 0); d.setAttribute('height', 0); d.setAttribute('aria-hidden', 'true'); d.style.position = 'absolute';
+    d.innerHTML = '<defs>' +
+      '<linearGradient id="vzShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".14" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>' +
+      '<linearGradient id="vzSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset=".32" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>' +
+      '<linearGradient id="vzCyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".18" stop-color="#000" stop-opacity=".04"/><stop offset=".34" stop-color="#fff" stop-opacity=".38"/><stop offset=".46" stop-color="#fff" stop-opacity=".1"/><stop offset=".78" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>' +
+      '<radialGradient id="vzCap" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+      '<pattern id="vzSheen" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="8" fill="#fff" fill-opacity=".1"/></pattern>' +
+      // Computer use: screen scanlines
+      '<pattern id="vzTex-computeruse" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="1.3" fill="#fff" fill-opacity=".26"/></pattern>' +
+      // Smart home: brickwork
+      '<pattern id="vzTex-smarthome" width="12" height="8" patternUnits="userSpaceOnUse"><path d="M0 .5H12M0 4.5H12M.5 0V4M6.5 4V8" stroke="#fff" stroke-opacity=".32" stroke-width="1" fill="none"/></pattern>' +
+      // Minecraft: pixel blocks
+      '<pattern id="vzTex-minecraft" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff" fill-opacity=".2"/><rect x="4" y="4" width="4" height="4" fill="#fff" fill-opacity=".12"/><rect x="4" width="4" height="4" fill="#000" fill-opacity=".1"/><rect y="4" width="4" height="4" fill="#000" fill-opacity=".04"/></pattern>' +
+      // Pedestrian: zebra crossing
+      '<pattern id="vzTex-pedestrian" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="4" fill="#fff" fill-opacity=".34"/></pattern>' +
+      // In-car: a dashed lane line down the middle, on fine asphalt grain
+      '<pattern id="vzTex-incar" width="10" height="14" patternUnits="userSpaceOnUse"><rect x="4.2" y="1" width="1.6" height="7" fill="#fff" fill-opacity=".5"/><circle cx="1.5" cy="11" r=".7" fill="#fff" fill-opacity=".22"/><circle cx="8" cy="4" r=".7" fill="#fff" fill-opacity=".22"/></pattern>' +
+      '</defs>';
+    document.body.appendChild(d);
+  })();
+  function barG(d, fill, delay, tex, cls) {
+    var g = s('g', { class: cls || 'bar' }); if (delay) g.style.transitionDelay = delay;
+    [fill, 'url(#vzSide)', 'url(#vzShade)', 'url(#' + (tex ? 'vzTex-' + tex : 'vzSheen') + ')'].forEach(function (f) { g.appendChild(s('path', { d: d, fill: f })); });
+    g.setD = function (nd) { for (var i = 0; i < g.childNodes.length; i++) g.childNodes[i].setAttribute('d', nd); };
+    return g;
+  }
+
+  function cylG(fill) {
+    var g = s('g', { class: 'mbar cyl' }), body = s('path', { fill: fill }), lit = s('path', { fill: 'url(#vzCyl)' }), cap = s('ellipse', { fill: mix(fill, .3) }), rim = s('ellipse', { fill: 'url(#vzCap)' });
+    [body, lit, cap, rim].forEach(function (n) { g.appendChild(n); });
+    g.setFill = function (c) { body.style.fill = c; cap.style.fill = mix(c, .3); };
+    g.set = function (x, y, w, h) {
+      if (w <= .5 || h <= .2) { body.setAttribute('d', ''); lit.setAttribute('d', ''); cap.setAttribute('rx', 0); rim.setAttribute('rx', 0); return; }
+      var ry = Math.min(w * .17, 9, h / 2 + 2), rx = w / 2, cx = x + rx, b = y + h - ry;
+      var d = 'M' + x + ',' + y + 'V' + b + 'A' + rx + ',' + ry + ' 0 0 0 ' + (x + w) + ',' + b + 'V' + y + 'Z';
+      body.setAttribute('d', d); lit.setAttribute('d', d);
+      [cap, rim].forEach(function (e) { e.setAttribute('cx', cx); e.setAttribute('cy', y); e.setAttribute('rx', rx); e.setAttribute('ry', ry); });
+    };
+    return g;
+  }
+
+  /* ---------- shared bits for bar charts ---------- */
+  var ORD = SYS.slice().sort(function (a, b) { return R.main.rows[b].ptask1.v - R.main.rows[a].ptask1.v; });   // the task-success order, kept in every bar chart
+  function barPath(x, y, w, h, r) { if (h <= 0.01) return ''; r = Math.min(r, w / 2, h); return 'M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z'; }
+  function yMax(ms) { var mx = 0; ms.forEach(function (m) { SYS.forEach(function (k) { var c = val(k, m); if (c) mx = Math.max(mx, c.v + (c.ci || 0)); }); }); if (ms.some(function (m) { return m.key === 'utmos'; })) return 5; if (ms[0].unit === '%') return Math.min(100, Math.ceil(mx / 10) * 10); return nice(mx); }
+  function regrow(node) { node.classList.remove('is-in'); void node.getBoundingClientRect(); requestAnimationFrame(function () { node.classList.add('is-in'); }); }
+  function logoImgs(k, x, y, sz) {
+    var fs = (X.LOGOS && X.LOGOS[k]) || [], g = s('g'), w = fs.length * (sz + 2) - 2;
+    fs.forEach(function (f, i) { g.appendChild(s('image', { href: 'img/logos/' + f + '.webp', x: x - w / 2 + i * (sz + 2), y: y, width: sz, height: sz })); });
+    return g;
+  }
+  function nameLines(k) { var n = NAME[k]; if (n.length <= 12) return [n]; var i = n.lastIndexOf(' ', 12); if (i < 0) i = n.indexOf(' '); return i < 0 ? [n] : [n.slice(0, i), n.slice(i + 1)]; }
+  function xLabels(g, k, cx, y) {
+    g.appendChild(logoImgs(k, cx, y, 15));
+    nameLines(k).forEach(function (ln, i) { var t = s('text', { x: cx, y: y + 31 + i * 14, 'text-anchor': 'middle', class: 'xn' }); t.textContent = ln; g.appendChild(t); });
+  }
+  function whisker(g, cx, c, Y, lo) {
+    if (!c || !c.ci) return;
+    var y1 = Y(c.v + c.ci), y0 = Y(c.oneSided ? c.v : Math.max(lo, c.v - c.ci));
+    g.appendChild(s('path', { d: 'M' + cx + ',' + y0 + 'V' + y1 + 'M' + (cx - 3.5) + ',' + y1 + 'H' + (cx + 3.5) + (c.oneSided ? '' : 'M' + (cx - 3.5) + ',' + y0 + 'H' + (cx + 3.5)), class: 'ci' }));
+  }
+  function check(label, on, fn) { var i = el('input', { type: 'checkbox' }); i.checked = on; i.addEventListener('change', function () { fn(i.checked); }); return el('label', { class: 'lbx-chk is-ci' }, [i, el('span', { text: label })]); }
+
   /* =====================================================================
-     1. Stage funnel: where each system's tasks stop (Table 3, stage columns)
+     0. Key findings: a rotating one-line takeaway with its own small chart
      ===================================================================== */
-  function funnel() {
-    var W = 1000, H = 430, L = 48, Rr = 200, T = 22, B = 62, pw = W - L - Rr, ph = H - T - B;
-    var ST = [{ k: 's1', at: 0, t: 'Stage 1', u: 'S≥1' }, { k: 's2', at: .34, t: 'Stage 2', u: 'S≥2' }, { k: 'ptask1', at: .68, t: 'All 3 stages', u: PTS + '@1' }, { k: 'ptask3', at: 1, t: 'Any of 3 runs', u: PTS + '@3' }];
-    var xs = function (a) { return L + a * pw; }, ys = function (v) { return T + (1 - v / 100) * ph; };
-    var fig = el('figure', { class: 'vz-card vz-funnel' });
-    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Share of tasks each system carries through stage 1, stage 2 and all three stages, and the share it completes in any of three runs.' });
-    fig.appendChild(svg);
-    var g0 = s('g', { class: 'vz-axis' }); svg.appendChild(g0);
-    [0, 25, 50, 75, 100].forEach(function (v) { g0.appendChild(s('line', { x1: L, x2: L + pw, y1: ys(v), y2: ys(v), class: 'grid' })); g0.appendChild(svgText(L - 10, ys(v) + 4, v + '%', 'tick', 'end')); });
-    ST.forEach(function (st, i) {
-      g0.appendChild(s('line', { x1: xs(st.at), x2: xs(st.at), y1: T, y2: T + ph, class: i === 3 ? 'col alt' : 'col' }));
-      g0.appendChild(svgText(xs(st.at), T + ph + 24, st.t, 'xl', 'middle'));
-      g0.appendChild(svgText(xs(st.at), T + ph + 42, st.u, 'xs', 'middle'));
-    });
-    g0.appendChild(svgText(xs(.84), T + 12, 'retries', 'xs', 'middle'));
-    var rows = SYS.filter(function (k) { return R.main.rows[k] && R.main.rows[k].ptask1; });
-    var gl = s('g'); svg.appendChild(gl);
-    var labs = rows.map(function (k) { return { k: k, y: ys(R.main.rows[k].ptask3 ? R.main.rows[k].ptask3.v : R.main.rows[k].ptask1.v) }; });
-    spread(labs, 17, T + 4, T + ph);
-    function tipFor(k) { return function () { return sysHead(k) + ST.map(function (st) { return row(st.t + ' (' + st.u.replace(/<[^>]+>/g, '') .replace('ptask', 'p_task') + ')', R.main.rows[k][st.k], MK[st.k]); }).join('') + '<div class="f">' + esc(group(k)) + '</div>'; }; }
-    rows.forEach(function (k, i) {
-      var r = R.main.rows[k], c = col(k), g = s('g', { class: 'sys' });
-      var pts = ST.slice(0, 3).map(function (st) { return [xs(st.at), ys(r[st.k].v)]; });
-      var d = 'M' + pts.map(function (p) { return p.join(','); }).join('L');
-      g.appendChild(s('path', { d: d, class: 'ln', stroke: c, pathLength: 1, style: 'transition-delay:' + (i * 70) + 'ms' }));
-      if (r.ptask3) g.appendChild(s('line', { x1: pts[2][0], y1: pts[2][1], x2: xs(1), y2: ys(r.ptask3.v), class: 'ln2', stroke: c }));
-      pts.forEach(function (p, j) { g.appendChild(s('circle', { cx: p[0], cy: p[1], r: 4.5, fill: c, class: 'dot', style: 'transition-delay:' + (i * 70 + j * 120) + 'ms' })); });
-      if (r.ptask3) g.appendChild(s('circle', { cx: xs(1), cy: ys(r.ptask3.v), r: 5, fill: '#fff', stroke: c, 'stroke-width': 2.5, class: 'dot' }));
-      g.appendChild(s('path', { d: d + (r.ptask3 ? 'L' + xs(1) + ',' + ys(r.ptask3.v) : ''), class: 'hit' }));
-      var lb = labs.filter(function (x) { return x.k === k; })[0];
-      var lg = s('g', { class: 'lab' });
-      lg.appendChild(s('line', { x1: xs(1) + 8, y1: r.ptask3 ? ys(r.ptask3.v) : pts[2][1], x2: xs(1) + 22, y2: lb.ly, stroke: c, class: 'lead' }));
-      lg.appendChild(s('rect', { x: xs(1) + 24, y: lb.ly - 5, width: 10, height: 10, rx: 2, fill: c }));
-      lg.appendChild(svgText(xs(1) + 40, lb.ly + 4.5, esc(NAME[k]), 'nm'));
-      g.appendChild(lg);
-      gl.appendChild(g); bindSys(g, k, tipFor(k));
-    });
-    F.on(fig);
-    whenSeen(fig, function () {});
-    return fig;
+  function insights() {
+    var M = R.main.rows, C = R.cues.rows, f1 = function (v) { return (+v).toFixed(1) + '%'; };
+    var speech = SYS.filter(function (k) { return k !== 'tv'; }).sort(function (a, b) { return M[b].ptask1.v - M[a].ptask1.v; });
+    var top = speech[0], open = ['gander', 'duplexomni', 'venus'];
+    var stageSys = speech.filter(function (k) { return k !== top; })[0] || top;
+    var FIND = [
+      { h: 'The best speech system completes only ' + f1(M[top].ptask1.v) + ' of tasks.',
+        p: esc(NAME[top]) + ' finishes all three stages in ' + f1(M[top].ptask1.v) + ' of the 360 tasks. Even Text + Vision, which skips speech entirely, reaches only ' + f1(M.tv.ptask1.v) + '.',
+        bars: ['tv'].concat(speech.slice(0, 3)).map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' },
+      { h: 'Agents hear better than they see.',
+        p: esc(NAME[top]) + ' handles ' + f1(C[top].audioUser.v) + ' of user speech cues but acts on only ' + f1(C[top].visualPositive.v) + ' of the visual cues it should act on.',
+        bars: [{ k: top, v: C[top].visualPositive.v, t: 'Sees', sh: .38 }, { k: top, v: C[top].audioUser.v, t: 'Hears', sh: 0 }, { k: speech[1], v: C[speech[1]].visualPositive.v, t: 'Sees', sh: .38 }, { k: speech[1], v: C[speech[1]].audioUser.v, t: 'Hears', sh: 0 }],
+        unit: '%', cap: 'Visual positive cues acted on vs user speech cues handled' },
+      { h: 'Tasks fall apart stage by stage.',
+        p: esc(NAME[stageSys]) + ' clears stage 1 in ' + f1(M[stageSys].s1.v) + ' of tasks, stage 2 in ' + f1(M[stageSys].s2.v) + ', and all three in just ' + f1(M[stageSys].ptask1.v) + '.',
+        bars: [{ k: stageSys, v: M[stageSys].s1.v, t: 'Stage 1', sh: .62 }, { k: stageSys, v: M[stageSys].s2.v, t: 'Stage 2', sh: .32 }, { k: stageSys, v: M[stageSys].ptask1.v, t: 'All 3', sh: 0 }],
+        unit: '%', cap: 'Share of tasks still on track at each stage' },
+      { h: 'Open full-duplex models barely finish a task.',
+        p: open.map(function (k) { return esc(NAME[k]) + ' ' + f1(M[k].ptask1.v); }).join(', ') + ', against ' + f1(M[speech[1]].ptask1.v) + ' for ' + esc(NAME[speech[1]]) + '.',
+        bars: [speech[1]].concat(open).map(function (k) { return { k: k, v: M[k].ptask1.v }; }), unit: '%', cap: PTH + '@1, all five worlds' }
+    ];
+    var DWELL = 6000, st = { i: 0, timer: null, paused: false, seen: false };
+    var box = el('section', { class: 'vz-ins', 'aria-roledescription': 'carousel', 'aria-label': 'Key findings' });
+    var stage = el('div', { class: 'vz-ins-stage', 'aria-live': 'polite' }), left = el('div', { class: 'vz-ins-left' }, [stage]);
+    box.appendChild(left);
+    var nav = el('div', { class: 'vz-ins-nav' });
+    var dots = FIND.map(function (f, i) { var b = el('button', { type: 'button', 'aria-label': 'Finding ' + (i + 1), html: '<i></i>' }); b.addEventListener('click', function () { show(i); }); nav.appendChild(b); return b; });
+    var prev = el('button', { type: 'button', class: 'ar', 'aria-label': 'Previous finding', html: '‹' }), next = el('button', { type: 'button', class: 'ar', 'aria-label': 'Next finding', html: '›' });
+    prev.addEventListener('click', function () { show((st.i + FIND.length - 1) % FIND.length); }); next.addEventListener('click', function () { show((st.i + 1) % FIND.length); });
+    nav.insertBefore(prev, nav.firstChild); nav.appendChild(next);
+    left.appendChild(nav);
+    /* one chart for every finding: four bar slots that morph (height, place, colour, scale) between findings */
+    var GW = 460, GH = 276, GL = 10, GT = 34, GB = 80, gph = GH - GT - GB, NS_ = 4;
+    var gfig = el('figure', { class: 'vz-ins-fig' }), cap = el('figcaption');
+    var gsvg = s('svg', { viewBox: '0 0 ' + GW + ' ' + GH, role: 'img' });
+    gsvg.appendChild(s('line', { x1: GL, x2: GW - GL, y1: GT + gph, y2: GT + gph, class: 'base' }));
+    var slots = [];
+    for (var q = 0; q < NS_; q++) {
+      var sg = s('g', { class: 'slot' }), bar = cylG('#ccc');
+      var iv = svgText(0, 0, '', 'iv', 'middle'), lab = s('g', { class: 'lab' });
+      sg.appendChild(bar); sg.appendChild(iv); sg.appendChild(lab); gsvg.appendChild(sg);
+      slots.push({ g: sg, bar: bar, iv: iv, lab: lab, cur: { x: GL + (q + .5) * (GW - 2 * GL) / NS_, w: 0, v: 0 } });
+    }
+    gfig.appendChild(gsvg); gfig.appendChild(cap);
+    var gv = { vm: 60 };
+    function layout(f) {
+      var n = f.bars.length, gw = (GW - 2 * GL) / n, bw = Math.min(70, gw * .56);
+      return slots.map(function (sl, i) { var b = f.bars[i]; return b ? { x: GL + i * gw + gw / 2, w: bw, v: b.v, b: b } : { x: sl.cur.x, w: 0, v: 0 }; });
+    }
+    function morph(f, instant) {
+      var tg = layout(f), vm1 = Math.max(10, Math.ceil(Math.max.apply(null, f.bars.map(function (b) { return b.v; })) * 1.12 / 10) * 10), vm0 = gv.vm;
+      gsvg.setAttribute('aria-label', f.h);
+      cap.innerHTML = f.cap; refade(cap);
+      slots.forEach(function (sl, i) {
+        var t = tg[i]; sl.from = { x: sl.cur.x, w: sl.cur.w, v: sl.cur.v }; sl.to = t;
+        if (t.b) {
+          sl.bar.setFill(t.b.sh ? mix(col(t.b.k), t.b.sh) : col(t.b.k));
+          sl.lab.innerHTML = '';
+          sl.lab.appendChild(logoImgs(t.b.k, t.x, GT + gph + 8, 16));
+          var wrap = function (txt) { var i = txt.lastIndexOf(' '); return txt.length > 10 && i > 0 ? [txt.slice(0, i), txt.slice(i + 1)] : [txt]; };
+          var lines = (t.b.t ? [[t.b.t, 'xn']] : []).concat(wrap(NAME[t.b.k]).map(function (l) { return [esc(l), t.b.t ? 'xs2' : 'xn']; }));
+          lines.forEach(function (l, j) { sl.lab.appendChild(svgText(t.x, GT + gph + 41 + j * 15, l[0], l[1], 'middle')); });
+          sl.g.classList.remove('off');
+        } else sl.g.classList.add('off');
+        refade(sl.lab);
+      });
+      tween(instant ? 0 : 950, function (e) {
+        gv.vm = vm0 + (vm1 - vm0) * e;
+        slots.forEach(function (sl) {
+          var a = sl.from, b = sl.to, x = a.x + (b.x - a.x) * e, w = a.w + (b.w - a.w) * e, v = a.v + (b.v - a.v) * e;
+          sl.cur = { x: x, w: w, v: v };
+          var h = Math.max(0, v / gv.vm * gph), y = GT + gph - h;
+          sl.bar.set(x - w / 2, y, w, h > .3 ? Math.max(h, 1.5) : 0);
+          sl.iv.setAttribute('x', x); sl.iv.setAttribute('y', y - Math.min(w * .17, 9) - 8); sl.iv.textContent = b.b ? v.toFixed(1) + '%' : '';
+        });
+      });
+    }
+    function show(i, first) {
+      st.i = i;
+      dots.forEach(function (d, j) { d.classList.toggle('on', j === i); d.setAttribute('aria-current', String(j === i)); d.classList.remove('run'); });
+      var f = FIND[i];
+      var slide = el('div', { class: 'vz-ins-slide' + (first ? '' : ' enter') });
+      slide.appendChild(el('p', { class: 'eb', text: 'Key finding ' + (i + 1) + ' of ' + FIND.length }));
+      slide.appendChild(el('h3', { html: f.h })); slide.appendChild(el('p', { class: 'sub', html: f.p }));
+      var old = stage.querySelector('.vz-ins-slide:not(.leave)');
+      if (old) { old.classList.add('leave'); setTimeout(function () { old.remove(); }, 650); }
+      stage.appendChild(slide);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { slide.classList.remove('enter'); }); });
+      if (!first) morph(f);
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(st.timer);
+      if (reduce || st.paused || !st.seen) return;
+      var d = dots[st.i]; d.classList.remove('run'); void d.offsetWidth; d.style.setProperty('--dwell', DWELL + 'ms'); d.classList.add('run');
+      st.timer = setTimeout(function () { show((st.i + 1) % FIND.length); }, DWELL);
+    }
+    function pause() { st.paused = true; clearTimeout(st.timer); dots.forEach(function (d) { d.classList.remove('run'); }); }
+    box.addEventListener('pointerenter', pause); box.addEventListener('focusin', pause);
+    box.addEventListener('pointerleave', function () { st.paused = false; schedule(); }); box.addEventListener('focusout', function () { st.paused = false; schedule(); });
+    box.appendChild(gfig);
+    show(0, true);
+    var grown = false;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { st.seen = es[0].isIntersecting; if (st.seen) { if (!grown) { grown = true; morph(FIND[st.i]); } schedule(); } else { pause(); st.paused = false; } }, { threshold: 0.35 }).observe(box);
+    else { st.seen = true; grown = true; morph(FIND[0], true); schedule(); }
+    return box;
   }
 
   /* =====================================================================
-     2. Bar grid: one small bar chart per metric, systems in rows (Tables 3 and 4)
+     1. Grouped bars: a few metrics side by side for every system
      ===================================================================== */
-  function barGrid(spec) {
-    var keys = spec.keys, ms = keys.map(function (k) { return MK[k]; });
-    var st = { sort: null };
-    var card = el('div', { class: 'vz-card vz-grid', style: '--n:' + ms.length });
-    var scale = {};
-    ms.forEach(function (m) { var mx = 0; SYS.forEach(function (k) { var c = val(k, m); if (c) mx = Math.max(mx, c.v + (c.ci || 0)); }); scale[m.key] = m.key === 'utmos' ? 5 : m.unit === '%' ? Math.min(100, nice(mx)) : nice(mx); });
-    function best(m) { var vs = SYS.map(function (k) { var c = val(k, m); return c ? c.v : null; }).filter(function (v) { return v != null; }); return m.lower ? Math.min.apply(null, vs) : Math.max.apply(null, vs); }
-    var B = {}; ms.forEach(function (m) { B[m.key] = best(m); });
-    function order() {
-      var rows = SYS.slice();
-      if (!st.sort) return rows;
-      var m = MK[st.sort];
-      return rows.sort(function (a, b) { var x = val(a, m), y = val(b, m); if (!x && !y) return 0; if (!x) return 1; if (!y) return -1; return m.lower ? x.v - y.v : y.v - x.v; });
-    }
-    var head = el('div', { class: 'vz-gh' });
-    head.appendChild(el('div', { class: 'vz-gc0', html: '<span>System</span>' }));
-    if (spec.groups) {
-      var gh = el('div', { class: 'vz-ggrp' });
-      head.appendChild(el('div', { class: 'vz-gc0 sp' })); // keeps the grid aligned on narrow screens
-    }
-    var hdBtns = {};
-    ms.forEach(function (m, i) {
-      var g = spec.groups ? spec.groups.filter(function (g) { return g.keys.indexOf(m.key) >= 0; })[0] : null;
-      var b = el('button', { type: 'button', class: 'vz-gch' + (g && g.keys[0] === m.key && i ? ' gs' : ''), title: 'Rank systems by this metric' });
-      b.innerHTML = (g && g.keys[0] === m.key ? '<em class="grp" style="--gc:' + g.c + '">' + g.label + '</em>' : '<em class="grp">&nbsp;</em>') +
-        '<span class="mh">' + m.html + '</span><span class="dir">' + (m.lower ? 'lower is better ↓' : 'higher is better ↑') + '</span>';
-      b.addEventListener('click', function () { st.sort = st.sort === m.key ? null : m.key; draw(true); });
-      hdBtns[m.key] = b; head.appendChild(b);
+  function gbars(spec) {
+    var SER = spec.series.map(function (x) { var m = MK[x.key]; return { m: m, fill: spec.brand ? mix('#3A3C55', x.shade || 0) : x.fill, shade: x.shade || 0, outline: x.outline, label: x.label || m.html, on: true }; });
+    function fillOf(sr, k) { return spec.brand ? mix(col(k), sr.shade) : sr.fill; }
+    var st = { ci: !!spec.ci, vals: !!spec.vals };
+    var wrap = el('div', { class: 'vz-gbars' });
+    var leg = el('div', { class: 'vz-legend', role: 'group', 'aria-label': 'Bars shown' });
+    SER.forEach(function (sr) {
+      var b = el('button', { type: 'button', class: 'on', 'aria-pressed': 'true', html: '<i class="sw' + (sr.outline ? ' ol' : '') + '" style="--c:' + sr.fill + '"></i><span>' + sr.label + '</span>' });
+      b.addEventListener('click', function () { if (sr.on && SER.filter(function (x) { return x.on; }).length === 1) return; sr.on = !sr.on; b.classList.toggle('on', sr.on); b.setAttribute('aria-pressed', String(sr.on)); draw(true); });
+      leg.appendChild(b);
     });
-    head.querySelectorAll('.sp').forEach(function (n) { n.remove(); });
-    card.appendChild(head);
-    var body = el('div', { class: 'vz-gb' }); card.appendChild(body);
-    var rowsEl = {};
-    SYS.forEach(function (k) {
-      var r = el('div', { class: 'vz-gr' });
-      r.appendChild(el('div', { class: 'vz-gc0', html: '<i class="sw" style="background:' + col(k) + '"></i><i class="lg">' + logos(k) + '</i><span class="nm">' + esc(NAME[k]) + '</span>' }));
-      ms.forEach(function (m) {
-        var c = val(k, m), sc = scale[m.key];
-        var cell = el('div', { class: 'vz-gcell' + (c ? '' : ' na') });
-        if (c) {
-          var w = Math.max(.6, c.v / sc * 100), lo = Math.max(0, c.v - (c.oneSided ? 0 : (c.ci || 0))) / sc * 100, hi = Math.min(sc, c.v + (c.ci || 0)) / sc * 100;
-          var isBest = c.v === B[m.key];
-          cell.innerHTML = '<span class="trk"><span class="bar" style="--w:' + w + '%;background:' + col(k) + '"></span>' + (c.ci ? '<span class="wh" style="left:' + lo + '%;width:' + Math.max(0, hi - lo) + '%"></span>' : '') + '</span><span class="v' + (isBest ? ' best' : '') + '">' + fmt(m, c.v).replace(/ s$/, 's') + '</span>';
-        } else cell.innerHTML = '<span class="trk"></span><span class="v">n/a</span>';
-        cell.addEventListener('pointermove', function (e) {
-          var rk = c ? SYS.filter(function (o) { var x = val(o, m); return x && (m.lower ? x.v < c.v : x.v > c.v); }).length + 1 : null;
-          showTip(sysHead(k) + ms.map(function (mm) { return row(mm.name, val(k, mm), mm, mm === m); }).join('') + '<div class="f">' + (c ? 'Rank ' + rk + ' of ' + SYS.filter(function (o) { return val(o, m); }).length + ' on ' + esc(m.name.toLowerCase()) + '.' : esc(spec.na || 'Not applicable to this system.')) + '</div>', e);
+    wrap.appendChild(el('div', { class: 'vz-ctl' }, [leg, check('95% intervals', st.ci, function (v) { st.ci = v; fig.classList.toggle('show-ci', v); }), check('Values', st.vals, function (v) { st.vals = v; fig.classList.toggle('show-vals', v); })]));
+    var fig = el('figure', { class: 'vz-card vz-bars' + (st.ci ? ' show-ci' : '') + (st.vals ? ' show-vals' : '') });
+    var W = 1000, H = 430, L = 50, Rr = 8, T = 26, B = 80, pw = W - L - Rr, ph = H - T - B;
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': spec.aria || '' });
+    fig.appendChild(svg); wrap.appendChild(fig);
+    if (spec.note) wrap.appendChild(el('p', { class: 'vz-miss', html: spec.note }));
+    function draw(again) {
+      svg.innerHTML = '';
+      var on = SER.filter(function (x) { return x.on; }), vm = yMax(on.map(function (x) { return x.m; }));
+      var Y = function (v) { return T + (1 - Math.max(0, Math.min(vm, v)) / vm) * ph; };
+      var ax = s('g', { class: 'vz-axis' }); svg.appendChild(ax);
+      ticks(0, vm, 5).forEach(function (v) { ax.appendChild(s('line', { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), class: v ? 'grid' : 'base' })); ax.appendChild(svgText(L - 10, Y(v) + 4, v + (on[0].m.unit === '%' ? '%' : ''), 'tick', 'end')); });
+      var n = ORD.length, gw = pw / n, inner = gw * (on.length > 3 ? .8 : .7), gap = 3, bw = (inner - gap * (on.length - 1)) / on.length;
+      ORD.forEach(function (k, i) {
+        var g = s('g', { class: 'sys' }), gx = L + i * gw + (gw - inner) / 2;
+        g.appendChild(s('rect', { x: L + i * gw, y: T, width: gw, height: ph + B, class: 'hitr' }));
+        on.forEach(function (sr, j) {
+          var c = val(k, sr.m), x = gx + j * (bw + gap), cx = x + bw / 2, d = (i * 45 + j * 90) + 'ms';
+          if (!c) { g.appendChild(svgText(cx, T + ph - 5, 'n/a', 'na', 'middle')); return; }
+          var y = Y(c.v), h = T + ph - y;
+          if (sr.outline) g.appendChild(s('path', { d: barPath(x + 1, y + 1, bw - 2, Math.max(0, h - 1), 3.5), class: 'bar', fill: '#fff', stroke: sr.fill, 'stroke-width': 2, style: 'transition-delay:' + d }));
+          else g.appendChild(barG(barPath(x, y, bw, h, 3.5), fillOf(sr, k), d));
+          var cg = s('g', { class: 'cig' }); whisker(cg, cx, c, Y, 0); g.appendChild(cg);
+          var t = svgText(cx, y - 6, (+c.v).toFixed(c.v < 10 ? 1 : 0), 'bv', 'middle'); g.appendChild(t);
         });
-        r.appendChild(cell);
+        xLabels(g, k, L + i * gw + gw / 2, T + ph + 10);
+        svg.appendChild(g);
+        bindSys(g, k, function () { return sysHead(k) + on.map(function (sr) { return row(sr.m.name, val(k, sr.m), sr.m); }).join('') + '<div class="f">' + esc(group(k)) + '</div>'; });
       });
-      bindSys(r, k, null); rowsEl[k] = r;
-    });
-    var ghRows = GROUPS.map(function (g) { return el('div', { class: 'vz-ggh', html: '<i>' + esc(g.label) + '</i><span>' + esc(g.mod) + '</span>' }); });
-    function draw(anim) {
-      Object.keys(hdBtns).forEach(function (k) { hdBtns[k].classList.toggle('is-sort', st.sort === k); });
-      var first = {}; if (anim && !reduce) SYS.forEach(function (k) { first[k] = rowsEl[k].getBoundingClientRect().top; });
-      body.innerHTML = '';
-      if (st.sort) order().forEach(function (k, i) { rowsEl[k].querySelector('.vz-gc0').setAttribute('data-rk', String(i + 1)); body.appendChild(rowsEl[k]); });
-      else GROUPS.forEach(function (g, gi) { body.appendChild(ghRows[gi]); g.sys.forEach(function (k) { rowsEl[k].querySelector('.vz-gc0').removeAttribute('data-rk'); body.appendChild(rowsEl[k]); }); });
-      card.classList.toggle('sorted', !!st.sort);
-      if (anim && !reduce) SYS.forEach(function (k) {
-        var dy = first[k] - rowsEl[k].getBoundingClientRect().top; if (!dy) return;
-        var n = rowsEl[k]; n.style.transition = 'none'; n.style.transform = 'translateY(' + dy + 'px)';
-        requestAnimationFrame(function () { requestAnimationFrame(function () { n.style.transition = ''; n.style.transform = ''; }); });
-      });
+      F.emit();
+      if (again) regrow(fig);
     }
     draw(false);
-    F.on(card);
-    whenSeen(card, function () {});
-    return card;
+    F.on(fig);
+    whenSeen(fig, function () {});
+    return wrap;
+  }
+
+  /* =====================================================================
+     2. Panels: one vertical bar chart per metric, same system order and colours in each
+     ===================================================================== */
+  function vpanels(spec) {
+    var ms = spec.keys.map(function (k) { return MK[k]; });
+    var st = { one: null };
+    var wrap = el('div', { class: 'vz-vp' });
+    var chips = el('div', { class: 'vz-chips', role: 'group', 'aria-label': 'Metrics shown' });
+    var allB = el('button', { type: 'button', class: 'on', text: spec.allLabel || 'All metrics' }); allB.addEventListener('click', function () { set(null); }); chips.appendChild(allB);
+    var mB = {};
+    ms.forEach(function (m) { var b = el('button', { type: 'button', html: m.html }); b.addEventListener('click', function () { set(m.key); }); mB[m.key] = b; chips.appendChild(b); });
+    wrap.appendChild(chips);
+    var grid = el('div', { class: 'vz-pgrid' }); wrap.appendChild(grid);
+    var leg = el('div', { class: 'vz-syslegend' });
+    ORD.forEach(function (k) { var b = el('span', { class: 'it', html: '<i class="sw" style="background:' + col(k) + '"></i><i class="lg">' + logos(k) + '</i>' + esc(NAME[k]) }); bindSys(b, k, null); leg.appendChild(b); });
+    wrap.appendChild(leg);
+    if (spec.note) wrap.appendChild(el('p', { class: 'vz-miss', html: spec.note }));
+    function grpOf(m) { return spec.groups ? spec.groups.filter(function (g) { return g.keys.indexOf(m.key) >= 0; })[0] : null; }
+    function panel(m, big) {
+      var p = el('div', { class: 'vz-panel' + (big ? ' big' : '') });
+      var g0 = grpOf(m);
+      var hd = el('button', { type: 'button', class: 'vz-ph', title: big ? 'Back to all metrics' : 'Enlarge this metric', html: (g0 ? '<em style="--gc:' + g0.c + '">' + g0.label + '</em>' : '') + '<b>' + m.html + '</b><span>' + esc(m.name) + ' · ' + (m.lower ? 'lower is better ↓' : 'higher is better ↑') + '</span>' });
+      hd.addEventListener('click', function () { set(big ? null : m.key); });
+      p.appendChild(hd);
+      var W = big ? 1000 : 340, H = big ? 380 : 232, L = big ? 50 : 38, Rr = 6, T = big ? 26 : 20, B = big ? 70 : 28, pw = W - L - Rr, ph = H - T - B;
+      var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': m.name + ' for each system' });
+      var vm = yMax([m]), Y = function (v) { return T + (1 - Math.max(0, Math.min(vm, v)) / vm) * ph; };
+      var ax = s('g', { class: 'vz-axis' }); svg.appendChild(ax);
+      ticks(0, vm, big ? 5 : 3).forEach(function (v) { ax.appendChild(s('line', { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), class: v ? 'grid' : 'base' })); ax.appendChild(svgText(L - 8, Y(v) + 4, String(v) + (m.unit === '%' ? '%' : m.unit === 's' ? 's' : ''), 'tick', 'end')); });
+      var n = ORD.length, gw = pw / n, bw = gw * (big ? .56 : .68);
+      var vs = ORD.map(function (k) { var c = val(k, m); return c ? c.v : null; }).filter(function (v) { return v != null; });
+      var best = m.lower ? Math.min.apply(null, vs) : Math.max.apply(null, vs);
+      ORD.forEach(function (k, i) {
+        var c = val(k, m), g = s('g', { class: 'sys' }), x = L + i * gw + (gw - bw) / 2, cx = x + bw / 2;
+        g.appendChild(s('rect', { x: L + i * gw, y: T, width: gw, height: ph + B, class: 'hitr' }));
+        if (c) {
+          var y = Y(c.v);
+          g.appendChild(barG(barPath(x, y, bw, T + ph - y, big ? 4 : 3), col(k), (i * 50) + 'ms'));
+          var cg = s('g', { class: 'cig' }); whisker(cg, cx, c, Y, 0); g.appendChild(cg);
+          if (big || c.v === best) g.appendChild(svgText(cx, Math.min(y, c.ci ? Y(c.v + c.ci) : y) - 6, fmt(m, c.v).replace(/%$/, '').replace(/ s$/, ''), 'bv' + (c.v === best ? ' best' : '') + (big ? ' all' : ''), 'middle'));
+        } else g.appendChild(svgText(cx, T + ph - 5, 'n/a', 'na', 'middle'));
+        if (big) xLabels(g, k, cx, T + ph + 10); else g.appendChild(logoImgs(k, cx, T + ph + 7, Math.min(14, (gw - 4) / Math.max(1, ((X.LOGOS && X.LOGOS[k]) || []).length) - 2)));
+        svg.appendChild(g);
+        bindSys(g, k, function () { return sysHead(k) + ms.map(function (mm) { return row(mm.name, val(k, mm), mm, mm === m); }).join('') + '<div class="f">' + (c ? 'Rank ' + (ORD.filter(function (o) { var x = val(o, m); return x && (m.lower ? x.v < c.v : x.v > c.v); }).length + 1) + ' of ' + vs.length + ' on ' + esc(m.name.toLowerCase()) + '.' : esc(spec.na || 'Not applicable to this system.')) + '</div>'; });
+      });
+      p.appendChild(svg);
+      return p;
+    }
+    function set(one) {
+      st.one = one;
+      allB.classList.toggle('on', !one); ms.forEach(function (m) { mB[m.key].classList.toggle('on', one === m.key); });
+      grid.innerHTML = ''; grid.classList.toggle('one', !!one); grid.style.setProperty('--cols', spec.cols || Math.min(ms.length, 4));
+      (one ? [MK[one]] : ms).forEach(function (m) { grid.appendChild(panel(m, !!one)); });
+      F.emit(); refade(grid); regrow(grid);
+    }
+    grid.style.setProperty('--cols', spec.cols || Math.min(ms.length, 4));
+    ms.forEach(function (m) { grid.appendChild(panel(m, false)); });
+    F.on(wrap);
+    whenSeen(grid, function () {});
+    return wrap;
+  }
+
+  /* =====================================================================
+     3. One bar chart, one metric at a time: chips to choose, or let it rotate
+     ===================================================================== */
+  function rotbar(spec) {
+    var ms = spec.keys.map(function (k) { return MK[k]; });
+    var st = { i: 0, auto: !reduce, paused: false, seen: false, timer: null };
+    var DWELL = spec.every || 2000;
+    var wrap = el('div', { class: 'vz-rot' });
+    var chips = el('div', { class: 'vz-chips vz-rchips', role: 'tablist', 'aria-label': 'Metric' });
+    var cB = ms.map(function (m, i) {
+      var gr = spec.groups && spec.groups.filter(function (g) { return g.keys[0] === m.key; })[0];
+      if (gr) chips.appendChild(el('span', { class: 'vz-cgrp', style: 'color:' + gr.c, text: gr.label }));
+      var b = el('button', { type: 'button', role: 'tab', html: '<span>' + (spec.short && spec.short[m.key] || m.html) + '</span><i class="prog"></i>' });
+      b.addEventListener('click', function () { stop(); go(i); });
+      chips.appendChild(b); return b;
+    });
+    var play = el('button', { type: 'button', class: 'vz-play', title: 'Pause the rotation' });
+    play.addEventListener('click', function () { if (st.auto) stop(); else { st.auto = true; play.classList.remove('off'); play.title = 'Pause the rotation'; schedule(); } });
+    wrap.appendChild(el('div', { class: 'vz-ctl' }, [chips, reduce ? null : play].filter(Boolean)));
+    var cap = el('p', { class: 'vz-rcap' }); wrap.appendChild(cap);
+    var fig = el('figure', { class: 'vz-card vz-bars vz-rfig2' });
+    var W = 1000, H = 400, L = 54, Rr = 8, T = 30, B = 76, pw = W - L - Rr, ph = H - T - B;
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
+    var ax = s('g', { class: 'vz-axis' }), gB = s('g');
+    svg.appendChild(ax); svg.appendChild(gB); fig.appendChild(svg); wrap.appendChild(fig);
+    if (spec.note) wrap.appendChild(el('p', { class: 'vz-miss', html: spec.note }));
+    var n = ORD.length, gw = pw / n, bw = gw * .56, G = {};
+    ORD.forEach(function (k, i) {
+      var g = s('g', { class: 'sys' }), x = L + i * gw + (gw - bw) / 2;
+      g.appendChild(s('rect', { x: L + i * gw, y: T, width: gw, height: ph + B, class: 'hitr' }));
+      var bar = barG('', col(k), 0, 0, 'mbar'), ci = s('path', { class: 'ci' }), bv = svgText(x + bw / 2, 0, '', 'bv all', 'middle'), na = svgText(x + bw / 2, T + ph - 6, 'n/a', 'na', 'middle');
+      g.appendChild(bar); g.appendChild(ci); g.appendChild(bv); g.appendChild(na);
+      xLabels(g, k, x + bw / 2, T + ph + 10);
+      gB.appendChild(g);
+      G[k] = { g: g, x: x, bar: bar, ci: ci, bv: bv, na: na, cur: { v: 0, lo: 0, hi: 0 } };
+      bindSys(g, k, function () { var m = ms[st.i], c = val(k, m); return sysHead(k) + ms.map(function (mm, j) { return row(mm.name, val(k, mm), mm, j === st.i); }).join('') + '<div class="f">' + (c ? '' : esc(spec.na || 'Not applicable to this system.')) + esc(group(k)) + '</div>'; });
+    });
+    function go(i, first) {
+      st.i = i; var m = ms[i];
+      cB.forEach(function (b, j) { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', String(j === i)); b.classList.remove('run'); });
+      cap.innerHTML = '<b>' + esc(m.name) + '</b> · ' + (m.lower ? 'lower is better ↓' : 'higher is better ↑') + (spec.desc && spec.desc[m.key] ? ' · ' + spec.desc[m.key] : '');
+      svg.setAttribute('aria-label', m.name + ' for each system');
+      var vm = yMax([m]), Y = function (v) { return T + (1 - Math.max(0, Math.min(vm, v)) / vm) * ph; };
+      ax.innerHTML = ''; refade(ax);
+      ticks(0, vm, 5).forEach(function (v) { ax.appendChild(s('line', { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), class: v ? 'grid' : 'base' })); ax.appendChild(svgText(L - 10, Y(v) + 4, String(v) + (m.unit === '%' ? '%' : m.unit === 's' ? ' s' : ''), 'tick', 'end')); });
+      var vs = ORD.map(function (k) { var c = val(k, m); return c ? c.v : null; }).filter(function (v) { return v != null; });
+      var best = m.lower ? Math.min.apply(null, vs) : Math.max.apply(null, vs);
+      var from = {}, to = {};
+      ORD.forEach(function (k) {
+        var c = val(k, m), o = G[k];
+        from[k] = o.cur;
+        to[k] = c ? { v: c.v, y: Y(c.v), lo: c.ci ? Y(c.oneSided ? c.v : Math.max(0, c.v - c.ci)) : null, hi: c.ci ? Y(c.v + c.ci) : null } : { v: 0, y: T + ph, lo: null, hi: null };
+        if (from[k].y == null) from[k] = { v: 0, y: T + ph, lo: null, hi: null };
+        o.na.style.opacity = c ? '0' : '1';
+        o.bv.classList.toggle('best', !!c && c.v === best);
+        o.bv.style.opacity = c ? '' : '0';
+      });
+      tween(first ? 1000 : 650, function (e) {
+        ORD.forEach(function (k) {
+          var f = from[k], t = to[k], o = G[k], y = f.y + (t.y - f.y) * e, v = f.v + (t.v - f.v) * e;
+          o.bar.setD(barPath(o.x, y, bw, T + ph - y, 4));
+          var cx = o.x + bw / 2;
+          if (t.hi != null) { var hi = (f.hi != null ? f.hi : f.y) + (t.hi - (f.hi != null ? f.hi : f.y)) * e, lo = (f.lo != null ? f.lo : f.y) + (t.lo - (f.lo != null ? f.lo : f.y)) * e; o.ci.setAttribute('d', 'M' + cx + ',' + lo + 'V' + hi + 'M' + (cx - 3.5) + ',' + hi + 'H' + (cx + 3.5) + 'M' + (cx - 3.5) + ',' + lo + 'H' + (cx + 3.5)); o.ci.style.opacity = e; }
+          else o.ci.style.opacity = 1 - e;
+          o.bv.setAttribute('y', Math.min(y, t.hi != null ? (f.hi != null ? f.hi : f.y) + (t.hi - (f.hi != null ? f.hi : f.y)) * e : y) - 7);
+          o.bv.textContent = (+v).toFixed(m.dp != null ? m.dp : 1);
+        });
+      }, function () { ORD.forEach(function (k) { G[k].cur = to[k]; }); });
+      F.emit();
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(st.timer);
+      if (!st.auto || !st.seen || st.paused) return;
+      var b = cB[st.i]; b.classList.remove('run'); void b.offsetWidth; b.style.setProperty('--dwell', DWELL + 'ms'); b.classList.add('run');
+      st.timer = setTimeout(function () { go((st.i + 1) % ms.length); }, DWELL);
+    }
+    function stop() { st.auto = false; clearTimeout(st.timer); cB.forEach(function (b) { b.classList.remove('run'); }); play.classList.add('off'); play.title = 'Rotate through the metrics'; }
+    // pause while the reader is on the chart, and whenever it is off screen
+    fig.addEventListener('pointerenter', function () { st.paused = true; clearTimeout(st.timer); cB.forEach(function (b) { b.classList.remove('run'); }); });
+    fig.addEventListener('pointerleave', function () { st.paused = false; schedule(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var vis = es[0].isIntersecting; if (vis && !st.seen) { st.seen = true; go(st.i, true); } else if (vis) { st.seen = true; schedule(); } else { st.seen = false; clearTimeout(st.timer); cB.forEach(function (b) { b.classList.remove('run'); }); } }, { threshold: 0.35 }).observe(fig);
+    else { st.seen = true; go(0, true); }
+    F.on(fig);
+    return wrap;
   }
 
   /* =====================================================================
@@ -220,18 +479,18 @@ window.DWO_LBVIZ = function (X) {
      ===================================================================== */
   function scatter() {
     var PRE = [
+      { x: 'visualPositive', y: 'ptask1', t: 'Seeing vs task success' },
+      { x: 'audioUser', y: 'ptask1', t: 'Hearing vs task success' },
+      { x: 'audioUser', y: 'visualPositive', t: 'Hearing vs seeing' },
       { x: 'latency', y: 'ptask1', t: 'Task success vs latency' },
       { x: 'visualPositive', y: 'visualDistractor', t: 'Acting on cues vs ignoring distractors' },
-      { x: 'visualAll', y: 'audioAll', t: 'Seeing vs hearing' },
       { x: 'tor2', y: 'ptask1', t: 'Turn-taking vs task success' },
-      { x: 'easy', y: 'hard', t: 'Easy vs hard tasks' },
-      { x: 'ptask1', y: 'ptask3', t: 'One run vs best of three' }
+      { x: 'easy', y: 'hard', t: 'Easy vs hard tasks' }
     ];
-    /* the three headline metrics, one click each; everything else sits under More metrics */
-    var KEY = [{ k: 'ptask1', t: 'Task success (' + PTH + '@1)' }, { k: 'visualPositive', t: 'Visual positive cues' }, { k: 'audioUser', t: 'User speech cues' }];
+    /* any metric on either axis; the suggested pairs start from the headline numbers */
     var st = { x: 'visualPositive', y: 'ptask1' };
     var wrap = el('div', { class: 'vz-sc' });
-    var FAMS = [['stage', 'Task success'], ['conv', 'Conversation'], ['cue', 'Cue handling'], ['world', 'Per world'], ['diff', 'By difficulty']];
+    var FAMS = [['stage', 'Task success'], ['cue', 'Cue handling'], ['conv', 'Conversation quality'], ['world', 'Per world'], ['diff', 'By difficulty']];
     function sel(axis) {
       var sl = el('select', { 'aria-label': axis.toUpperCase() + ' axis metric' });
       FAMS.forEach(function (f) { var og = el('optgroup', { label: f[1] }); MET.filter(function (m) { return m.fam === f[0]; }).forEach(function (m) { og.appendChild(el('option', { value: m.key, text: m.name + (m.lower ? ' (lower is better)' : '') })); }); sl.appendChild(og); });
@@ -239,27 +498,14 @@ window.DWO_LBVIZ = function (X) {
       return sl;
     }
     var sx = sel('x'), sy = sel('y');
+    sx.value = st.x; sy.value = st.y;
     var swap = el('button', { type: 'button', class: 'vz-swap', title: 'Swap the axes', html: '⇄' });
     swap.addEventListener('click', function () { var t = st.x; st.x = st.y; st.y = t; draw(); });
     var chips = el('div', { class: 'vz-chips', role: 'group', 'aria-label': 'Suggested comparisons' });
     PRE.forEach(function (p) { var b = el('button', { type: 'button', text: p.t }); b.addEventListener('click', function () { st.x = p.x; st.y = p.y; draw(); }); p.b = b; chips.appendChild(b); });
-    function keyRow(axis) {
-      var r = el('div', { class: 'vz-seg', role: 'group', 'aria-label': axis.toUpperCase() + ' axis' });
-      KEY.forEach(function (q) { var b = el('button', { type: 'button', html: q.t }); b.addEventListener('click', function () { var o = axis === 'x' ? 'y' : 'x'; if (st[o] === q.k) st[o] = st[axis]; st[axis] = q.k; draw(); }); q[axis] = b; r.appendChild(b); });
-      return r;
-    }
-    var kx = keyRow('x'), ky = keyRow('y');
-    var kswap = el('button', { type: 'button', class: 'vz-swap', title: 'Swap the axes', html: '\u21c5' });
-    kswap.addEventListener('click', function () { var t = st.x; st.x = st.y; st.y = t; draw(); });
-    wrap.appendChild(el('div', { class: 'vz-keys' }, [
-      el('div', { class: 'vz-krow' }, [el('span', { class: 'vz-kl', text: 'Y axis' }), ky]),
-      kswap,
-      el('div', { class: 'vz-krow' }, [el('span', { class: 'vz-kl', text: 'X axis' }), kx])]));
-    var more = el('details', { class: 'vz-more' });
-    more.appendChild(el('summary', { text: 'More metrics: conversation, worlds, difficulty' }));
-    more.appendChild(el('div', { class: 'vz-ctl' }, [el('label', {}, [el('span', { text: 'Y axis' }), sy]), swap, el('label', {}, [el('span', { text: 'X axis' }), sx])]));
-    more.appendChild(chips);
-    wrap.appendChild(more);
+    wrap.appendChild(el('div', { class: 'vz-ctl vz-axes' }, [el('label', {}, [el('span', { text: 'Y axis' }), sy]), swap, el('label', {}, [el('span', { text: 'X axis' }), sx])]));
+    wrap.appendChild(el('p', { class: 'vz-kl vz-sugg', text: 'Suggested comparisons' }));
+    wrap.appendChild(chips);
     var fig = el('figure', { class: 'vz-card' });
     var W = 1000, H = 520, L = 74, Rr = 34, T = 26, B = 70, pw = W - L - Rr, ph = H - T - B;
     var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
@@ -269,7 +515,7 @@ window.DWO_LBVIZ = function (X) {
     wrap.appendChild(fig);
     var P = {};
     SYS.forEach(function (k) {
-      var g = s('g', { class: 'pt' });
+      var g = s('g', { class: 'pt', style: 'display:none' });
       g.appendChild(s('line', { class: 'wx', stroke: col(k) })); g.appendChild(s('line', { class: 'wy', stroke: col(k) }));
       g.appendChild(s('line', { class: 'lead', stroke: col(k) }));
       g.appendChild(s('circle', { r: 18, class: 'hitc' }));
@@ -289,7 +535,6 @@ window.DWO_LBVIZ = function (X) {
     function draw() {
       sx.value = st.x; sy.value = st.y;
       PRE.forEach(function (p) { p.b.classList.toggle('on', p.x === st.x && p.y === st.y); });
-      KEY.forEach(function (q) { q.x.classList.toggle('on', st.x === q.k); q.y.classList.toggle('on', st.y === q.k); });
       var mx = MK[st.x], my = MK[st.y];
       var ks = SYS.filter(function (k) { return val(k, mx) && val(k, my); });
       var out = SYS.filter(function (k) { return ks.indexOf(k) < 0; });
@@ -349,80 +594,182 @@ window.DWO_LBVIZ = function (X) {
   }
 
   /* =====================================================================
-     4. Per world: rank (or value) across the five worlds (Table 5)
+     4. Per world: grouped bars, world by world, with each system's rank alongside
      ===================================================================== */
-  function bump() {
+  function worlds() {
     var WS = R.meta.worlds, n = SYS.length;
-    var st = { mode: 'rank', vals: false };
-    var W = 1000, H = 470, L = 176, Rr = 176, T = 64, B = 26, pw = W - L - Rr, ph = H - T - B;
-    var xs = function (i) { return L + i / (WS.length - 1) * pw; };
+    var on = {}; SYS.forEach(function (k) { on[k] = true; });
+    var wrap = el('div', { class: 'vz-worlds' });
+    var leg = el('div', { class: 'vz-legend vz-wleg', role: 'group', 'aria-label': 'Systems shown' });
+    var lb = {};
+    ORD.forEach(function (k) {
+      var b = el('button', { type: 'button', class: 'on', 'aria-pressed': 'true', html: '<i class="sw" style="--c:' + col(k) + '"></i><i class="lg">' + logos(k) + '</i><span>' + esc(NAME[k]) + '</span>' });
+      b.addEventListener('click', function () { if (on[k] && ORD.filter(function (x) { return on[x]; }).length === 1) return; on[k] = !on[k]; b.classList.toggle('on', on[k]); b.setAttribute('aria-pressed', String(on[k])); drawBars(true); });
+      b.addEventListener('pointerenter', function () { if (on[k]) { F.hov = k; F.emit(); } });
+      b.addEventListener('pointerleave', function () { F.hov = null; F.emit(); });
+      lb[k] = b; leg.appendChild(b);
+    });
+    var quick = el('div', { class: 'vz-chips vz-wq' });
+    [['All nine', function () { return true; }], ['Top four', function (k) { return ORD.indexOf(k) < 4; }], ['Speech systems', function (k) { return k !== 'tv'; }], ['Full-duplex', function (k) { return ['geminilive', 'gptlive', 'gander', 'venus', 'duplexomni'].indexOf(k) >= 0; }]].forEach(function (q) {
+      var b = el('button', { type: 'button', text: q[0] });
+      b.addEventListener('click', function () { ORD.forEach(function (k) { on[k] = q[1](k); lb[k].classList.toggle('on', on[k]); lb[k].setAttribute('aria-pressed', String(on[k])); }); drawBars(true); });
+      quick.appendChild(b);
+    });
+    wrap.appendChild(leg); wrap.appendChild(quick);
+    var row2 = el('div', { class: 'vz-wrow' }); wrap.appendChild(row2);
+
+    /* the bars */
+    var fb = el('figure', { class: 'vz-card vz-bars' });
+    var W = 1000, H = 470, L = 50, Rr = 8, T = 24, B = 94, pw = W - L - Rr, ph = H - T - B;
+    var sb = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Task success of each system, grouped by world.' });
+    fb.appendChild(sb); row2.appendChild(fb);
+    var max = 0; SYS.forEach(function (k) { WS.forEach(function (w) { var c = R.perWorld.rows[k][w.key]; if (c) max = Math.max(max, c.v); }); });
+    var vm = Math.ceil(max / 10) * 10, Y = function (v) { return T + (1 - Math.max(0, v) / vm) * ph; };
+    function wTip(k, w) {
+      return function () {
+        var cv = R.perWorld.rows[k][w.key];
+        return sysHead(k) + WS.map(function (x) { var c = R.perWorld.rows[k][x.key]; return '<div class="r' + (x === w ? ' on' : '') + '"><i style="background:transparent"></i><span>' + esc(x.label) + (c && c.reduced ? '*' : '') + '</span><b>' + (c ? c.v.toFixed(1) + '%' : 'n/a') + '</b><span>#' + rank[k][x.key] + '</span></div>'; }).join('') +
+          '<div class="f">' + (cv && cv.reduced ? '* ' + w.label + ': averaged over the ' + cv.n + ' of ' + w.n + ' tasks with a valid run.' : 'Rank among all nine systems in each world.') + '</div>';
+      };
+    }
+    var focus = null, built = null, geo = null, yv = { vm: vm };
+    function build() {
+      sb.innerHTML = '';
+      var ax = s('g', { class: 'vz-axis' }), grid = s('g'); ax.appendChild(grid); sb.appendChild(ax);
+      var ks = ORD.filter(function (k) { return on[k]; }), gs = {}, items = [], heads = [], seps = [];
+      ks.forEach(function (k) { gs[k] = s('g', { class: 'sys' }); });
+      WS.forEach(function (w, wi) {
+        if (wi) { var sp = s('line', { y1: T, y2: T + ph, class: 'sep' }); ax.appendChild(sp); seps.push(sp); }
+        var fo = s('foreignObject', { y: T + ph + 30, height: 52 });
+        fo.innerHTML = '<div xmlns="http://www.w3.org/1999/xhtml" class="vz-wh"><span class="ic">' + (X.WSYM[w.key] || '') + '</span><b>' + esc(w.label) + '</b><span>' + w.n + ' tasks</span></div>';
+        ax.appendChild(fo); heads.push(fo);
+        ks.forEach(function (k, j) {
+          var c = R.perWorld.rows[k][w.key], g = gs[k], it = { wi: wi, j: j, k: k, c: c };
+          it.hit = s('rect', { y: T, height: ph, class: 'hitr' }); g.appendChild(it.hit);
+          if (c) { it.bar = barG('', col(k), (wi * 90 + j * 35) + 'ms', w.key); g.appendChild(it.bar); it.t = svgText(0, 0, '', 'bv', 'middle'); g.appendChild(it.t); }
+          var lf = ((X.LOGOS && X.LOGOS[k]) || [])[0];
+          if (lf) { it.img = s('image', { href: 'img/logos/' + lf + '.webp' }); g.appendChild(it.img); }
+          it.hit.addEventListener('pointermove', function (e) { showTip(wTip(k, w)(), e); });
+          items.push(it);
+        });
+      });
+      ks.forEach(function (k) { sb.appendChild(gs[k]); bindSys(gs[k], k, null); });
+      built = { ax: ax, grid: grid, ks: ks, items: items, heads: heads, seps: seps };
+      F.emit();
+    }
+    function target(f) {   // where each world sits: all side by side, or one filling the plot
+      var gw = pw / WS.length;
+      return WS.map(function (w, wi) { return f == null ? { x: L + wi * gw, w: gw } : wi === f ? { x: L, w: pw } : wi < f ? { x: L, w: 0 } : { x: W - Rr, w: 0 }; });
+    }
+    function vmFor(f) {
+      if (f == null) return vm;
+      var m = 0; ORD.forEach(function (k) { var c = R.perWorld.rows[k][WS[f].key]; if (c) m = Math.max(m, c.v); });
+      return Math.max(10, Math.ceil(m * 1.1 / 10) * 10);
+    }
+    function axis(v1) {
+      var gr = built.grid; gr.innerHTML = ''; refade(gr);
+      var Yv = function (v) { return T + (1 - v / v1) * ph; };
+      ticks(0, v1, 5).forEach(function (v) { gr.appendChild(s('line', { x1: L, x2: W - Rr, y1: Yv(v), y2: Yv(v), class: v ? 'grid' : 'base' })); gr.appendChild(svgText(L - 10, Yv(v) + 4, v + '%', 'tick', 'end')); });
+    }
+    function paint(G, v, mo) {
+      var n = built.ks.length, Yv = function (x) { return T + (1 - Math.max(0, Math.min(v, x)) / v) * ph; };
+      built.heads.forEach(function (fo, wi) { var g = G[wi]; fo.setAttribute('y', T + ph + 30 + (g.w > pw * .6 ? 8 : 0)); fo.setAttribute('x', g.x); fo.setAttribute('width', Math.max(1, g.w)); fo.style.opacity = Math.min(1, g.w / 120); });
+      built.seps.forEach(function (sp, i) { var x = G[i + 1].x; sp.setAttribute('x1', x); sp.setAttribute('x2', x); sp.style.opacity = focus == null || G[i + 1].w > 1 || G[i].w > 1 ? Math.min(1, Math.min(G[i].w, G[i + 1].w) / 60) : 0; });
+      built.items.forEach(function (it) {
+        var g = G[it.wi], inner = g.w * .86, gap = Math.min(10, inner * .012 + (n > 6 ? 1.5 : 3)), bw = Math.min(84, Math.max(0, (inner - gap * (n - 1)) / n));
+        var span = n * bw + (n - 1) * gap, x = g.x + (g.w - span) / 2 + it.j * (bw + gap), big = g.w > pw * .6;
+        it.hit.setAttribute('x', x - gap / 2); it.hit.setAttribute('width', Math.max(0, bw + gap));
+        if (it.bar) {
+          var vv = it.c.v;
+          if (mo && it.wi === mo.wi) { var pc = R.perWorld.rows[it.k][WS[mo.from].key]; vv = (pc ? pc.v : 0) + (it.c.v - (pc ? pc.v : 0)) * mo.e; }
+          var y = Yv(vv), r = WS[it.wi].key === 'minecraft' ? 0 : Math.min(big ? 6 : 3, bw / 3);
+          it.bar.setD(bw > .3 ? barPath(x, y, bw, T + ph - y, r) : '');
+          it.t.setAttribute('x', x + bw / 2); it.t.setAttribute('y', y - 6);
+          it.t.textContent = big ? vv.toFixed(1) : vv >= 10 ? Math.round(vv) : vv.toFixed(1);
+          it.t.style.display = 'none';
+        }
+        if (it.img) { var lz = Math.max(0, Math.min(big ? 24 : 15, bw + gap - 1)); it.img.setAttribute('x', x + bw / 2 - lz / 2); it.img.setAttribute('y', T + ph + 6); it.img.setAttribute('width', lz); it.img.setAttribute('height', lz); }
+      });
+    }
+    function place(f, instant) {
+      var prev = focus; focus = f;
+      var to = target(f), from = geo || to, v0 = yv.vm, v1 = vmFor(f);
+      axis(v1);
+      wcB.forEach(function (b, i) { var on2 = (i === 0 && f == null) || i - 1 === f; b.classList.toggle('on', on2); b.setAttribute('aria-selected', String(on2)); });
+      band.style.opacity = f == null ? 0 : 1; if (f != null) band.setAttribute('x', rx(f) - 20);
+      fr.classList.toggle('foc', f != null);
+      Array.prototype.forEach.call(sr.querySelectorAll('.nd'), function (nd) { nd.classList.toggle('dim', f != null && +nd.getAttribute('data-w') !== f); });
+      sb.setAttribute('aria-label', f == null ? 'Task success of each system, grouped by world.' : 'Task success of each system in ' + WS[f].label + '.');
+      if (prev != null && f != null && prev !== f && !instant) {   // world to world: bars stay put, only heights move
+        geo = to;
+        tween(800, function (e) { yv.vm = v0 + (v1 - v0) * e; paint(to, yv.vm, { wi: f, from: prev, e: e }); });
+        return;
+      }
+      tween(instant ? 0 : 900, function (e) {
+        var G = to.map(function (t, i) { return { x: from[i].x + (t.x - from[i].x) * e, w: from[i].w + (t.w - from[i].w) * e }; });
+        yv.vm = v0 + (v1 - v0) * e; geo = G; paint(G, yv.vm);
+      });
+    }
+    function drawBars(again) { build(); place(focus, true); if (again) regrow(fb); }
+
+    /* world chips: all, or one world at a time; they step through on their own */
+    var wst = { auto: !reduce, seen: false, paused: false, timer: null };
+    var wchips = el('div', { class: 'vz-chips vz-rchips vz-wchips', role: 'tablist', 'aria-label': 'World' });
+    var wcB = [null].concat(WS.map(function (w, i) { return i; })).map(function (f) {
+      var w = f == null ? null : WS[f];
+      var b = el('button', { type: 'button', role: 'tab', html: '<span>' + (w ? '<i class="wi">' + (X.WSYM[w.key] || '') + '</i>' + esc(w.label) : 'All worlds') + '</span><i class="prog"></i>' });
+      b.addEventListener('click', function () { wstop(); place(f); });
+      wchips.appendChild(b); return b;
+    });
+    var wplay = el('button', { type: 'button', class: 'vz-play', title: 'Pause the tour' });
+    wplay.addEventListener('click', function () { if (wst.auto) wstop(); else { wst.auto = true; wplay.classList.remove('off'); wplay.title = 'Pause the tour'; wsched(); } });
+    wrap.insertBefore(el('div', { class: 'vz-ctl' }, [wchips, reduce ? null : wplay].filter(Boolean)), leg);
+    function cur() { return focus == null ? 0 : focus + 1; }
+    function wsched() {
+      clearTimeout(wst.timer);
+      wcB.forEach(function (b) { b.classList.remove('run'); });
+      if (!wst.auto || !wst.seen || wst.paused) return;
+      var d = focus == null ? 3600 : 2800, b = wcB[cur()]; void b.offsetWidth; b.style.setProperty('--dwell', d + 'ms'); b.classList.add('run');
+      wst.timer = setTimeout(function () { var nx = (cur() + 1) % wcB.length; place(nx === 0 ? null : nx - 1); wsched(); }, d);
+    }
+    function wstop() { wst.auto = false; clearTimeout(wst.timer); wcB.forEach(function (b) { b.classList.remove('run'); }); wplay.classList.add('off'); wplay.title = 'Tour the worlds'; }
+    row2.addEventListener('pointerenter', function () { wst.paused = true; wsched(); });
+    row2.addEventListener('pointerleave', function () { wst.paused = false; wsched(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { wst.seen = es[0].isIntersecting; wsched(); }, { threshold: 0.35 }).observe(fb);
+
+    /* the ranks */
     var rank = {};
     WS.forEach(function (w) {
-      var o = SYS.slice().sort(function (a, b) { var x = R.perWorld.rows[a][w.key], y = R.perWorld.rows[b][w.key]; var d = (y ? y.v : -1) - (x ? x.v : -1); return d || R.main.rows[b].ptask1.v - R.main.rows[a].ptask1.v; });
-      o.forEach(function (k, i) { (rank[k] = rank[k] || {})[w.key] = i + 1; });
+      SYS.slice().sort(function (a, b) { var x = R.perWorld.rows[a][w.key], y = R.perWorld.rows[b][w.key]; return ((y ? y.v : -1) - (x ? x.v : -1)) || (R.main.rows[b].ptask1.v - R.main.rows[a].ptask1.v); })
+        .forEach(function (k, i) { (rank[k] = rank[k] || {})[w.key] = i + 1; });
     });
-    var vmax = 0; SYS.forEach(function (k) { WS.forEach(function (w) { var c = R.perWorld.rows[k][w.key]; if (c) vmax = Math.max(vmax, c.v); }); });
-    vmax = Math.ceil(vmax / 10) * 10;
-    function Y(k, w) { if (st.mode === 'rank') return T + (rank[k][w.key] - 1) / (n - 1) * ph; var c = R.perWorld.rows[k][w.key]; return T + (1 - (c ? c.v : 0) / vmax) * ph; }
-    var wrap = el('div', { class: 'vz-bump' });
-    var seg = el('div', { class: 'vz-seg', role: 'group', 'aria-label': 'Vertical position' });
-    [['rank', 'Rank in each world'], ['value', 'Task success (%)']].forEach(function (m) { var b = el('button', { type: 'button', text: m[1] }); b.addEventListener('click', function () { if (st.mode !== m[0]) { st.mode = m[0]; draw(true); } }); m.b = b; seg.appendChild(b); m.k = m[0]; seg[m[0]] = b; });
-    var vb = el('input', { type: 'checkbox' }); vb.addEventListener('change', function () { st.vals = vb.checked; fig.classList.toggle('show-vals', st.vals); });
-    wrap.appendChild(el('div', { class: 'vz-ctl' }, [seg, el('label', { class: 'lbx-chk is-ci' }, [vb, el('span', { text: 'Values on the points' })])]));
-    var fig = el('figure', { class: 'vz-card' });
-    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Each system’s task success rank in each of the five worlds.' });
-    var gAx = s('g', { class: 'vz-axis' }), gL = s('g');
-    svg.appendChild(gAx); svg.appendChild(gL); fig.appendChild(svg); wrap.appendChild(fig);
+    var fr = el('figure', { class: 'vz-card vz-ranks' });
+    var RW = 470, RH = 462, RL = 34, RR = 150, RT = 24, RB = 64, rpw = RW - RL - RR, rph = RH - RT - RB;
+    var sr = s('svg', { viewBox: '0 0 ' + RW + ' ' + RH, role: 'img', 'aria-label': 'Each system’s rank in each world, connected across worlds.' });
+    fr.appendChild(el('p', { class: 'vz-kl vz-rk', text: 'Rank in each world' }));
+    fr.appendChild(sr); row2.appendChild(fr);
+    var rx = function (i) { return RL + i / (WS.length - 1) * rpw; }, ry = function (r) { return RT + (r - 1) / (n - 1) * rph; };
+    var band = s('rect', { y: RT - 14, width: 40, height: rph + 28, rx: 10, class: 'wband' }); sr.appendChild(band);
+    var rax = s('g', { class: 'vz-axis' }); sr.appendChild(rax);
+    for (var r = 1; r <= n; r++) { rax.appendChild(s('line', { x1: rx(0), x2: rx(WS.length - 1), y1: ry(r), y2: ry(r), class: 'grid' })); rax.appendChild(svgText(RL - 12, ry(r) + 4, '#' + r, 'tick', 'end')); }
     WS.forEach(function (w, i) {
-      gAx.appendChild(s('line', { x1: xs(i), x2: xs(i), y1: T - 12, y2: T + ph + 8, class: 'col' }));
-      var fo = s('foreignObject', { x: xs(i) - 80, y: 0, width: 160, height: 46 });
-      fo.innerHTML = '<div xmlns="http://www.w3.org/1999/xhtml" class="vz-wh"><span class="ic">' + (X.WSYM[w.key] || '') + '</span><b>' + esc(w.label) + '</b><span>' + w.n + ' tasks</span></div>';
-      gAx.appendChild(fo);
+      var fo = s('foreignObject', { x: rx(i) - 16, y: RT + rph + 12, width: 32, height: 28 });
+      fo.innerHTML = '<div xmlns="http://www.w3.org/1999/xhtml" class="vz-wh sm" title="' + esc(w.label) + '"><span class="ic">' + (X.WSYM[w.key] || '') + '</span></div>';
+      rax.appendChild(fo);
     });
-    var yAx = s('g', { class: 'vz-axis' }); svg.insertBefore(yAx, gL);
-    var G = {};
-    SYS.forEach(function (k, i) {
-      var g = s('g', { class: 'sys' }), c = col(k);
-      g.appendChild(s('path', { class: 'ln', stroke: c, pathLength: 1, style: 'transition-delay:' + (i * 60) + 'ms' }));
-      g.appendChild(s('path', { class: 'hit' }));
-      var nodes = WS.map(function (w) {
-        var nd = s('g', { class: 'nd' });
-        nd.appendChild(s('circle', { r: 11, fill: c }));
-        var cv = R.perWorld.rows[k][w.key], t = s('text', { 'text-anchor': 'middle', y: 3.6, class: 'nv' }); t.textContent = cv ? (cv.v >= 10 ? Math.round(cv.v) : cv.v.toFixed(1)) : '–'; nd.appendChild(t);
-        g.appendChild(nd); return nd;
-      });
-      var l0 = svgText(0, 0, esc(NAME[k]), 'nm', 'end'), l1 = svgText(0, 0, esc(NAME[k]), 'nm', 'start');
-      g.appendChild(l0); g.appendChild(l1);
-      gL.appendChild(g);
-      G[k] = { g: g, nodes: nodes, l0: l0, l1: l1, cur: null };
-      bindSys(g, k, function () { return sysHead(k) + WS.map(function (w) { var cv = R.perWorld.rows[k][w.key]; return '<div class="r"><i style="background:transparent"></i><span>' + esc(w.label) + (cv && cv.reduced ? '*' : '') + '</span><b>' + (cv ? cv.v.toFixed(1) + '%' : 'n/a') + '</b><span>#' + rank[k][w.key] + '</span></div>'; }).join('') + '<div class="f">' + (WS.some(function (w) { var cv = R.perWorld.rows[k][w.key]; return cv && cv.reduced; }) ? '* averaged over the tasks with a valid run (' + WS.filter(function (w) { var cv = R.perWorld.rows[k][w.key]; return cv && cv.reduced; }).map(function (w) { return R.perWorld.rows[k][w.key].n + ' of ' + w.n + ' in ' + w.label; }).join(', ') + ').' : 'Rank 1 is the best in that world.') + '</div>'; });
+    ORD.forEach(function (k, i) {
+      var g = s('g', { class: 'sys rk' }), c = col(k), ys = WS.map(function (w) { return ry(rank[k][w.key]); });
+      var d = 'M' + rx(0) + ',' + ys[0]; for (var j = 1; j < ys.length; j++) { var x0 = rx(j - 1), x1 = rx(j), m = (x1 - x0) / 2; d += 'C' + (x0 + m) + ',' + ys[j - 1] + ' ' + (x1 - m) + ',' + ys[j] + ' ' + x1 + ',' + ys[j]; }
+      g.appendChild(s('path', { d: d, class: 'ln', stroke: c, pathLength: 1, style: 'transition-delay:' + (i * 70) + 'ms' }));
+      g.appendChild(s('path', { d: d, class: 'hit' }));
+      ys.forEach(function (y, j) { g.appendChild(s('circle', { cx: rx(j), cy: y, r: 5, fill: c, class: 'nd', 'data-w': j, style: 'transition-delay:' + (500 + j * 90) + 'ms' })); });
+      var t = svgText(rx(WS.length - 1) + 12, ys[ys.length - 1] + 4.5, esc(NAME[k]), 'nm'); g.appendChild(t);
+      sr.appendChild(g);
+      bindSys(g, k, wTip(k, WS[0]));
     });
-    function path(ys) { var d = 'M' + xs(0) + ',' + ys[0]; for (var i = 1; i < ys.length; i++) { var x0 = xs(i - 1), x1 = xs(i), m = (x1 - x0) * .5; d += 'C' + (x0 + m) + ',' + ys[i - 1] + ' ' + (x1 - m) + ',' + ys[i] + ' ' + x1 + ',' + ys[i]; } return d; }
-    function draw(anim) {
-      seg.rank.classList.toggle('on', st.mode === 'rank'); seg.value.classList.toggle('on', st.mode === 'value');
-      yAx.innerHTML = ''; if (anim) refade(yAx);
-      if (st.mode === 'value') ticks(0, vmax, 5).forEach(function (v) { var y = T + (1 - v / vmax) * ph; yAx.appendChild(s('line', { x1: xs(0) - 14, x2: xs(WS.length - 1) + 14, y1: y, y2: y, class: 'grid' })); yAx.appendChild(svgText(xs(0) - 18, y + 4, v + '%', 'tick', 'end')); });
-      var tgt = {};
-      SYS.forEach(function (k) { tgt[k] = WS.map(function (w) { return Y(k, w); }); });
-      var L0 = spread(SYS.map(function (k) { return { k: k, y: tgt[k][0] }; }), 16, T - 4, T + ph + 4), L1 = spread(SYS.map(function (k) { return { k: k, y: tgt[k][WS.length - 1] }; }), 16, T - 4, T + ph + 4);
-      var l0 = {}, l1 = {}; L0.forEach(function (o) { l0[o.k] = o.ly; }); L1.forEach(function (o) { l1[o.k] = o.ly; });
-      var from = {}; SYS.forEach(function (k) { from[k] = G[k].cur || { ys: tgt[k], a: l0[k], b: l1[k] }; });
-      var lx0 = st.mode === 'rank' ? xs(0) - 20 : xs(0) - 62, lx1 = xs(WS.length - 1) + 20;
-      function step(e) {
-        SYS.forEach(function (k) {
-          var f = from[k], ys = tgt[k].map(function (y, i) { return f.ys[i] + (y - f.ys[i]) * e; }), d = path(ys), o = G[k];
-          o.g.querySelector('.ln').setAttribute('d', d); o.g.querySelector('.hit').setAttribute('d', d);
-          o.nodes.forEach(function (nd, i) { nd.setAttribute('transform', 'translate(' + xs(i) + ',' + ys[i] + ')'); });
-          o.l0.setAttribute('x', lx0); o.l0.setAttribute('y', f.a + (l0[k] - f.a) * e + 4.5);
-          o.l1.setAttribute('x', lx1); o.l1.setAttribute('y', f.b + (l1[k] - f.b) * e + 4.5);
-        });
-      }
-      if (anim) tween(750, step, function () { SYS.forEach(function (k) { G[k].cur = { ys: tgt[k], a: l0[k], b: l1[k] }; }); });
-      else { step(1); SYS.forEach(function (k) { G[k].cur = { ys: tgt[k], a: l0[k], b: l1[k] }; }); }
-    }
-    draw(false);
-    F.on(fig);
-    whenSeen(fig, function () {});
+    drawBars(false);
+    F.on(wrap);
+    whenSeen(fb, function () {}); whenSeen(fr, function () {});
     return wrap;
   }
 
@@ -433,5 +780,5 @@ window.DWO_LBVIZ = function (X) {
     d.appendChild(node); return d;
   }
 
-  return { funnel: funnel, barGrid: barGrid, scatter: scatter, bump: bump, fullTable: fullTable, pinBar: pinBar };
+  return { insights: insights, gbars: gbars, vpanels: vpanels, rotbar: rotbar, scatter: scatter, worlds: worlds, fullTable: fullTable, pinBar: pinBar };
 };
