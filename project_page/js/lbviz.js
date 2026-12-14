@@ -498,11 +498,14 @@ window.DWO_LBVIZ = function (X) {
     swap.addEventListener('click', function () { var t = st.x; st.x = st.y; st.y = t; draw(); });
     var chips = el('div', { class: 'vz-chips', role: 'group', 'aria-label': 'Suggested comparisons' });
     PRE.forEach(function (p) { var b = el('button', { type: 'button', text: p.t }); b.addEventListener('click', function () { st.x = p.x; st.y = p.y; draw(); }); p.b = b; chips.appendChild(b); });
-    wrap.appendChild(el('div', { class: 'vz-ctl vz-axes' }, [el('label', {}, [el('span', { text: 'Y axis' }), sy]), swap, el('label', {}, [el('span', { text: 'X axis' }), sx])]));
-    wrap.appendChild(el('p', { class: 'vz-kl vz-sugg', text: 'Suggested comparisons' }));
-    wrap.appendChild(chips);
+    var side = el('div', { class: 'vz-scside' }), read = el('div', { class: 'vz-read', 'aria-live': 'polite' });
+    side.appendChild(el('div', { class: 'vz-ctl vz-axes' }, [el('label', {}, [el('span', { text: 'Y axis' }), sy]), swap, el('label', {}, [el('span', { text: 'X axis' }), sx])]));
+    side.appendChild(read);
+    side.appendChild(el('p', { class: 'vz-kl vz-sugg', text: 'Suggested comparisons' }));
+    side.appendChild(chips);
+    wrap.appendChild(side);
     var fig = el('figure', { class: 'vz-card' });
-    var W = 1000, H = 520, L = 74, Rr = 34, T = 26, B = 70, pw = W - L - Rr, ph = H - T - B;
+    var W = 760, H = 540, L = 74, Rr = 30, T = 26, B = 70, pw = W - L - Rr, ph = H - T - B;
     var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
     var gAx = s('g', { class: 'vz-axis' }), gDots = s('g');
     svg.appendChild(gAx); svg.appendChild(gDots); fig.appendChild(svg);
@@ -533,6 +536,13 @@ window.DWO_LBVIZ = function (X) {
       var mx = MK[st.x], my = MK[st.y];
       var ks = SYS.filter(function (k) { return val(k, mx) && val(k, my); });
       var out = SYS.filter(function (k) { return ks.indexOf(k) < 0; });
+      var best = function (m) { var b = null; ks.forEach(function (k) { var c = val(k, m); if (c && (!b || (m.lower ? c.v < b.v : c.v > b.v))) b = { k: k, v: c.v }; }); return b; };
+      var fv = function (m, v) { return v.toFixed(m.dp != null ? m.dp : 1) + (m.unit === '%' ? '%' : m.unit === 's' ? ' s' : ''); };
+      var by = best(my), bx = best(mx);
+      read.innerHTML = by && bx ? '<p class="q">' + (my.lower || mx.lower ? 'Toward ' + (my.lower ? 'the bottom' : 'the top') + (mx.lower ? ' and left' : ' and right') : 'Up and to the right') + ' is better.</p>' +
+        '<p><span>Best on ' + esc(my.name.toLowerCase()) + '</span><b>' + logos(by.k) + esc(NAME[by.k]) + '</b><i>' + fv(my, by.v) + '</i></p>' +
+        '<p><span>Best on ' + esc(mx.name.toLowerCase()) + '</span><b>' + logos(bx.k) + esc(NAME[bx.k]) + '</b><i>' + fv(mx, bx.v) + '</i></p>' : '';
+      refade(read);
       miss.innerHTML = out.length ? 'Not shown, as one of the two metrics does not apply: ' + out.map(function (k) { return esc(NAME[k]); }).join(', ') + '.' : '';
       svg.setAttribute('aria-label', my.name + ' against ' + mx.name + ', one point per system.');
       gAx.innerHTML = ''; refade(gAx);
