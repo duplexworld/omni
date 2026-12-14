@@ -318,3 +318,14 @@
 .vz-fab:hover { transform: translateY(-2px); }
 @media (max-width: 760px) { .vz-fab { right: 14px; bottom: 14px; padding: 10px 14px; font-size: 13px; } .vz-back { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .vz-fab { transition: none; } }
+/* compare: larger controls and readout */
+.vz-scside .vz-axes label > span { font-size: 13px; letter-spacing: .07em; }
+.vz-scside select { font-size: 17px; padding: 11px 38px 11px 14px; min-height: 48px; }
+.vz-scside .vz-swap { font-size: 18px; width: 44px; height: 40px; }
+.vz-read { padding: 16px 18px; }
+.vz-read p { font-size: 16px; }
+.vz-read span { font-size: 14px; }
+.vz-read b img { width: 18px; height: 18px; }
+.vz-read i { font-size: 17px; }
+.vz-scside .vz-sugg { font-size: 13px; }
+.vz-scside .vz-chips button { font-size: 15px; padding: 8px 14px; }
