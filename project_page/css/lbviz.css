@@ -237,25 +237,28 @@
 .vz-ins-nav button.run i::after { width: 0; animation: vz-prog var(--dwell, 6000ms) linear forwards; }
 .vz-ins-nav .ar { font-size: 22px; line-height: 1; color: var(--soft); padding: 0 8px; border-radius: 8px; transition: color .3s var(--ease), background .3s var(--ease); }
 .vz-ins-nav .ar:hover { color: var(--magd); background: var(--magbg); }
-.vz-ins + .lbx-contact { margin-top: 14px; }
+.lbx-contact + .vz-ins { margin-top: 16px; }
 @media (max-width: 760px) {
   .vz-ins { grid-template-columns: 1fr; padding: 16px 14px; gap: 14px; }
   .vz-ins-stage { min-height: 270px; }
 }
 @media (prefers-reduced-motion: reduce) { .vz-ins *, .vz-ins *::after { transition-duration: 0s !important; animation: none !important; } }
 
-/* index after the findings: a vertical contents list */
-.vz-idx { margin: 22px 0 6px; padding: 14px 18px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
-.vz-idx > .vz-kl { margin: 0 0 6px; }
-.vz-idx ol { list-style: none; margin: 0; padding: 0; }
-.vz-idx li + li { border-top: 1px solid var(--line); }
-.vz-idx a { display: grid; grid-template-columns: 28px 190px 1fr 20px; align-items: center; gap: 12px; padding: 10px 6px; border-radius: 8px; text-decoration: none; color: var(--text); transition: background .3s cubic-bezier(.22,1,.36,1); }
-.vz-idx a .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--magbg); color: var(--magd); font-size: 12px; font-weight: 700; }
-.vz-idx a b { font-size: 16px; font-weight: 600; color: var(--ink); }
-.vz-idx a em { font-style: normal; font-size: 14px; color: var(--soft); }
-.vz-idx a i { font-style: normal; color: var(--grey); transition: transform .3s cubic-bezier(.22,1,.36,1), color .3s; }
-.vz-idx a:hover { background: var(--magbg); } .vz-idx a:hover i { transform: translateX(4px); color: var(--magd); }
-@media (max-width: 760px) { .vz-idx a { grid-template-columns: 28px 1fr 16px; } .vz-idx a em { display: none; } }
+/* index after the findings: a contents card, two columns read top to bottom */
+.vz-idx { margin: 24px 0 8px; padding: 18px 20px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.vz-idxh { margin: 0 0 12px 4px; font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+.vz-idx ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 6px 18px; }
+.vz-idx a { display: grid; grid-template-columns: 42px 1fr 18px; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent; text-decoration: none; color: var(--text); transition: background .3s cubic-bezier(.22,1,.36,1), border-color .3s, transform .3s cubic-bezier(.22,1,.36,1); }
+.vz-idx .ico { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: var(--magbg); }
+.vz-idx .ico svg { width: 22px; height: 22px; stroke: var(--magd); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: var(--magd); }
+.vz-idx .ico svg [fill="none"] { fill: none; }
+.vz-idx .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vz-idx .tx b { display: flex; align-items: baseline; gap: 8px; font-size: 16px; font-weight: 650; color: var(--ink); }
+.vz-idx .tx .n { font-size: 13px; font-weight: 700; color: var(--magd); font-variant-numeric: tabular-nums; }
+.vz-idx .tx em { font-style: normal; font-size: 14px; color: var(--soft); }
+.vz-idx a > i { font-style: normal; color: var(--grey); transition: transform .3s cubic-bezier(.22,1,.36,1), color .3s; }
+.vz-idx a:hover { background: var(--magbg); border-color: var(--magln); } .vz-idx a:hover > i { transform: translateX(4px); color: var(--magd); }
+@media (max-width: 760px) { .vz-idx ol { grid-template-columns: 1fr; grid-auto-flow: row; } .vz-idx a { grid-template-columns: 38px 1fr 14px; gap: 12px; } .vz-idx .ico { width: 38px; height: 38px; } }
 
 .vz-cgrp { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin: 0 2px 0 8px; }
 .vz-cgrp:first-child { margin-left: 0; }

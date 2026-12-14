@@ -305,11 +305,19 @@
 
   /* ---------- the page: the paper's results, one below the other ---------- */
   var COMMON = 'Point estimates with 95% intervals (task-level bootstrap for task outcomes and cues, call-level for the conversation metrics). Bold is best and underline second among the baselines shown; † ran with GPT-6 Astra (medium) as the back-end model; - not measured. Click a column to rank by it.';
-  var IDX = [['compare', 'Compare metrics', 'Plot any two metrics against each other'], ['table3', 'Stage completion', 'How far each system gets through a task'],
-    ['table4', 'Cue handling', 'Acting on the right visual and audio cues'], ['conversation', 'Conversation', 'Turn-taking, backchannels, latency, naturalness'],
-    ['table5', 'By world', 'Task success in each of the five worlds'], ['figure5', 'By difficulty', 'Easy, medium and hard tasks']];
-  var nav = el('nav', { class: 'vz-idx', 'aria-label': 'Results on this page' }, [el('p', { class: 'vz-kl', text: 'On this page' }), el('ol', {}, IDX.map(function (x, i) {
-    return el('li', {}, [el('a', { href: '#' + x[0], html: '<span class="n">' + (i + 1) + '</span><b>' + x[1] + '</b><em>' + x[2] + '</em><i aria-hidden="true">\u2192</i>' })]); }))]);
+  var IC = {
+    compare: '<circle cx="7" cy="16" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="17" cy="6" r="2"/><path d="M3 3v18h18" fill="none"/>',
+    stages: '<path d="M4 20h4v-6h4V9h4V4h4" fill="none"/>',
+    cues: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" fill="none"/><circle cx="12" cy="12" r="2.5"/>',
+    conv: '<path d="M4 5h16v10H9l-5 4z" fill="none"/><path d="M8 10h8" fill="none"/>',
+    world: '<circle cx="12" cy="12" r="9" fill="none"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none"/>',
+    diff: '<path d="M5 20v-4M10 20v-8M15 20v-12M20 20V4" fill="none"/>'
+  };
+  var IDX = [['compare', 'Compare metrics', 'Plot any two metrics against each other', 'compare'], ['table3', 'Stage completion', 'How far each system gets through a task', 'stages'],
+    ['table4', 'Cue handling', 'Acting on the right visual and audio cues', 'cues'], ['conversation', 'Conversation', 'Turn-taking, backchannels, latency, naturalness', 'conv'],
+    ['table5', 'By world', 'Task success in each of the five worlds', 'world'], ['figure5', 'By difficulty', 'Easy, medium and hard tasks', 'diff']];
+  var nav = el('nav', { class: 'vz-idx', 'aria-label': 'Results on this page' }, [el('h2', { class: 'vz-idxh', text: 'On this page' }), el('ol', {}, IDX.map(function (x, i) {
+    return el('li', {}, [el('a', { href: '#' + x[0], html: '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[x[3]] + '</svg></span><span class="tx"><b><span class="n">' + (i + 1) + '</span>' + x[1] + '</b><em>' + x[2] + '</em></span><i aria-hidden="true">→</i>' })]); }))]);
   function vsec(id, title, lede, kids) {
     var sec = el('section', { class: 'lbx-sec vz-sec', id: id });
     sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: title }), el('p', { html: lede })]));
@@ -319,8 +327,8 @@
   function sub(t, p) { return el('div', { class: 'vz-sub' }, [el('h3', { html: t }), el('p', { html: p })]); }
   var V = window.DWO_LBVIZ({ R: R, SYS: SYS, NAME: NAME, BRAND: BRAND, GROUPS: GROUPS, logos: logos, el: el, WSYM: WSYM, LOGOS: LOGOS });
   var succ = successChart(), contact = document.getElementById('contact');
-  succ.appendChild(V.insights());   // the key findings, right under the task-success chart
-  if (contact) succ.appendChild(contact);   // the invitation sits right under the task-success chart
+  if (contact) succ.appendChild(contact);   // the invitation, right under the task-success chart
+  succ.appendChild(V.insights());   // then the key findings
   host.appendChild(succ);
   host.appendChild(nav);
   host.appendChild(vsec('compare', 'Compare any two metrics', 'One point per system; whiskers are 95% intervals.', [V.pinBar(), V.scatter()]));
