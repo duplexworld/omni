@@ -291,3 +291,17 @@
 .vz-scside .vz-chips { gap: 6px; }
 @media (max-width: 900px) { .vz-sc { grid-template-columns: 1fr; } }
 .vz-pin:empty { min-height: 0; }
+.vz-sec .vz-sc svg .at { --px: 17px; }
+.vz-sec .vz-sc svg .tick { --px: 14px; }
+/* contents card, larger */
+.vz-idx { padding: 24px 26px 20px; }
+.vz-idxh { font-size: 24px; margin-bottom: 16px; }
+.vz-idx ol { gap: 10px 24px; }
+.vz-idx a { grid-template-columns: 54px 1fr 20px; gap: 16px; padding: 14px 14px; }
+.vz-idx .ico { width: 54px; height: 54px; border-radius: 14px; }
+.vz-idx .ico svg { width: 28px; height: 28px; }
+.vz-idx .tx b { font-size: 19px; }
+.vz-idx .tx .n { font-size: 15px; }
+.vz-idx .tx em { font-size: 15.5px; }
+.vz-idx a > i { font-size: 18px; }
+@media (max-width: 760px) { .vz-idxh { font-size: 20px; } .vz-idx a { grid-template-columns: 44px 1fr 14px; } .vz-idx .ico { width: 44px; height: 44px; } .vz-idx .tx b { font-size: 17px; } .vz-idx .tx em { font-size: 14px; } }

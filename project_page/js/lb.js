@@ -273,7 +273,7 @@
         var w = c.ci != null ? '<i class="sc-wh" style="bottom:' + (Math.max(0, c.v - c.ci) / ymax * 100) + '%;height:' + ((Math.min(ymax, c.v + c.ci) - Math.max(0, c.v - c.ci)) / ymax * 100) + '%"></i>' : '';
         var lab = NAME[k] + ' ' + c.v.toFixed(1) + '%';
         return '<div class="sc-col" tabindex="0" role="img" data-k="' + k + '" aria-label="' + esc(lab) + '">' +
-          '<div class="sc-plot"><div class="sc-bar" data-h="' + h + '" style="height:' + (animate ? 0 : h) + '%;background:linear-gradient(180deg,' + f.top + ' 0%,' + f.col + ' 100%)"></div>' + w +
+          '<div class="sc-plot"><div class="sc-bar" style="height:' + h + '%;background:linear-gradient(180deg,' + f.top + ' 0%,' + f.col + ' 100%);border-color:color-mix(in srgb,' + f.col + ' 72%,#000)"></div>' + w +
           '<b class="sc-val" style="bottom:calc(' + (Math.min(ymax, c.v + (c.ci || 0)) / ymax * 100) + '% + 4px)">' + c.v.toFixed(1) + '</b></div>' +
           '<div class="sc-lab"><i class="lg">' + logos(k) + '</i><span>' + NAME[k] + '</span></div></div>';
       }).join('');
@@ -286,9 +286,9 @@
       });
       if (animate) {
         requestAnimationFrame(function () { requestAnimationFrame(function () {
-          colsEl.querySelectorAll('.sc-bar').forEach(function (b, i) { b.style.transitionDelay = (i * 45) + 'ms'; b.style.height = b.getAttribute('data-h') + '%'; });
-          colsEl.querySelectorAll('.sc-val,.sc-wh').forEach(function (b, i) { b.style.transitionDelay = '.5s'; });
+          colsEl.querySelectorAll('.sc-col').forEach(function (c, i) { c.style.setProperty('--d', (i * 60) + 'ms'); });
           colsEl.classList.add('is-in');
+          setTimeout(function () { colsEl.classList.add('is-done'); }, 1400 + all.length * 60);
         }); });
       }
     }
