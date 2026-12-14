@@ -216,7 +216,7 @@ window.DWO_LBVIZ = function (X) {
     nav.insertBefore(prev, nav.firstChild); nav.appendChild(next);
     left.appendChild(nav);
     /* one chart for every finding: four bar slots that morph (height, place, colour, scale) between findings */
-    var GW = 460, GH = 306, GL = 10, GT = 34, GB = 110, gph = GH - GT - GB, NS_ = 4;
+    var GW = 460, GH = 280, GL = 10, GT = 28, GB = 90, gph = GH - GT - GB, NS_ = 4;
     var gfig = el('figure', { class: 'vz-ins-fig' }), cap = el('figcaption');
     var gsvg = s('svg', { viewBox: '0 0 ' + GW + ' ' + GH, role: 'img' });
     gsvg.appendChild(s('line', { x1: GL, x2: GW - GL, y1: GT + gph, y2: GT + gph, class: 'base' }));

@@ -247,7 +247,7 @@
     var sec = el('section', { class: 'lbx-sec', id: 'success' });
     sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: 'Task success (p<sub>task</sub>@1)' })]));
     ymax = 100;   // settles on the full 0-100 scale; the intro starts zoomed in at 0-50
-    var ticks = ''; for (var t = 0; t <= ymax; t += 10) ticks += '<div class="sc-tick" style="--t:' + t + '"><span>' + t + '%</span></div>';
+    var ticks = ''; for (var t = 0; t <= ymax; t += 10) ticks += '<div class="sc-tick' + (t % 20 ? ' odd' : '') + '" style="--t:' + t + '"><span>' + t + '%</span></div>';
     var card = el('div', { class: 'sc-card' });
     card.innerHTML = '<aside class="sc-brand"><img src="img/logo.webp" alt="" width="1182" height="1242"><p>DuplexWorld-<b>Omni</b></p><span>Leaderboard</span></aside>' +
       '<div class="sc-main"><div class="sc-scale" role="group" aria-label="Y-axis scale"><button type="button" data-z="50">0\u201350%</button><button type="button" data-z="100" class="on">0\u2013100%</button></div>' +
@@ -341,7 +341,8 @@
   function sub(t, p) { return el('div', { class: 'vz-sub' }, [el('h3', { html: t }), el('p', { html: p })]); }
   var V = window.DWO_LBVIZ({ R: R, SYS: SYS, NAME: NAME, BRAND: BRAND, GROUPS: GROUPS, logos: logos, el: el, WSYM: WSYM, LOGOS: LOGOS });
   var succ = successChart(), contact = document.getElementById('contact');
-  if (contact) succ.appendChild(contact);   // the invitation, right under the task-success chart
+  var scHead = succ.querySelector('.lbx-sech');
+  if (contact) (scHead || succ).appendChild(contact);   // the invitation: one line beside the chart's heading
   succ.appendChild(V.insights());   // then the key findings
   host.appendChild(succ);
   host.appendChild(nav);

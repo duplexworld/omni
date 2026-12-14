@@ -388,3 +388,18 @@
 .vz-sc svg .bestq { fill: #2b9a48; fill-opacity: .09; stroke: #2b9a48; stroke-opacity: .35; stroke-width: 1.5; stroke-dasharray: 5 4; }
 .vz-sc svg .medl { stroke: #8a87a0; stroke-width: 1.2; stroke-dasharray: 3 4; }
 .vz-sc svg .bestt { --px: 15px; font-size: calc(var(--px) * var(--fs, 1)) !important; font-weight: 800; fill: #1f7a3a; }
+
+/* findings at full size, with less empty space around them */
+.vz-ins { margin-top: 14px; padding: 16px 22px; gap: 24px; }
+.vz-ins-stage { min-height: 196px; }
+.vz-ins-nav { margin-top: 8px; }
+.vz-ins-fig { padding: 8px 12px 4px; }
+
+/* findings: slides share one grid cell, so the box is as tall as its text on every screen */
+.vz-ins-stage { display: grid; min-height: 0 !important; }
+.vz-ins-slide { position: relative; inset: auto; grid-area: 1 / 1; align-self: center; }
+/* findings text anchored top-left */
+.vz-ins { align-items: start; }
+.vz-ins-left { justify-content: flex-start; align-self: stretch; }
+.vz-ins-slide { align-self: start; text-align: left; }
+.vz-ins-nav { margin-top: auto; padding-top: 10px; }
