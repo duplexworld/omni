@@ -869,7 +869,7 @@ window.DWO_LBVIZ = function (X) {
       T.forEach(function (t) {
         var o = tiles[t[0]], m = o.m, c = val(k, m), r = rank(m, k);
         o.d.classList.toggle('na', !c);
-        o.rk.innerHTML = k === 'tv' && c ? 'Baseline, not ranked' : r ? (r.r <= 3 ? '<i class="medal m' + r.r + '">' + r.r + '</i>' : '<span>#' + r.r + '</span>') + ' of ' + r.n : 'not applicable';
+        o.rk.innerHTML = k === 'tv' && c ? '' : r ? (r.r <= 3 ? '<i class="medal m' + r.r + '">' + r.r + '</i>' : '<span>#' + r.r + '</span>') + ' of ' + r.n : 'not applicable';
         o.d.classList.toggle('top', !!r && r.r === 1 && k !== 'tv');
         var frac = c ? (m.lower ? r.best / c.v : c.v / r.max) : 0;
         o.bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, frac)) + ')';
