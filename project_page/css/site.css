@@ -348,3 +348,12 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 .tb-logos a { display: block; line-height: 0; }
 .tb-logos img { height: 30px; width: auto; } .tb-logos a + a img { height: 26px; }
 @media (max-width: 1000px) { .tb-logos { display: none; } }   
+
+/* numbers: a plain, highly legible system face with fixed-width digits */
+:root { --num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.sc-val, .sc-tick span, .sc-tip b,
+.vz-sec svg .tick, .vz-sec svg .bv, .vz-sec svg .iv, .vz-ins-fig .iv, .vz-ins-fig text.iv,
+.vz-tile .v b, .vz-tile .rows b, .vz-tile .rk span, .vz-read i,
+.lbx-tip .r b, table.lbx td { font-family: var(--num); font-variant-numeric: tabular-nums; }
+.sc-val { font-weight: 700; letter-spacing: 0; }
+.vz-tile .v b { font-weight: 700; letter-spacing: -.01em; }
