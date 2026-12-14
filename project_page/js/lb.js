@@ -236,7 +236,7 @@
   function successChart() {
     /* each system takes its provider's brand colour; shared providers get shades of one family */
     function mix(h, t, a) { var n = parseInt(h.slice(1), 16), r = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { return Math.round(v + (t - v) * a); }); return 'rgb(' + r.join(',') + ')'; }
-    function colOf(k) { var c = BRAND[k] || '#7d89a8'; return { col: c, top: mix(c, 255, .28) }; }
+    function colOf(k) { var c = BRAND[k] || '#7d89a8'; return { col: mix(c, 0, .28), top: c }; }   // vivid at the top, deepening to the base
     var all = SYS.filter(function (k) { return R.main.rows[k] && R.main.rows[k].ptask1 && R.main.rows[k].ptask1.v != null; })
       .sort(function (a, b) { return R.main.rows[b].ptask1.v - R.main.rows[a].ptask1.v; });
     var vmax = 0; all.forEach(function (k) { var c = R.main.rows[k].ptask1; vmax = Math.max(vmax, c.v + (c.ci || 0)); });
@@ -245,11 +245,10 @@
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var sec = el('section', { class: 'lbx-sec', id: 'success' });
     sec.appendChild(el('div', { class: 'lbx-sech' }, [el('h2', { html: 'Task success (p<sub>task</sub>@1)' })]));
-    var ticks = ''; for (var t = 0; t <= ymax; t += 10) ticks += '<div class="sc-tick" style="bottom:' + (t / ymax * 100) + '%"><span>' + t + '%</span></div>';
+    ymax = 100;   // settles on the full 0-100 scale; the intro starts zoomed in at 0-50
+    var ticks = ''; for (var t = 0; t <= ymax; t += 10) ticks += '<div class="sc-tick" style="--t:' + t + '"><span>' + t + '%</span></div>';
     var card = el('div', { class: 'sc-card' });
-    card.innerHTML = '<aside class="sc-side"><p class="k">' + PT + '@1</p><p class="d">Share of the 360 tasks a system completes through all three stages in one run, pooled over the five worlds.</p>' +
-      '<ul><li><b>Higher</b> is better</li><li><b>Whiskers</b>: 95% interval</li><li><b>Hover</b> a bar for its value</li></ul></aside>' +
-      '<div class="sc-scroll"><div class="sc-chart"><div class="sc-grid"><div class="sc-ticks">' + ticks + '</div><div class="sc-cols"></div></div></div></div>' +
+    card.innerHTML = '<div class="sc-scroll"><div class="sc-chart"><div class="sc-grid"><div class="sc-ticks">' + ticks + '</div><div class="sc-cols"></div></div></div></div>' +
       '<div class="sc-tip" role="tooltip"></div>';
     sec.appendChild(card);
     var colsEl = card.querySelector('.sc-cols'), tip = card.querySelector('.sc-tip');
@@ -270,12 +269,12 @@
       colsEl.style.gridTemplateColumns = 'repeat(' + Math.max(1, rows.length) + ',1fr)';
       colsEl.classList.toggle('is-anim', !!animate);
       colsEl.innerHTML = rows.map(function (k) {
-        var c = R.main.rows[k].ptask1, f = colOf(k), h = c.v / ymax * 100;
-        var w = c.ci != null ? '<i class="sc-wh" style="bottom:' + (Math.max(0, c.v - c.ci) / ymax * 100) + '%;height:' + ((Math.min(ymax, c.v + c.ci) - Math.max(0, c.v - c.ci)) / ymax * 100) + '%"></i>' : '';
+        var c = R.main.rows[k].ptask1, f = colOf(k), Z = function (v) { return 'calc(' + v + ' / var(--ymax) * 100%)'; };
+        var w = c.ci != null ? '<i class="sc-wh" style="bottom:' + Z(Math.max(0, c.v - c.ci)) + ';height:' + Z(Math.min(ymax, c.v + c.ci) - Math.max(0, c.v - c.ci)) + '"></i>' : '';
         var lab = NAME[k] + ' ' + c.v.toFixed(1) + '%';
-        return '<div class="sc-col" tabindex="0" role="img" data-k="' + k + '" aria-label="' + esc(lab) + '">' +
-          '<div class="sc-plot"><div class="sc-bar" style="height:' + h + '%;background:linear-gradient(180deg,' + f.top + ' 0%,' + f.col + ' 100%);border-color:color-mix(in srgb,' + f.col + ' 72%,#000)"></div>' + w +
-          '<b class="sc-val" style="bottom:calc(' + (Math.min(ymax, c.v + (c.ci || 0)) / ymax * 100) + '% + 4px)">' + c.v.toFixed(1) + '</b></div>' +
+        return '<div class="sc-col' + (k === 'tv' ? ' base' : '') + '" tabindex="0" role="img" data-k="' + k + '" aria-label="' + esc(lab + (k === 'tv' ? ', no-audio baseline' : '')) + '">' + (k === 'tv' ? '<em class="sc-btag">No-audio baseline</em>' : '') +
+          '<div class="sc-plot"><div class="sc-bar" style="height:' + Z(c.v) + ';--bg0:linear-gradient(180deg,' + f.top + ' 0%,' + f.col + ' 100%);background:var(--bg0);border-color:color-mix(in srgb,' + f.col + ' 72%,#000)"></div>' + w +
+          (c.v >= 12 ? '<b class="sc-val in" style="bottom:calc(' + c.v + ' / var(--ymax) * 100% - 34px)">' : '<b class="sc-val" style="bottom:calc(' + Math.min(ymax, c.v + (c.ci || 0)) + ' / var(--ymax) * 100% + 4px)">') + c.v.toFixed(1) + '</b></div>' +
           '<div class="sc-lab"><i class="lg">' + logos(k) + '</i><span>' + NAME[k] + '</span></div></div>';
       }).join('');
       colsEl.querySelectorAll('.sc-col').forEach(function (col) {
@@ -290,6 +289,7 @@
           colsEl.querySelectorAll('.sc-col').forEach(function (c, i) { c.style.setProperty('--d', (i * 60) + 'ms'); });
           colsEl.classList.add('is-in');
           setTimeout(function () { colsEl.classList.add('is-done'); }, 1400 + all.length * 60);
+          setTimeout(function () { card.classList.remove('zin'); }, 1900 + all.length * 60);
         }); });
       }
     }
@@ -297,7 +297,7 @@
     if (!reduce && 'IntersectionObserver' in window) {
       colsEl.innerHTML = ''; var armed = false;
       var io = new IntersectionObserver(function (es) {
-        if (es[0].isIntersecting && !played) { played = true; io.disconnect(); render(true); }
+        if (es[0].isIntersecting && !played) { played = true; io.disconnect(); card.style.transition = 'none'; card.classList.add('zin'); void card.offsetWidth; card.style.transition = ''; render(true); }
       }, { threshold: 0.25 });
       colsEl.classList.add('is-pre'); io.observe(card);
     }

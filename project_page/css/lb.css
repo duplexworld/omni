@@ -235,3 +235,34 @@ table.lbx { font-size: 13.5px; }
 @media (max-width: 900px) { .sc-card { grid-template-columns: 1fr; } .sc-side { border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 14px; } }
 .sc-bar { border-radius: 2px 2px 0 0; box-shadow: none; border-width: 1px; }
 .sc-col.on .sc-bar { box-shadow: 0 8px 18px rgba(75,42,133,.2); transform: translateY(-2px); }
+
+/* scale: --ymax animates from 50 (zoomed in) to 100 */
+@property --ymax { syntax: '<number>'; inherits: true; initial-value: 100; }
+.sc-card { --ymax: 100; transition: --ymax 1.4s cubic-bezier(.65,0,.35,1); }
+.sc-card.zin { --ymax: 50; }
+.sc-tick { bottom: calc(var(--t) / var(--ymax) * 100%); opacity: calc(1 - max(0, var(--t) - var(--ymax)) / 10); }
+.sc-grid { clip-path: inset(-30px -4px -120px -60px); }
+.sc-bar { left: 17%; right: 17%; }
+@media (prefers-reduced-motion: reduce) { .sc-card { transition: none; } }
+
+/* no side panel: the chart is centred at a fixed width so bars stay slim and close */
+.sc-card { display: block; }
+.sc-scroll { max-width: 900px; margin: 0 auto; }
+.sc-bar { left: 19%; right: 19%; }
+/* names: one line, larger, slanted under each bar */
+.sc-lab { position: relative; height: 128px; justify-content: flex-start; }
+.sc-lab span { position: absolute; top: 40px; right: 50%; white-space: nowrap; font-size: 15px; font-weight: 600; color: var(--ink);
+  transform: rotate(-35deg); transform-origin: 100% 50%; overflow-wrap: normal; }
+.sc-ticks { bottom: 128px; }
+
+/* Text + Vision: a no-audio reference, set apart */
+.sc-cols { column-gap: 5px; }
+.sc-col.base { margin-right: 14px; }
+.sc-col.base::after { content: ""; position: absolute; right: -12px; top: -6px; bottom: 128px; border-right: 1.5px dashed #c4c0d6; }
+.sc-col.base .sc-bar { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.28) 0 3px, transparent 3px 8px), var(--bg0) !important; }
+.sc-btag { position: absolute; top: -26px; left: -6px; right: -6px; text-align: center; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--soft, #6E6A86); white-space: nowrap; }
+
+/* values sit inside the bar when it is tall enough */
+.sc-val.in { color: #fff; font-size: 16px; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.sc-col.base .sc-val.in { color: #fff; }
+.sc-btag { top: 6px; }
