@@ -476,11 +476,7 @@ window.DWO_LBVIZ = function (X) {
     var PRE = [
       { x: 'visualPositive', y: 'ptask1', t: 'Seeing vs task success' },
       { x: 'audioUser', y: 'ptask1', t: 'Hearing vs task success' },
-      { x: 'audioUser', y: 'visualPositive', t: 'Hearing vs seeing' },
-      { x: 'latency', y: 'ptask1', t: 'Task success vs latency' },
-      { x: 'visualPositive', y: 'visualDistractor', t: 'Acting on cues vs ignoring distractors' },
-      { x: 'tor2', y: 'ptask1', t: 'Turn-taking vs task success' },
-      { x: 'easy', y: 'hard', t: 'Easy vs hard tasks' }
+      { x: 'latency', y: 'ptask1', t: 'Task success vs latency' }
     ];
     /* any metric on either axis; the suggested pairs start from the headline numbers */
     var st = { x: 'visualPositive', y: 'ptask1' };
