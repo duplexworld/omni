@@ -107,18 +107,27 @@ window.DWO_LBVIZ = function (X) {
       '<radialGradient id="vzCap" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
       '<pattern id="vzSheen" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="8" fill="#fff" fill-opacity=".1"/></pattern>' +
       // Computer use: screen scanlines
-      '<pattern id="vzTex-computeruse" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="1.3" fill="#fff" fill-opacity=".26"/></pattern>' +
+      '<pattern id="vzTex-computeruse" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="1.4" fill="#fff" fill-opacity=".42"/></pattern>' +
       // Smart home: brickwork
-      '<pattern id="vzTex-smarthome" width="12" height="8" patternUnits="userSpaceOnUse"><path d="M0 .5H12M0 4.5H12M.5 0V4M6.5 4V8" stroke="#fff" stroke-opacity=".32" stroke-width="1" fill="none"/></pattern>' +
+      '<pattern id="vzTex-smarthome" width="12" height="8" patternUnits="userSpaceOnUse"><path d="M0 .5H12M0 4.5H12M.5 0V4M6.5 4V8" stroke="#fff" stroke-opacity=".55" stroke-width="1.1" fill="none"/></pattern>' +
       // Minecraft: pixel blocks
-      '<pattern id="vzTex-minecraft" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff" fill-opacity=".2"/><rect x="4" y="4" width="4" height="4" fill="#fff" fill-opacity=".12"/><rect x="4" width="4" height="4" fill="#000" fill-opacity=".1"/><rect y="4" width="4" height="4" fill="#000" fill-opacity=".04"/></pattern>' +
+      '<pattern id="vzTex-minecraft" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff" fill-opacity=".34"/><rect x="4" y="4" width="4" height="4" fill="#fff" fill-opacity=".18"/><rect x="4" width="4" height="4" fill="#000" fill-opacity=".18"/><rect y="4" width="4" height="4" fill="#000" fill-opacity=".08"/></pattern>' +
       // Pedestrian: zebra crossing
-      '<pattern id="vzTex-pedestrian" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="4" fill="#fff" fill-opacity=".34"/></pattern>' +
+      '<pattern id="vzTex-pedestrian" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="4.5" fill="#fff" fill-opacity=".55"/></pattern>' +
       // In-car: a dashed lane line down the middle, on fine asphalt grain
-      '<pattern id="vzTex-incar" width="10" height="14" patternUnits="userSpaceOnUse"><rect x="4.2" y="1" width="1.6" height="7" fill="#fff" fill-opacity=".5"/><circle cx="1.5" cy="11" r=".7" fill="#fff" fill-opacity=".22"/><circle cx="8" cy="4" r=".7" fill="#fff" fill-opacity=".22"/></pattern>' +
+      '<pattern id="vzTex-incar" width="10" height="14" patternUnits="userSpaceOnUse"><rect x="4.1" y="1" width="1.8" height="7" fill="#fff" fill-opacity=".8"/><circle cx="1.5" cy="11" r=".7" fill="#fff" fill-opacity=".22"/><circle cx="8" cy="4" r=".7" fill="#fff" fill-opacity=".22"/></pattern>' +
       '</defs>';
     document.body.appendChild(d);
   })();
+  function worldPath(w, x, y, bw, h) {
+    if (bw <= .3 || h <= .2) return '';
+    var b = y + h;
+    if (w === 'smarthome') { var rh = Math.min(bw * .45, h); return 'M' + x + ',' + b + 'V' + (y + rh) + 'L' + (x + bw / 2) + ',' + y + 'L' + (x + bw) + ',' + (y + rh) + 'V' + b + 'Z'; }
+    if (w === 'minecraft') { var p = Math.min(bw / 4, 5, h); return 'M' + x + ',' + b + 'V' + (y + p) + 'H' + (x + p) + 'V' + y + 'H' + (x + bw - p) + 'V' + (y + p) + 'H' + (x + bw) + 'V' + b + 'Z'; }
+    if (w === 'pedestrian') return barPath(x, y, bw, h, bw / 2);
+    if (w === 'incar') return barPath(x, y, bw, h, Math.min(bw / 3, 8));
+    return barPath(x, y, bw, h, Math.min(2, bw / 3));
+  }
   function barG(d, fill, delay, tex, cls) {
     var g = s('g', { class: cls || 'bar' }); if (delay) g.style.transitionDelay = delay;
     [fill, 'url(#vzSide)', 'url(#vzShade)', 'url(#' + (tex ? 'vzTex-' + tex : 'vzSheen') + ')'].forEach(function (f) { g.appendChild(s('path', { d: d, fill: f })); });
@@ -641,10 +650,11 @@ window.DWO_LBVIZ = function (X) {
     function build() {
       sb.innerHTML = '';
       var ax = s('g', { class: 'vz-axis' }), grid = s('g'); ax.appendChild(grid); sb.appendChild(ax);
-      var ks = ORD.filter(function (k) { return on[k]; }), gs = {}, items = [], heads = [], seps = [];
+      var ks = ORD.filter(function (k) { return on[k]; }), gs = {}, items = [], heads = [], seps = [], built0 = {};
       ks.forEach(function (k) { gs[k] = s('g', { class: 'sys' }); });
       WS.forEach(function (w, wi) {
         if (wi) { var sp = s('line', { y1: T, y2: T + ph, class: 'sep' }); ax.appendChild(sp); seps.push(sp); }
+        var bg = s('rect', { y: T - 6, height: ph + 6, rx: 10, class: 'wbg wbg-' + w.key }); ax.insertBefore(bg, ax.firstChild); (built0.bgs = built0.bgs || []).push(bg);
         var fo = s('foreignObject', { y: T + ph + 30, height: 52 });
         fo.innerHTML = '<div xmlns="http://www.w3.org/1999/xhtml" class="vz-wh"><span class="ic">' + (X.WSYM[w.key] || '') + '</span><b>' + esc(w.label) + '</b><span>' + w.n + ' tasks</span></div>';
         ax.appendChild(fo); heads.push(fo);
@@ -659,7 +669,7 @@ window.DWO_LBVIZ = function (X) {
         });
       });
       ks.forEach(function (k) { sb.appendChild(gs[k]); bindSys(gs[k], k, null); });
-      built = { ax: ax, grid: grid, ks: ks, items: items, heads: heads, seps: seps };
+      built = { ax: ax, grid: grid, ks: ks, items: items, heads: heads, seps: seps, bgs: built0.bgs };
       F.emit();
     }
     function target(f) {   // where each world sits: all side by side, or one filling the plot
@@ -678,6 +688,7 @@ window.DWO_LBVIZ = function (X) {
     }
     function paint(G, v, mo) {
       var n = built.ks.length, Yv = function (x) { return T + (1 - Math.max(0, Math.min(v, x)) / v) * ph; };
+      built.bgs.forEach(function (bg, wi) { var g = G[wi]; bg.setAttribute('x', g.x + 3); bg.setAttribute('width', Math.max(0, g.w - 6)); });
       built.heads.forEach(function (fo, wi) { var g = G[wi]; fo.setAttribute('y', T + ph + 30 + (g.w > pw * .6 ? 8 : 0)); fo.setAttribute('x', g.x); fo.setAttribute('width', Math.max(1, g.w)); fo.style.opacity = Math.min(1, g.w / 120); });
       built.seps.forEach(function (sp, i) { var x = G[i + 1].x; sp.setAttribute('x1', x); sp.setAttribute('x2', x); sp.style.opacity = focus == null || G[i + 1].w > 1 || G[i].w > 1 ? Math.min(1, Math.min(G[i].w, G[i + 1].w) / 60) : 0; });
       built.items.forEach(function (it) {
@@ -687,8 +698,8 @@ window.DWO_LBVIZ = function (X) {
         if (it.bar) {
           var vv = it.c.v;
           if (mo && it.wi === mo.wi) { var pc = R.perWorld.rows[it.k][WS[mo.from].key]; vv = (pc ? pc.v : 0) + (it.c.v - (pc ? pc.v : 0)) * mo.e; }
-          var y = Yv(vv), r = WS[it.wi].key === 'minecraft' ? 0 : Math.min(big ? 6 : 3, bw / 3);
-          it.bar.setD(bw > .3 ? barPath(x, y, bw, T + ph - y, r) : '');
+          var y = Yv(vv);
+          it.bar.setD(worldPath(WS[it.wi].key, x, y, bw, T + ph - y));
           it.t.setAttribute('x', x + bw / 2); it.t.setAttribute('y', y - 6);
           it.t.textContent = big ? vv.toFixed(1) : vv >= 10 ? Math.round(vv) : vv.toFixed(1);
           it.t.style.display = 'none';
