@@ -361,7 +361,7 @@
       desc: { visualPositive: 'visual cues the agent should act on, and did', visualDistractor: 'visual distractors the agent rightly ignored', visualAll: 'all visual cues handled correctly', audioUser: 'speech from the user the agent handled', audioNonUser: 'speech from other people the agent rightly ignored', audioAll: 'all audio cues handled correctly' } }),
     V.fullTable('Full table', tableSection({ id: 'table4', bare: true, tab: 't4', label: 'Cue handling', cap: COMMON }))]));
   host.appendChild(vsec('conversation', 'Conversational performance', 'Bars: the selected conversation metric for each system; whiskers are 95% intervals.', [
-    V.rotbar({ keys: ['tor2', 'sbc', 'latency', 'utmos'], every: 2000, na: 'Text + Vision hears no audio, so the conversation metrics do not apply. ',
+    V.rotbar({ keys: ['tor2', 'sbc', 'latency', 'utmos'], every: 2000, skip: ['tv'],
       desc: { tor2: 'the agent takes the turn within 2 s of the user finishing', sbc: 'user backchannels the agent talks through', latency: 'median time from the user finishing to the agent replying', utmos: 'predicted naturalness of the agent’s speech, 1 to 5' } })]));
   host.appendChild(vsec('table5', 'Performance by world', 'Left: ' + PT + '@1 of each system per world. Right: each system\u2019s rank in every world.', [
     V.worlds(),

@@ -142,6 +142,7 @@ window.DWO_LBVIZ = function (X) {
 
   /* ---------- shared bits for bar charts ---------- */
   var ORD = SYS.slice().sort(function (a, b) { return R.main.rows[b].ptask1.v - R.main.rows[a].ptask1.v; });   // the task-success order, kept in every bar chart
+  var X_ORD = ORD;
   function barPath(x, y, w, h, r) { if (h <= 0.01) return ''; r = Math.min(r, w / 2, h); return 'M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z'; }
   function yMax(ms) { var mx = 0; ms.forEach(function (m) { SYS.forEach(function (k) { var c = val(k, m); if (c) mx = Math.max(mx, c.v + (c.ci || 0)); }); }); if (ms.some(function (m) { return m.key === 'utmos'; })) return 5; if (ms[0].unit === '%') return Math.min(100, Math.ceil(mx / 10) * 10); return nice(mx); }
   function regrow(node) { node.classList.remove('is-in'); void node.getBoundingClientRect(); requestAnimationFrame(function () { node.classList.add('is-in'); }); }
@@ -388,6 +389,7 @@ window.DWO_LBVIZ = function (X) {
      3. One bar chart, one metric at a time: chips to choose, or let it rotate
      ===================================================================== */
   function rotbar(spec) {
+    var ORD = X_ORD.filter(function (k) { return !spec.skip || spec.skip.indexOf(k) < 0; });   // systems shown in this chart
     var ms = spec.keys.map(function (k) { return MK[k]; });
     var st = { i: 0, auto: !reduce, paused: false, seen: false, timer: null };
     var DWELL = spec.every || 2000;
