@@ -552,6 +552,9 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 .cite-copy { height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #22222c; color: #fff; font: inherit; font-size: 14px; font-weight: var(--w-semi); cursor: pointer; }
 .cite-copy:hover { background: #4b2a85; }
 .cite-pre { margin: 0; padding: 16px 18px; border-radius: 12px; background: #f4f2f9; border: 1px solid var(--line); overflow-x: auto; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); }
+.qr-blk { display: flex; align-items: center; justify-content: flex-start; gap: 18px; margin-top: 22px; }   /* 2026-12-17: QR to the project page, under the citation */
+.qr-img { width: 150px; height: 150px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+.qr-cap { color: var(--soft); font-size: 15px; line-height: 1.5; } .qr-cap span { color: var(--ink); font-weight: var(--w-semi); }
 @media (max-width: 640px) { .cite { padding: 28px 0 40px; } .cite-in { margin: 0 16px; } .cite h2 { font-size: 22px; } .cite-pre { font-size: 12px; padding: 12px; } }
 /* first paint, before the scripts at the end of the body run: show only what the first scroll stop shows.
    The scroll script sets these layers' visibility inline on its first frame, which overrides this. */
@@ -711,6 +714,7 @@ html.js:not(.xp-ready) .xp-stage { opacity: 0; }
   note          = {Project page: https://duplexworld.github.io/omni/}
 }</code></pre>
     <p class="cite-rel">Also see the sibling benchmark <a href="https://duplexworld.github.io/" target="_blank" rel="noopener">DuplexWorld</a>, live benchmarking of full-duplex voice agents (<a href="https://arxiv.org/abs/2608.10716" target="_blank" rel="noopener">arXiv 2608.10716</a>).</p>
+    <div class="qr-blk"><img class="qr-img" src="img/qr.png" width="150" height="150" alt="QR code for duplexworld.github.io/omni"><div class="qr-cap">Scan to open the project page<br><span>duplexworld.github.io/omni</span></div></div>
   </div>
 </section>
 <script>(function () { var b = document.getElementById('citeCopy'), c = document.getElementById('citeBib'); if (!b || !c) return;
