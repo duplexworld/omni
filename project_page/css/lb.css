@@ -359,3 +359,6 @@ table.lbx { font-size: 13.5px; }
 .sc-tip { width: auto; min-width: 236px; max-width: 320px; }
 .sc-tip .tt .n { white-space: nowrap; }
 .sc-tip .tv .rk small.nr { margin-left: 14px; font-size: 13px; font-weight: 600; color: #7a7790; }
+
+/* first paint: until lb.js fills it, the leaderboard keeps a screen of height so the footer does not paint on screen and then jump down */
+#lbx:empty { min-height: 100vh; }

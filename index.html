@@ -22,6 +22,9 @@
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/sec-bento.css">
 <link rel="stylesheet" href="css/sec-donuts.css">
+<script>(function (d) { d.classList.add('js');   /* first paint: the stage waits for the scroll script's first layout (xp-ready), never longer than 8 s */
+  var ready = function () { d.classList.add('xp-ready'); }; setTimeout(ready, 8000);
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(ready, 300); }); })(document.documentElement);</script>
 <style>
 /* Experience page. Left: the film, small, as in DuplexWorld (it sets the mood, it is not the
    content). Right: the title, a compact leaderboard, and the world views, which are the content.
@@ -550,6 +553,12 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
 .cite-copy:hover { background: #4b2a85; }
 .cite-pre { margin: 0; padding: 16px 18px; border-radius: 12px; background: #f4f2f9; border: 1px solid var(--line); overflow-x: auto; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); }
 @media (max-width: 640px) { .cite { padding: 28px 0 40px; } .cite-in { margin: 0 16px; } .cite h2 { font-size: 22px; } .cite-pre { font-size: 12px; padding: 12px; } }
+/* first paint, before the scripts at the end of the body run: show only what the first scroll stop shows.
+   The scroll script sets these layers' visibility inline on its first frame, which overrides this. */
+html.js .xp-hero2, html.js .xp-final { visibility: hidden; }
+/* the stage (film, tiles, leaderboard) is sized and placed by the scroll script (fit, sizeSlots, measure); until its first
+   layout it would paint in the wrong place and then jump, so it stays transparent (its space is already reserved) */
+html.js:not(.xp-ready) .xp-stage { opacity: 0; }
 </style>
 
 <a class="skip" href="#lb">Skip to the leaderboard</a>
@@ -1265,7 +1274,7 @@ html[data-film="v7"] .xp-film video, html[data-film="v7"] .xp-film img.still, ht
   document.addEventListener('visibilitychange', tick);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
   window.__film = function () { return { target: target, at: film.currentTime, seeking: film.seeking }; };   // for the page's own scroll tests
-  relayout(); requestAnimationFrame(loop);
+  relayout(); document.documentElement.classList.add('xp-ready'); requestAnimationFrame(loop);
 })();
 </script>
 
